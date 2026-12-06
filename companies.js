@@ -58,7 +58,7 @@ National Council of Social Service (NCSS)|community|G|Statutory board
 National Environment Agency (NEA)|enviro|G|Statutory board
 National Heritage Board (NHB)|culture|G|Statutory board
 National Library Board (NLB)|edu|G|Statutory board
-National Parks Board (NParks)|energy|G|Statutory board
+National Parks Board (NParks)|enviro|G|Statutory board
 Ngee Ann Polytechnic (NP)|edu|G|Statutory board
 People's Association (PA)|community|G|Statutory board
 Public Utilities Board (PUB)|energy|G|Statutory board
@@ -207,7 +207,7 @@ RAW.ee = `Evo Commerce|retail|S|Emerging Enterprise Award winner 2025
 Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
 
 RAW.cy = `Toku|ai|M|AI-powered customer experience platform, listed on Catalist in 2026
-The Assembly Place|build|M|Real estate operating company, listed on Catalist in 2026
+The Assembly Place|property|M|Real estate operating company, listed on Catalist in 2026
 Kin Global|events|M|Sports event management company, listed on Catalist in 2026`;
 
 /* ---------- Established companies (Wikipedia list) ---------- */
