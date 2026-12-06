@@ -360,10 +360,10 @@ function draft(c){
   const body=[
     `${friendly?"Hi":"Dear"} ${A.toName.trim()||"Hiring Team"},`,
     `My name is ${p.name||"[Your name]"}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short internship with ${c.name}${p.dates?" from "+p.dates:""}${p.programme.trim()?" under my school's "+p.programme.trim():""}.`,
-    A.why.trim()||"[Write one or two sentences on why this company, in your own words. We will not write this for you.]",
-    lines.length?"Here is what I have done so far:\n"+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
-    `I am eager to bring this into a real work environment for the first time, and a short internship at ${c.name} would be an invaluable start.`,
-    "I have attached my resume for your consideration and would be grateful for the opportunity to speak further at your convenience.",
+    A.why.trim()||"[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there. We will not write this for you.]",
+    lines.length?`I have been building a foundation in ${keen} through these projects and programmes:\n`+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
+    `I am eager to channel this drive into a real work environment for the first time. I strongly believe that working in ${keen} offers learning experiences that formal education simply cannot, and a short internship at ${c.name} would be an invaluable start to that journey.`,
+    `I have attached my resume for your consideration${p.programme.trim()?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
     friendly?"Thanks so much for reading.":"Thank you very much for your time.",
     `${friendly?"Best regards":"Yours sincerely"},\n${p.name||"[Your name]"}${p.phone?"\n"+p.phone:""}${p.email?"\n"+p.email:""}`
   ].join("\n\n");
