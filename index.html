@@ -74,6 +74,9 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .cv .it{margin-top:7px;line-height:1.45;white-space:pre-line}
 .cv .it b{font-weight:600}
 .cv .gone{text-decoration:line-through;color:var(--mute)}
+.cv .mk{display:inline-block;min-width:16px;margin-right:4px;color:var(--acc);font-weight:700;font-size:13px}
+.rmv{margin:4px 0 0 18px;padding:0}.rmv li{margin-top:3px}
+.looks p{margin-top:6px;line-height:1.45}.looks .ok{color:var(--ink)}.looks .no{color:var(--ink)}.looks .no .note{display:block;margin-left:16px}
 .cv .meta{color:var(--mute);margin-top:3px}
 
 /* companies */
@@ -241,7 +244,6 @@ const ARCH={
 const SECS=["statement","education","experience","awards","leadership","community","projects","skills","languages","soft","objective"];
 const SECL={statement:"Personal statement",objective:"Work experience objective",education:"Education",experience:"Experience",awards:"Key achievements and programmes",leadership:"Leadership and CCA",community:"Community service",projects:"Projects",skills:"Skills",languages:"Languages",soft:"Soft skills"};
 const TEXTS=["statement","objective","skills","languages","soft"],LISTS=["education","experience","awards","leadership","community","projects"],RANKED=["experience","projects","leadership","community","awards"];
-const CV_LINES=96,PAGE_LINES=48;
 const FIELD={you:{l:"For you",c:"#CF3F12"},
 tech:{l:"Tech",c:"#3D4FC4",k:["tech","ai","cyber","games","telecom"]},
 eng:{l:"Engineering",c:"#A8690F",k:["build","eng","hardware","semi","materials","biomed","aero","marine","energy","enviro","auto","robotics","services"]},
@@ -416,7 +418,6 @@ rulesScore();
 function archOf(c){if(isRes(c))return "research";if(c.type==="G")return "gov";if(c.type==="S"||c.type==="M")return "startup";return "large";}
 function eduLine(e){return [e.detail.trim(),(e.subjects||"").trim()?"Subjects: "+e.subjects.trim():"",(e.grades||"").trim()?"Grades: "+e.grades.trim():""].filter(Boolean).join(". ");}
 function secItems(k){const p=P();if(TEXTS.includes(k))return p[k].trim()?[{id:k,title:"",detail:p[k].trim()}]:[];return p[k].filter(e=>e.title.trim()).map(e=>k==="education"?{id:e.id,title:e.title,detail:eduLine(e)}:e);}
-const estLines=e=>Math.max(1,Math.ceil(((e.title||"")+" "+e.detail).length/92));
 /* ---- Work experience objective: written for each CV (kind of organisation + industry), never asked of the student ----
    AI writes it when available (Claude inside Claude, Momen task write_objective outside), and objClean() rejects clichés,
    numbers that aren't in the input, dashes, exclamation marks and the wrong length; otherwise ruleObj() writes it.
@@ -525,16 +526,62 @@ const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:
 async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
   if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp),true);if(!sample&&(!r||/^unsupported/i.test(r.trim())))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
   K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
+/* ---- Tailoring helpers. None of these add words: they only rank, order, measure and label the student's own entries ---- */
+/* 1. Meaning, not just keywords: each subcategory gets a word profile from the descriptions of every organisation in it
+   (the 60 most telling words, TF-IDF), and an entry is scored by how close its words are to that profile */
+const INDV={};
+function indVec(ind){if(INDV[ind])return INDV[ind];const X=cix(),m=new Map();COS.forEach((c,i)=>{if(c.ind!==ind)return;const d=X.docs[i];d.forEach((v,w)=>m.set(w,(m.get(w)||0)+v/(d.size||1)));});
+  toks(IND[ind]||"").forEach(w=>m.set(w,(m.get(w)||0)+1));
+  const top=[...m].map(([w,v])=>[w,v*(X.idf.get(w)||1)]).sort((a,b)=>b[1]-a[1]).slice(0,60);let n=0;top.forEach(([,v])=>n+=v*v);return INDV[ind]={m:new Map(top),n:Math.sqrt(n)||1};}
+function semRel(text,ind){const V=indVec(ind),X=cix(),tf=new Map();for(const w of toks(text))tf.set(w,(tf.get(w)||0)+1);let dot=0,en=0;
+  tf.forEach((v,w)=>{const x=(1+Math.log(v))*(X.idf.get(w)||1);en+=x*x;const y=V.m.get(w);if(y)dot+=x*y;});return en?dot/(Math.sqrt(en)*V.n):0;}
+/* 2. Proof: a number, a prize, something launched or used. Dates don't count as numbers here */
+const MONS="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),DATE_RE=/\b(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?((?:19|20)\d\d)\b/gi;
+const PROOF=/\d|\b(users?|downloads?|awards?|prizes?|won|winners?|finalists?|medals?|champions?|gold|silver|bronze|distinction|published|featured|launched|deployed|selected|shortlisted|certified|certificate|raised|grew|increased|reduced|saved)\b/i;
+const proofOf=e=>PROOF.test((e.title+" "+e.detail).replace(DATE_RE," ").replace(/\b(19|20)\d\d\s*(to|-|–)\s*/gi," "));
+const thinOf=e=>(e.detail||"").trim().split(/\s+/).filter(Boolean).length<4;
+/* 7. Dates in titles or details ("(Dec 2025)", "2023 to 2025", "to present"): the latest one, as months */
+function whenOf(e){const t=e.title+" "+e.detail;let best=0;for(const m of t.matchAll(DATE_RE)){const v=+m[2]*12+(m[1]?MONS.indexOf(m[1].slice(0,3).toLowerCase())+1:6);if(v>best)best=v;}
+  if(best&&/\b(present|now|current|ongoing)\b/i.test(t))best=99999;return best;}
+/* 3. Measure the CV as the PDF lays it out (Helvetica 10.5pt, 170 mm wide), so page counts are real, not guessed */
+let MCTX=null;const MW=new Map();
+function mmW(t,bold,pt){pt=pt||10.5;const key=(bold?"b":"n")+t;let w=MW.get(key);if(w===undefined){if(MCTX===null){try{MCTX=document.createElement("canvas").getContext("2d")||false;}catch(e){MCTX=false;}}
+  if(MCTX){MCTX.font=(bold?"bold ":"")+"100px Helvetica, Arial, sans-serif";w=MCTX.measureText(t).width/100*25.4/72;}else w=t.length*.5*25.4/72;if(MW.size>20000)MW.clear();MW.set(key,w);}return w*pt;}
+function wrapN(text,first,rest,bold,pt){const ws=(text||"").split(/\s+/).filter(Boolean);if(!ws.length)return 0;let n=1,cap=first,cur=0;const sp=mmW(" ",bold,pt);
+  for(const w of ws){const ww=mmW(w,bold,pt);if(cur&&cur+sp+ww>cap){n++;cap=rest;cur=ww;}else cur+=(cur?sp:0)+ww;}return n;}
+const pdfHead=()=>{const p=P();return [p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  ");};
+function cvPages(secs){const W=170,BOT=284;let y=31+4.6*Math.max(1,wrapN(pdfHead(),W,W,false,10))+4.4,page=1;const room=h=>{if(y+h>BOT){page++;y=22;}};
+  for(const s of secs){room(14);y+=7.3;for(const e of s.items){const head=e.title?e.title+(e.detail?". ":""):"",hw=head?mmW(head,true):0,n=e.detail?wrapN(e.detail,W-hw,W):1,more=Math.max(0,n-1);room(5+more*5);y+=5+more*5+.4;}y+=4;}
+  return page;}
+/* 5. Subjects that fit the field come first */
+const SUBJ={tech:/comput|math|physic|infocomm|electronic|design (and|&) tech/i,eng:/physic|math|chem|comput|design (and|&) tech|electronic/i,med:/bio|chem|math|physic|psych|science/i,fin:/econ|math|account|principles of accounts|business/i,law:/literature|history|english|general paper|knowledge (and|&) inquiry|geograph|econ/i,biz:/econ|business|account|principles of accounts|math|geograph/i,arts:/\bart|music|literature|drama|theatre|design|media|food (and|&) consumer/i,soc:/geograph|history|social studies|literature|econ|general paper|english|chinese|malay|tamil/i};
+function subjFor(sub,c){const parts=(sub||"").split(/\s*[,;]\s*/).filter(Boolean);if(parts.length<2)return sub;const re=SUBJ[subField(c.ind)],hit=x=>(re&&re.test(x))||kwHits(x.toLowerCase(),c.ind);
+  const a=parts.filter(hit);return [...a,...parts.filter(x=>!a.includes(x))].join(", ");}
+const GENERIC=/^(microsoft (word|office|powerpoint)|ms (word|office|powerpoint)|word|powerpoint|google (docs|slides|workspace|suite)|typing|internet|email)$/i;
+/* 6. Section names that fit the field */
+function secTitle(k,c){const f=subField(c.ind);if(k==="projects"&&(f==="tech"||f==="eng"))return "Technical projects";if(k==="projects"&&f==="arts")return "Creative projects";
+  if(k==="community"&&(f==="soc"||["charity","community","eldercare"].includes(c.ind)))return "Volunteering";return SECL[k];}
+const PROTECT=["statement","objective","education"];
 function tailor(c){
-  const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[];
-  const rel=e=>kwHits((e.title+" "+e.detail).toLowerCase(),c.ind);
+  const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[],SC={},marks={},p=P();
+  const score=e=>{const t=e.title+" "+e.detail;return kwHits(t.toLowerCase(),c.ind)+4*semRel(t,c.ind)+(proofOf(e)?.8:0)-(thinOf(e)?.6:0);};
   for(const k of ["statement",...a.order,"objective"]){
     let items=k==="objective"?[{id:"objective",title:"",detail:objFor(c)}]:secItems(k);
-    if(k==="statement"&&K.stmt&&K.stmt.use&&K.stmt.from===(P().statement||"").trim())items=[{id:"statement",title:"",detail:K.stmt.t}];
-    if(K.edit&&LISTS.includes(k))items=items.map(e=>K.edit[e.id]&&K.edit[e.id].from===e.detail?{...e,detail:K.edit[e.id].to}:e);/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
-    if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),sorted=[...hit,...parts.filter(x=>!hit.includes(x))];
-      if(sorted.join()!==parts.join()){notes.push({t:"Skills reordered.",d:hit.join(", ")+" now "+(hit.length>1?"come":"comes")+" first for "+indL(c.ind)+"."});items=[{id:"skills",title:"",detail:sorted.join(", ")}];}}
-    if(RANKED.includes(k)){const before=items.map(e=>e.id).join();items=items.map((e,i)=>({e,i,r:rel(e)})).sort((x,y)=>y.r-x.r||x.i-y.i).map(x=>x.e);if(items.length>1&&items.map(e=>e.id).join()!==before)notes.push({t:"Moved up.",d:items[0].title+" is now first in "+SECL[k].toLowerCase()+". It is the closest to "+indL(c.ind)+"."});}
+    if(k==="statement"&&K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()){items=[{id:"statement",title:"",detail:K.stmt.t}];marks.statement="rw";}
+    if(K.edit&&LISTS.includes(k))items=items.map(e=>{if(K.edit[e.id]&&K.edit[e.id].from===e.detail){marks[e.id]="rw";return {...e,detail:K.edit[e.id].to};}return e;});/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
+    if(k==="education"){const moved=[];items=items.map(e=>{const raw=p.education.find(x=>x.id===e.id);if(!raw||!(raw.subjects||"").trim())return e;const ns=subjFor(raw.subjects.trim(),c);if(ns===raw.subjects.trim())return e;moved.push(e.title);marks[e.id]="ord";return {...e,detail:eduLine({...raw,subjects:ns})};});
+      if(moved.length)notes.push({t:"Subjects reordered.",d:"The subjects closest to "+indL(c.ind)+" now come first in your subject combination."});}
+    if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),gen=parts.filter(x=>!hit.includes(x)&&GENERIC.test(x.trim())),sorted=[...hit,...parts.filter(x=>!hit.includes(x)&&!gen.includes(x)),...gen];
+      if(sorted.join()!==parts.join()){notes.push({t:"Skills reordered.",d:(hit.length?hit.join(", ")+" now "+(hit.length>1?"come":"comes")+" first for "+indL(c.ind)+".":"")+(gen.length?(hit.length?" ":"")+"Everyday tools ("+gen.join(", ")+") moved to the end.":"")});items=[{id:"skills",title:"",detail:sorted.join(", ")}];marks.skills="ord";}}
+    if(RANKED.includes(k)&&items.length){
+      items.forEach(e=>SC[e.id]=score(e));
+      const before=items.map(e=>e.id),dated=items.filter(e=>whenOf(e)).length,byDate=["experience","leadership","community"].includes(k)&&items.length>1&&dated===items.length;
+      if(byDate)items=items.map((e,i)=>({e,i,w:whenOf(e)})).sort((x,y)=>y.w-x.w||x.i-y.i).map(x=>x.e);
+      else{const ws=items.map(whenOf).filter(Boolean),lo=Math.min(...ws),hi=Math.max(...ws),rec=e=>{const w=whenOf(e);return !w||hi===lo?0:.5*(w-lo)/(hi-lo);};
+        items=items.map((e,i)=>({e,i,r:SC[e.id]+rec(e)})).sort((x,y)=>y.r-x.r||x.i-y.i).map(x=>x.e);}
+      items.forEach((e,i)=>{if(i<before.indexOf(e.id))marks[e.id]=marks[e.id]||"up";});
+      if(items.length>1&&items.map(e=>e.id).join()!==before.join()){const t0=items[0],why=byDate?"Most recent first, the way employers expect "+SECL[k].toLowerCase()+" to be listed.":kwHits((t0.title+" "+t0.detail).toLowerCase(),c.ind)||semRel(t0.title+" "+t0.detail,c.ind)>.04?t0.title+" is now first. It is the closest to "+indL(c.ind)+".":proofOf(t0)?t0.title+" is now first. It shows a clear result.":t0.title+" is now first. It is your most recent.";
+        notes.push({t:byDate?"Most recent first.":"Moved up.",d:byDate?SECL[k]+" is listed newest first, the way employers expect.":why});}}
     const keep=[];
     for(const e of items){
       let why="";
@@ -542,15 +589,58 @@ function tailor(c){
       else if(!K.keep[e.id]&&(k==="projects"||k==="experience")&&!e.detail.trim())why="you hadn't filled it in";
       if(why)removed.push({id:e.id,k,title:e.title,why});else keep.push(e);
     }
-    if(keep.length)secs.push({k,items:keep});
+    if(keep.length)secs.push({k,l:secTitle(k,c),items:keep});
   }
-  let total=secs.reduce((n,s)=>n+2+s.items.reduce((m,e)=>m+estLines(e),0),0);
-  for(let i=secs.length-1;i>=0&&total>CV_LINES;i--){const s=secs[i];if(["statement","objective","education"].includes(s.k))continue;
-    while(total>CV_LINES){const j=s.items.map(e=>!K.keep[e.id]).lastIndexOf(true);if(j<1)break;const [e]=s.items.splice(j,1);removed.push({id:e.id,k:s.k,title:e.title,why:"cut to keep it to two pages"});total-=estLines(e);}}
-  const core=x=>x!=="statement"&&x!=="objective",first=(secs.find(s=>core(s.k))||{}).k,firstMaster=SECS.filter(core).find(k=>secItems(k).length);
+  /* 3. Fit: one full page when the strong entries fill it, two pages at most otherwise. The weakest go first: thin, no result, far from the field */
+  const cands=ss=>{const out=[];ss.forEach((sec,si)=>{if(PROTECT.includes(sec.k))return;sec.items.forEach((e,j)=>{if(j<1||K.keep[e.id])return;const sc=SC[e.id]!==undefined?SC[e.id]:.5;out.push({si,id:e.id,e,k:sec.k,w:sc-si*.05,weak:sec.k!=="experience"&&(thinOf(e)||(sc<.5&&!proofOf(e)))});});});return out.sort((x,y)=>x.w-y.w);};
+  const without=(ss,ids)=>ss.map(sec=>({...sec,items:sec.items.filter(e=>!ids.has(e.id))})).filter(sec=>sec.items.length);
+  let final=secs,pages=cvPages(secs),cut=[],why="";
+  if(pages>1){const weak=Object.values(K.keep).some(Boolean)?[]:cands(secs).filter(x=>x.weak),ids=new Set();let ok=false;/* once they put something back, they have chosen two pages */for(const x of weak){ids.add(x.id);if(cvPages(without(secs,ids))===1){ok=true;break;}}
+    if(ok){cut=weak.filter(x=>ids.has(x.id));why="left off so your strongest entries fill one page";}
+    else if(pages>2){const all=cands(secs),ids2=new Set();for(const x of all){ids2.add(x.id);if(cvPages(without(secs,ids2))<=2)break;}cut=all.filter(x=>ids2.has(x.id));why="cut to keep it to two pages";}}
+  if(cut.length){const ids=new Set(cut.map(x=>x.id));final=without(secs,ids);pages=cvPages(final);cut.forEach(x=>removed.push({id:x.id,k:x.k,title:x.e.title,why}));
+    if(pages===1)notes.push({t:"One page.",d:"Your strongest entries fill one page, so "+cut.length+" weaker "+(cut.length>1?"ones were":"one was")+" left off. Put any back below if you'd rather go to two pages."});}
+  const core=x=>x!=="statement"&&x!=="objective",first=(final.find(s=>core(s.k))||{}).k,firstMaster=SECS.filter(core).find(k=>secItems(k).length);
   if(first&&first!==firstMaster)notes.unshift({t:"Reordered.",d:"The "+SECL[first].toLowerCase()+" section now comes first. "+a.why});
-  return {a,secs,removed,notes,label:cvLabel(c),pages:total>PAGE_LINES?2:1};
+  const renamed=final.filter(x=>x.l!==SECL[x.k]);if(renamed.length)notes.push({t:"Section names.",d:renamed.map(x=>SECL[x.k]+" is called "+x.l).join(", ")+" on this CV."});
+  return {a,secs:final,removed,notes,marks,label:cvLabel(c),pages};
 }
+/* 4. What this kind of organisation looks for: each point names the student's own entry, or says what to add. Rules only, never new facts */
+const LOOKS={
+  startup:[{l:"Something you started or built yourself",re:/\b(built|created|made|designed|developed|started|founded|set up|launched|coded|programmed|wrote|taught myself|self[- ]taught|organised|organized|initiated)\b/i,tip:"Startups look for initiative. If you've made or started anything, even a small app, a club event or a side project, add it to Projects."},
+    {l:"A result you can point to",proof:1,tip:"Optional: if you know it, add a result to a project, e.g. how many people used it or what it led to."},
+    {l:"Picking things up on your own",re:/\b(taught myself|self[- ]taught|online course|coursera|udemy|edx|khan academy|learn(ed|t) (to|how)|picked up|workshop|bootcamp|hackathon|course)\b/i,tip:"If you learnt a skill on your own (an online course, a workshop, a hackathon), add it. Startups like people who pick things up fast."},
+    {l:"A range of skills",range:1,tip:"List the tools and skills you can really use in Skills, e.g. Canva, Excel, Python."}],
+  large:[{l:"A steady study record",edu:1,tip:"Add your subject combination (and grades, if you want) under Education."},
+    {l:"Working in a team",re:/\b(team|teammates?|together|group|committee|collaborat\w*|with (my|other|a|the) \w+|members?)\b/i,tip:"Large companies look for teamwork. In one entry, say who you worked with, e.g. \"with a team of 4\". Only if true."},
+    {l:"Sticking with something",re:/\b(weekly|every (week|day|month|saturday|sunday)|regular(ly)?|daily|\d+ (months?|years?|terms?)|consistently|throughout)\b|\b(19|20)\d\d\s*(to|-|–)\s*((19|20)\d\d|present|now)\b/i,tip:"If you kept something up over time (a weekly role, a CCA over two years), say how long."},
+    {l:"Achievements",sec:"awards",tip:"Add any awards, certificates or programmes under Key achievements."}],
+  gov:[{l:"Serving others",sec:"community",re:/\b(volunteer\w*|community|charity|serv(e|ed|ing)|helped (the )?(elderly|children|residents|seniors))\b/i,tip:"Add any volunteering or VIA under Community service."},
+    {l:"Taking responsibility",sec:"leadership",re:/\b(led|lead|in charge|leader|captain|chair\w*|president|head|monitor|prefect|councillor|organis\w*|organiz\w*)\b/i,tip:"Add a role where you were responsible for something or someone, under Leadership and CCA."},
+    {l:"Achievements and programmes",sec:"awards",tip:"Add any awards, certificates or programmes under Key achievements."},
+    {l:"Interest in public issues",re:/\b(public|policy|policies|government|civic|national service|social issues?|parliament|ministry|debate|model un|mun)\b/i,tip:"If you've done anything on public or community issues (a debate, a policy project, a civics programme), add it."}],
+  research:[{l:"Curiosity: something you investigated",re:/\b(research\w*|experiment\w*|investigat\w*|analys\w*|analyz\w*|data|science fair|hypothes\w*|survey\w*|tested|explor\w*|study|studied)\b/i,tip:"Add a project where you investigated a question: a science fair entry, an experiment, a survey you analysed."},
+    {l:"Study record in the field",edu:2,tip:"Add your subject combination under Education, so they can see the subjects that fit."},
+    {l:"Care and accuracy",re:/\b(accura\w*|careful\w*|measur\w*|record(ed|ing)|tested|checked|lab|laborator\w*|calibrat\w*|precis\w*)\b/i,tip:"If true, say how you made sure results were right in one project, e.g. \"repeated each test three times\"."},
+    {l:"Tools for the work",skill:/\b(python|r|excel|matlab|spss|statistics|arduino|microscop\w*|pcr|lab)\b/i,tip:"List any tools you can use for analysis or lab work in Skills, e.g. Excel, Python."}]};
+function looksFor(c){const p=P(),ents=["projects","experience","awards","leadership","community"].flatMap(k=>p[k].filter(e=>e.title.trim()).map(e=>({...e,k})));
+  const sc=e=>kwHits((e.title+" "+e.detail).toLowerCase(),c.ind)+4*semRel(e.title+" "+e.detail,c.ind)+(proofOf(e)?.8:0)-(thinOf(e)?.6:0);
+  const st=(p.statement||"").trim()?[{title:"your personal statement",detail:p.statement,k:"statement"}]:[];
+  const find=re=>[...ents,...st].filter(e=>re.test(e.title+" "+e.detail)).sort((x,y)=>(x.k==="statement")-(y.k==="statement")||sc(y)-sc(x))[0],out=[];
+  for(const L of LOOKS[archOf(c)]){let by="";
+    if(L.sec&&p[L.sec].some(e=>e.title.trim()))by=p[L.sec].find(e=>e.title.trim()).title;
+    if(!by&&L.re){const e=find(L.re);if(e)by=e.title;}
+    if(L.proof){const e=ents.filter(e=>e.k!=="leadership"&&proofOf(e)).sort((x,y)=>sc(y)-sc(x))[0];if(e)by=e.title;}
+    if(L.range){const nS=(p.skills||"").split(",").filter(x=>x.trim()).length,nSec=new Set(ents.map(e=>e.k)).size;if(nS>=4||nSec>=3)by=nS+" skills"+(nSec>1?" across "+nSec+" kinds of activity":"");}
+    if(L.edu){const e=p.education.find(e=>(e.subjects||"").trim()||(L.edu===1&&(e.grades||"").trim()));if(e&&(L.edu===1||SUBJ[subField(c.ind)]&&SUBJ[subField(c.ind)].test(e.subjects)||SUBJ.med.test(e.subjects)))by=e.title;}
+    if(L.skill&&L.skill.test(p.skills||""))by="your skills list";
+    out.push({l:L.l,by,tip:L.tip});}
+  const best=ents.map(e=>({e,r:kwHits((e.title+" "+e.detail).toLowerCase(),c.ind)+4*semRel(e.title+" "+e.detail,c.ind)})).sort((x,y)=>y.r-x.r)[0];
+  out.push({l:"Something linked to "+indL(c.ind),by:best&&best.r>=.5?best.e.title:"",tip:"Nothing on your CV links to "+indL(c.ind)+" yet. If you've done anything related, even a school project or a talk you went to, add it."});
+  return out;}
+/* 9. How each CV has done so far, from the tracker */
+function cvStats(k){const L=S.log.filter(l=>{const x=co(l.id);return x?cvKey(x)===k:false;}),heard=L.filter(l=>l.status!=="Waiting").length,iv=L.filter(l=>l.status==="Interview"||l.status==="Offer").length;return {sent:L.length,heard,iv};}
+const statLine=st=>st.sent?`Sent to ${st.sent}: heard back from ${st.heard}${st.iv?`, ${st.iv} interview${st.iv>1?"s":""} or offer${st.iv>1?"s":""}`:""}.`:"";
 /* Links the student added (LinkedIn, GitHub, portfolio), shortened for the CV: no https:// or www., no trailing slash */
 const LINKS=["linkedin","github","site"],LINKL={linkedin:"LinkedIn",github:"GitHub",site:"Portfolio or other link"};
 const shortUrl=u=>(u||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").replace(/[\/?#]+$/,"");
@@ -558,9 +648,10 @@ const myLinks=()=>{const p=P();return LINKS.map(k=>shortUrl(p[k])).filter(Boolea
 const contact=sep=>{const p=P();return [p.email,p.phone,...myLinks()].filter(Boolean).join(sep);};
 const linkBad=(k,v)=>{v=shortUrl(v);if(!v)return "";if(/\s/.test(v)||!/\.[a-z]{2,}/i.test(v))return "This doesn't look like a link. Copy it from your browser's address bar.";
   if(k==="linkedin"&&!/linkedin\.com\//i.test(v))return "A LinkedIn link looks like linkedin.com/in/your-name.";if(k==="github"&&!/github\.com\/[^/]+/i.test(v))return "A GitHub link looks like github.com/your-username.";return "";};
-function cvHTML(name,sub,secs,gone){
+function cvHTML(name,sub,secs,gone,marks){
   let h=`<h3>${esc(name||"Your name")}</h3>${sub?`<p class="meta">${esc(sub)}</p>`:""}`;
-  for(const s of secs){h+=`<div class="sec">${SECL[s.k]}</div>`;for(const e of s.items){const g=gone&&gone[e.id];h+=`<p class="it${g?" gone":""}">${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
+  const MK={up:["↑","moved up"],rw:["✎","reworded for this CV"],ord:["⇅","reordered for this field"]};
+  for(const s of secs){h+=`<div class="sec">${esc(s.l||SECL[s.k])}</div>`;for(const e of s.items){const g=gone&&gone[e.id],m=marks&&MK[marks[e.id]];h+=`<p class="it${g?" gone":""}">${m?`<span class="mk" title="${m[1]}" aria-label="${m[1]}">${m[0]}</span>`:""}${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
   return h;
 }
 function masterSecs(){return SECS.filter(k=>k!=="objective").map(k=>({k,items:secItems(k)})).filter(s=>s.items.length);}
@@ -651,15 +742,15 @@ async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",fo
   y+=5;d.setFont("helvetica","normal");
   for(const para of (A.body||"").split("\n")){const ls=para.trim()?d.splitTextToSize(para,W):[""];for(const l of ls)line(l,5.2);}
   return d.output("blob");}
-async function cvPDF(c){
+async function cvPDF(c,plain){
   const jsPDF=await jsPdfLib();
   const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
   const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
   d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
-  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);{const ls=d.splitTextToSize([p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  "),W);d.text(ls,L,y);y+=4.6*ls.length+4.4;}
+  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);if(plain)d.setTextColor(30);{const ls=d.splitTextToSize(pdfHead(),W);d.text(ls,L,y);y+=4.6*ls.length+4.4;}
   out:for(const s of t.secs){
     if(!room(14))break;
-    d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(207,63,18);d.text(SECL[s.k].toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=5.5;
+    d.setFont("helvetica","bold");d.setFontSize(9);if(plain){d.setTextColor(0);d.text(SECL[s.k].toUpperCase(),L,y);y+=7.3;}else{d.setTextColor(207,63,18);d.text((s.l||SECL[s.k]).toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=5.5;}
     d.setTextColor(30);d.setFontSize(10.5);
     for(const e of s.items){
       const head=e.title?e.title+(e.detail?". ":""):"";
@@ -899,19 +990,19 @@ function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${wh
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).length;t.removed.forEach(r=>gone[r.id]=1);
 if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
-return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
+return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added: one full page, or two if your strongest entries need it.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
-<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,contact(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
-<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}<h2>What changed</h2>
+<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,contact(" · "),secs,null,!K.approved||!chg?t.marks:null)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}${(K.approved?K.snap.pages:t.pages)>1?"Two pages":"One page"} as a PDF.${Object.keys(t.marks).length&&(!K.approved||!chg)?" ↑ moved up · ✎ reworded for this CV · ⇅ reordered for this field.":""}</p>${statLine(cvStats(cvKey(c)))?`<p class="note">${statLine(cvStats(cvKey(c)))}</p>`:""}</div>
+<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}${(()=>{const lk=looksFor(c),n=lk.filter(x=>x.by).length;return `<div class="bgrp looks" style="margin:0 0 18px"><b>What ${esc(t.a.label.replace(/y$/,"ie"))}s look for</b> <span class="note">${n} of ${lk.length} on your CV</span>${lk.map(x=>x.by?`<p class="ok">✓ ${esc(x.l)}: <i>${esc(x.by)}</i></p>`:`<p class="no">○ ${esc(x.l)}<span class="note"> ${esc(x.tip)}</span></p>`).join("")}<p class="note" style="margin-top:6px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>`;})()}<h2>What changed</h2>
   ${K.stmt&&K.stmt.from===(p.statement||"").trim()&&K.stmt.use===null?`<div class="bgrp" style="margin:0 0 16px"><b>Personal statement, adjusted for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}</b><p style="margin-top:6px">${esc(K.stmt.t)}</p><p class="note" style="margin-top:4px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
   ${K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()?`<p><b>Statement adjusted.</b> Using the AI version on this CV. <button class="link" data-act="stNo" data-id="${c.id}">Go back to mine</button></p>`:""}
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
   ${Object.keys(K.edit||{}).filter(id=>LISTS.some(s2=>p[s2].some(e=>e.id===id&&e.detail===K.edit[id].from))).map(id=>{const e=LISTS.flatMap(s2=>p[s2]).find(x=>x.id===id);return `<p><b>Reworded.</b> ${esc(e.title)}. <button class="link" data-act="edUndo" data-k="${id}" data-id="${c.id}">Undo</button></p>`;}).join("")}
   ${ai()?`<div style="margin:14px 0">${(K.sugg||[]).length?`<b>Suggested wording for this CV</b>${K.sugg.map((x,i)=>`<div class="bgrp" style="margin-top:10px"><p class="note">${esc(x.title)}</p><p style="margin-top:4px;text-decoration:line-through;color:var(--mute)">${esc(x.from)}</p><p style="margin-top:4px">${esc(x.to)}</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="sgUse" data-i="${i}" data-id="${c.id}">Use this</button><button class="link m" data-act="sgNo" data-i="${i}" data-id="${c.id}">Skip</button></div></div>`).join("")}<p class="note" style="margin-top:8px">Same facts, clearer wording. Changes apply to this CV only, not your profile.</p>`:`<button class="btn ghost small" data-act="polish" data-id="${c.id}">Suggest clearer wording with AI</button><span class="note" id="polMsg" style="margin-left:10px"></span>`}</div>`:""}
-  ${t.removed.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${r.why}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join("")}
+  ${[...new Set(t.removed.map(r=>r.why))].map(w=>{const rs=t.removed.filter(r=>r.why===w);return rs.length<3?rs.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${w}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join(""):`<div style="margin-top:10px"><p><b>Removed ${rs.length}</b> (${w}):</p><ul class="rmv">${rs.map(r=>`<li>${esc(r.title||SECL[r.k])} <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></li>`).join("")}</ul></div>`;}).join("")}
   <p><b>Objective.</b> ${OBJ_PEND[cvKey(c)]?"Being written for this CV…":`Written for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}${K.obj&&K.obj.by==="ai"?" by AI, from the kind of organisation, the industry and your skills only":", from the kind of organisation, the industry and your skills only"}.`} <button class="link" data-act="objNew" data-id="${c.id}">Write it another way</button></p>
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
-  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button><button class="btn ghost" data-act="pdf">Save CV as PDF</button>${downloads?"":`<button class="link m" data-act="copyCv">Copy CV text</button>`}</div>
+  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button><button class="btn ghost" data-act="pdf">Save CV as PDF</button><button class="link m" data-act="pdfPlain" title="Black and white, standard section names: easier for online application forms to read">Plain PDF for online forms</button>${downloads?"":`<button class="link m" data-act="copyCv">Copy CV text</button>`}</div>
 </div></div>`;};
 
 V.email=()=>{const c=co(S.sel);if(!c)return needSel("An email");const A=ensureDraft(c),bad=strayNumbers(A.body,c),w=words(A.body),ph=/\[[^\]]+\]/.test(A.body);
@@ -994,8 +1085,8 @@ const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
 V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><p class="sub">When you approve a CV it's saved here, sorted by field, and reused for every organisation of the same kind and industry. You never have to make it again.</p><p style="margin-top:24px"><a class="btn" href="#companies">Choose organisations</a></p>`;
 const used=k=>[...new Set([...S.list,...S.log.map(l=>l.id)])].map(co).filter(c=>c&&cvKey(c)===k);
 const card=k=>{const c=cvEx(k),K=S.cvs[k],u=used(k),chg=cvChanged(c),all=COS.filter(x=>cvKey(x)===k).length;return `<div class="bgrp"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${chg?"chipbad":"chipok"}">${chg?"Profile changed":"Saved ✓"}</span></div>
-<p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${K.snap?K.snap.pages:"?"} page${K.snap&&K.snap.pages>1?"s":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.</p>
-<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
+<p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${K.snap?K.snap.pages:"?"} page${K.snap&&K.snap.pages>1?"s":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.${statLine(cvStats(k))?" "+statLine(cvStats(k)):""}</p>
+<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button><button class="link m" data-act="bPdfPlain" data-id="${c.id}">Plain PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
 const G={};ks.forEach(k=>{const f=fieldOf(cvEx(k));(G[f]=G[f]||[]).push(k);});
 return `<h1>My CVs</h1><p class="sub">${ks.length} saved CV${ks.length>1?"s":""}, sorted by field. Each one is made once for a kind of organisation and an industry, then reused for every organisation that fits. If you change your profile, the saved CVs stay as they are until you update them.</p>
 ${[...FK,"gov","other"].filter(f=>G[f]).map(f=>`<div class="cvsec"><h2><i style="background:${FIELD[f].c}"></i>${esc(FIELD[f].l)} <span class="note">(${G[f].length})</span></h2>${G[f].map(card).join("")}</div>`).join("")}`;};
@@ -1030,7 +1121,7 @@ ${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.lengt
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
 V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got and a reminder a week later.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
 const due=l=>l.status==="Waiting"&&Date.now()-new Date(l.date)>=7*864e5,nd=L.filter(due).length;
-return `<h1>${numw(L.length)} sent. ${nd?numw(nd)+(nd===1?" needs":" need")+" a nudge.":"None need a nudge yet."}</h1><p class="sub">A week after sending you get a reminder here, with a follow-up already written.</p>
+return `<h1>${numw(L.length)} sent. ${nd?numw(nd)+(nd===1?" needs":" need")+" a nudge.":"None need a nudge yet."}</h1><p class="sub">A week after sending you get a reminder here, with a follow-up already written.</p>${(()=>{const ks=[...new Set(L.map(l=>co(l.id)).filter(Boolean).map(cvKey))].map(k=>({k,st:cvStats(k)})).filter(x=>x.st.sent).sort((a,b)=>b.st.sent-a.st.sent);return L.length>=5&&ks.length?`<div class="bgrp" style="margin-top:18px"><b>How each CV is doing</b>${ks.map(x=>`<p class="note" style="margin-top:4px">${esc(cvLabel(cvEx(x.k)||co(S.log.find(l=>co(l.id)&&cvKey(co(l.id))===x.k).id)))}: ${statLine(x.st)}</p>`).join("")}<p class="note" style="margin-top:6px">Few sends tell you little. Keep statuses up to date and this gets more useful.</p></div>`:"";})()}
 <table class="trk"><thead><tr><th>Company</th><th>Sent</th><th>CV they got</th><th>Status</th><th></th></tr></thead><tbody>
 ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5);return `<tr class="${d?"due":""}"><td class="nm">${esc(l.name)}</td><td>${fmtD(l.date)}</td><td>${esc(l.cv)}</td>
 <td><span class="dot ${d?"r":l.status==="Waiting"||l.status==="Rejected"?"":"g"}"></span>${d?`<b style="color:var(--acc)">Follow up today</b> · `:""}<select data-stat="${i}" aria-label="Status">${STAT.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></td>
@@ -1091,9 +1182,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
     case "selShown":{const f=S.filt;let k=0;listed().slice(0,f.n).forEach(x=>{if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}});retrain();toast(k?`Selected ${k} more`:"They're all selected");break;}
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
+    case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,x=>cvFile(x).replace(/\.pdf$/,"-plain.pdf"));return;}
+    case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,y=>cvFile(y).replace(/\.pdf$/,"-plain.pdf"));return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
-    case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
+    case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
@@ -1104,7 +1197,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
-    case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
+    case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
