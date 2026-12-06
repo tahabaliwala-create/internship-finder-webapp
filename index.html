@@ -412,11 +412,51 @@ function archOf(c){if(isRes(c))return "research";if(c.type==="G")return "gov";if
 function eduLine(e){return [e.detail.trim(),(e.subjects||"").trim()?"Subjects: "+e.subjects.trim():"",(e.grades||"").trim()?"Grades: "+e.grades.trim():""].filter(Boolean).join(". ");}
 function secItems(k){const p=P();if(TEXTS.includes(k))return p[k].trim()?[{id:k,title:"",detail:p[k].trim()}]:[];return p[k].filter(e=>e.title.trim()).map(e=>k==="education"?{id:e.id,title:e.title,detail:eduLine(e)}:e);}
 const estLines=e=>Math.max(1,Math.ceil(((e.title||"")+" "+e.detail).length/92));
+/* ---- Work experience objective: written for each CV (kind of organisation + industry), never asked of the student ----
+   AI writes it when available (Claude inside Claude, Momen task write_objective outside), and objClean() rejects clichés,
+   numbers that aren't in the input, dashes, exclamation marks and the wrong length; otherwise ruleObj() writes it.
+   Saved per CV key in S.cvs[key].obj = {t, by:"ai"|"rules", n}. It only uses the kind of organisation, the industry, the
+   student's level and the skills they listed that fit the industry: no other facts. */
+const OBJ_SLOP=/\b(passion\w*|eager\w*|keen to|leverag\w*|hone|honing|delve|dynamic|fast[- ]paced|cutting[- ]edge|invaluable|real[- ]world|hands[- ]on|synerg\w*|journey|gain(ing)? exposure|valuable (experience|insights?)|contribute meaningfully|thrive|excited|exciting|landscape|realm|tapestry|foster\w*|unlock\w*|embark\w*|elevate|seamless\w*|robust|holistic|spearhead\w*|aspiring|go-getter|team player|meaningful|impactful|furthermore|moreover|additionally|in today's|ever[- ]evolving|i am confident|look forward)\b/i;
+const objSkills=c=>{const sk=(P().skills||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);return sk.filter(x=>kwHits(x.toLowerCase(),c.ind)).slice(0,2);};
+const andJ=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";
+function objInput(c){const p=P();return {kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),the_work:WORK[c.ind]||indL(c.ind),student_level:p.level||"",student_skills_that_fit:objSkills(c)};}
+const OBJ_PROMPT=`Write the "work experience objective" that closes a Singapore secondary or JC student's CV. TEXT is JSON: the kind of organisation and the industry the CV goes to, the student's level, and skills they listed that fit. The same CV goes to every organisation of this kind in this industry, so never name an organisation.
+Write 2 sentences, 30 to 50 words in total, first person. Say what the student wants to understand or see in this kind of organisation and this line of work (be specific to both: how a small firm, a large company, a public agency or a research lab works is different), and how they hope to be useful, naming at most the skills given. If no skills are given, offer general help.
+Voice: a thoughtful 16 to 18 year old writing carefully. Plain, concrete words. Grown-up but not corporate; warm but not gushing. Vary the openings; do not start with "I am", "As a" or "My objective". British spelling. No contractions.
+Never use: passionate, eager, keen to, leverage, hone, delve, dynamic, fast-paced, cutting-edge, invaluable, real-world, hands-on, synergy, journey, gain exposure, valuable experience, meaningful, impactful, thrive, excited, landscape, foster, embark, look forward. No dashes, no exclamation marks, no lists, no quotation marks.
+Never invent experience, achievements, numbers or any fact about the student or an organisation. Return only the two sentences.`;
+function objClean(r,inp){if(typeof r!=="string")return null;let t=r.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," ");if(/^unsupported/i.test(t))return null;
+  const w=t.split(" ").length,sn=(t.match(/[.?]\s/g)||[]).length+1,allow=JSON.stringify(inp);
+  if(w<18||w>65||sn>3||/[!—–]|\s-\s|\n|;|\*|#/.test(t)||OBJ_SLOP.test(t)||!/[.]$/.test(t)||/^(i am|as a|my objective)\b/i.test(t))return null;
+  if((t.match(/\d+/g)||[]).some(n=>!allow.includes(n)))return null;return t;}
+function ruleObj(c,n){const a=archOf(c),W=WORK[c.ind]||indL(c.ind),K=KIND[c.ind]||ARCH[a].label,sk=andJ(objSkills(c)),h=hsh(cvKey(c)+"|"+(P().name||""));
+  const RW=c.ind==="science"?"science":W;const T={startup:[
+    ()=>`I would like to see how a small ${K} decides what to work on and gets it done with a lean team. I hope to take on proper tasks${sk?`, using ${sk} where it helps,`:""} and learn from the people closest to the work.`,
+    ()=>`In a small team, everyone ends up doing a bit of everything, and I want to see how that works in ${W}. I would be glad to help wherever I am needed${sk?`, especially with ${sk}`:""}, and to learn by watching how decisions get made.`,
+    ()=>`What I hope to understand is how a growing ${K} runs from day to day: who decides what, and how work in ${W} actually gets done. ${sk?`I can help with ${sk}, and I am happy to pick up whatever else needs doing.`:"I am happy to pick up whatever needs doing and to learn as I go."}`],
+   large:[
+    ()=>`I would like to understand how a large ${K} is organised, how its teams work together, and what day-to-day work in ${W} involves. I hope to be useful${sk?` with ${sk}`:" on the tasks I am given"} and to learn how experienced staff approach their work.`,
+    ()=>`My aim is to see how work in ${W} is done at scale, from the planning to the checks that keep standards high. I would like to help where I can${sk?`, with ${sk} in particular,`:""} and to pick up the habits that make a big team run well.`,
+    ()=>`Seeing how an established ${K} plans, checks and delivers its work is what I hope to get from this internship. ${sk?`I would like to put ${sk} to good use`:"I would like to be useful to the team"} while learning how people build careers in ${W}.`],
+   gov:[
+    ()=>`I hope to learn how a public agency works on ${W}: how decisions are made, and how they reach people in Singapore. I would like to help with whatever the team needs${sk?`, using ${sk} where it is useful`:""}.`,
+    ()=>`Through this attachment, I want to understand what public service in ${W} looks like behind the scenes, and how an agency plans for the long term. I would be glad to support the team${sk?` and to put ${sk} to use`:" in any way I can"}.`,
+    ()=>`Public agencies have to balance many needs at once, and I would like to see how that is done in ${W}. ${sk?`I can help with ${sk}, and I`:"I"} would like to learn how officers turn plans into services that people use.`],
+   research:[
+    ()=>`I would like to see how research in ${RW} is actually carried out: how questions are chosen, how experiments are planned, and what happens when results are unexpected. I hope to help in the lab or with data${sk?`, using ${sk}`:""}, and to learn from the scientists I work with.`,
+    ()=>`Research looks very different from the inside, and I want to understand how a ${c.ind==="science"?"research lab":"lab in "+W} works through a problem over weeks and months. I would be glad to help with experiments or data${sk?`, especially where ${sk} is useful`:""}.`]};
+  const L=T[a]||T.large;return L[(Math.floor(h*L.length)+(n||0))%L.length]();}
+const OBJ_PEND={};
+const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:0);};
+async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
+  if(ai()){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp));t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
+  K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 function tailor(c){
   const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[];
   const rel=e=>kwHits((e.title+" "+e.detail).toLowerCase(),c.ind);
   for(const k of ["statement",...a.order,"objective"]){
-    let items=secItems(k);
+    let items=k==="objective"?[{id:"objective",title:"",detail:objFor(c)}]:secItems(k);
     if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),sorted=[...hit,...parts.filter(x=>!hit.includes(x))];
       if(sorted.join()!==parts.join()){notes.push({t:"Skills reordered.",d:hit.join(", ")+" now "+(hit.length>1?"come":"comes")+" first for "+indL(c.ind)+"."});items=[{id:"skills",title:"",detail:sorted.join(", ")}];}}
     if(RANKED.includes(k)){const before=items.map(e=>e.id).join();items=items.map((e,i)=>({e,i,r:rel(e)})).sort((x,y)=>y.r-x.r||x.i-y.i).map(x=>x.e);if(items.length>1&&items.map(e=>e.id).join()!==before)notes.push({t:"Moved up.",d:items[0].title+" is now first in "+SECL[k].toLowerCase()+". It is the closest to "+indL(c.ind)+"."});}
@@ -441,7 +481,7 @@ function cvHTML(name,sub,secs,gone){
   for(const s of secs){h+=`<div class="sec">${SECL[s.k]}</div>`;for(const e of s.items){const g=gone&&gone[e.id];h+=`<p class="it${g?" gone":""}">${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
   return h;
 }
-function masterSecs(){return SECS.map(k=>({k,items:secItems(k)})).filter(s=>s.items.length);}
+function masterSecs(){return SECS.filter(k=>k!=="objective").map(k=>({k,items:secItems(k)})).filter(s=>s.items.length);}
 
 /* ============ email ============ */
 function topLines(c){const t=tailor(c),out=[];for(const s of t.secs){if(!RANKED.includes(s.k))continue;for(const e of s.items){if(e.detail.trim())out.push(e.title+": "+e.detail.trim().replace(/\.$/,""));}}return out.slice(0,6);}
@@ -701,7 +741,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   ${tx("Skills","skills","Comma separated, e.g. Python, C++, Arduino")}
   ${tx("Languages","languages","e.g. English (native), Mandarin (conversational)")}
   ${tx("Soft skills","soft","e.g. Teamwork, public speaking, time management")}
-  <div class="secH"><span class="lab a">Work experience objective</span><span class="note">End of your CV</span></div><div class="field" style="margin-top:8px"><textarea class="in" placeholder="1 to 2 sentences: what you hope to learn or contribute during this internship." data-bind="objective">${esc(p.objective)}</textarea></div>
+  <div class="secH"><span class="lab a">Work experience objective</span><span class="note">End of your CV</span></div><p class="note" style="margin-top:8px">You don't need to write this. Each CV gets its own, written to suit the kind of organisation and the industry it goes to. You'll see it on the CV page.</p>
   <div class="row" style="margin-top:34px"><a class="btn" href="#companies">Find my companies</a>${ai()?`<button class="btn ghost" data-act="check">What's missing?</button>`:""}</div>
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
   <p class="note" style="margin-top:26px">Saved in this browser only.${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":"Momen, our AI service, which uses Claude"}, and only when you press them.`:""} <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
@@ -752,13 +792,14 @@ return `<div class="two"><aside>
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).length;t.removed.forEach(r=>gone[r.id]=1);
-if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
+if(!K.obj)genObj(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
 return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
 <div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,[p.email,p.phone].filter(Boolean).join(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
 <div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}<h2>What changed</h2>
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
   ${t.removed.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${r.why}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join("")}
+  <p><b>Objective.</b> ${OBJ_PEND[cvKey(c)]?"Being written for this CV…":`Written for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}${K.obj&&K.obj.by==="ai"?" by AI, from the kind of organisation, the industry and your skills only":", from the kind of organisation, the industry and your skills only"}.`} <button class="link" data-act="objNew" data-id="${c.id}">Write it another way</button></p>
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
   <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button>${downloads?`<button class="btn ghost" data-act="pdf">Download PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</div>
   ${downloads?"":`<p class="note">PDF download works when this page is opened inside Claude.</p>`}
@@ -857,7 +898,7 @@ const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-
 const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailOk&&(viaForm(c)||A.to.trim());});
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
-const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button>${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
+const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;if(!cvSt(c).obj)genObj(c);return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button>${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
 const row=c=>{const A=ensureDraft(c),pr=mailProblems(c),id=c.id,f=viaForm(c);return `<div class="brow"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(c.name)}</b><span class="${A.mailOk?"chipok":pr.length?"chipbad":""}">${A.mailOk?"Approved ✓":pr.length?"Needs work":"Ready to approve"}</span></div>
 <p class="note">${esc(cvLabel(c))}${f?" · applies through the official form":""}</p>
 ${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write to one scientist about work you read. <button class="link" data-act="bEdit" data-id="${id}">Open the full editor</button> for the steps.</p>`:""}
@@ -933,6 +974,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "no":S.fb[d.id]=-1;S.sel="";retrain();toast("Hidden. The ranking learns from this.");break;
     case "mkcv":S.fb[d.id]=1;retrain();save();location.hash="cv";return;
     case "addCo":{const n=$("#ncName").value.trim();if(!n){toast("Type the company name first");return;}const id="own-"+slug(n);if(!co(id)){const nc={id,name:n,ind:$("#ncInd").value,type:"M",note:"Added by you.",src:"own"};S.custom.push(nc);COS.push(nc);}S.sel=id;app(id);S.filt.q="";retrain();break;}
+    case "objNew":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=false;b.disabled=true;b.textContent="Writing…";await genObj(x,true);save();render();return;}
     case "keep":{const K=cvSt(c);K.keep[d.id]=1;delete K.drop[d.id];K.approved=false;break;}
     case "approveCv":{const K=cvSt(c);if(K.approved&&!cvChanged(c)){location.hash=S.list.includes(S.sel)?"batch":"email";return;}K.approved=true;cvSnap(c);save();render();toast("Saved. It's reused for every "+ARCH[archOf(c)].label+" in "+indL(c.ind)+".");return;}
     case "cvUpd":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=true;cvSnap(x);toast("Updated with your latest profile");break;}
