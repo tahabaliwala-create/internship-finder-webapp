@@ -29,7 +29,7 @@ Civil Aviation Authority of Singapore (CAAS)|aero|G|Statutory board
 Civil Service College (CSC)|edu|G|Statutory board
 Communicable Diseases Agency (CDA)|health|G|Statutory board
 Competition and Consumer Commission of Singapore (CCCS)|policy|G|Statutory board
-Council for Estate Agencies (CEA)|build|G|Statutory board
+Council for Estate Agencies (CEA)|property|G|Statutory board
 Defence Science and Technology Agency (DSTA)|science|G|Statutory board
 Economic Development Board (EDB)|policy|G|Statutory board
 Energy Market Authority (EMA)|energy|G|Statutory board
@@ -94,7 +94,7 @@ Singapore Department of Statistics (DOS)|science|G|Internship positions are list
 RAW.li = `Aspire|fin|S|All-in-one finance platform for businesses
 YouTrip|fintech|S|Multi-currency payment platform
 Syfe|fin|S|Digital wealth platform for investors
-Intellect|health|S|Mental healthcare and wellbeing support through technology
+Intellect|healthtech|S|Mental healthcare and wellbeing support through technology
 dtcpay|fintech|S|Regulated payment service provider for merchants
 Zenyum|health|S|Consumer dental-care brand
 Alpha Ladder Group|fin|S|Founded 2018, formerly MVGX Holding
@@ -104,7 +104,7 @@ bolttech|fintech|S|Insurtech building an insurance distribution ecosystem`;
 
 RAW.lo = `Endowus|fin|S|Investment platform for growing and managing wealth
 Homage|health|S|Home-based personal care, nursing and rehabilitation
-Doctor Anywhere|health|S|Video telehealth consultations across Southeast Asia
+Doctor Anywhere|healthtech|S|Video telehealth consultations across Southeast Asia
 ShopBack|tech|S|Cashback rewards platform for shoppers and merchants
 Carro|transport|S|Online car marketplace
 MiRXES|health|S|Develops early disease-detection tests
@@ -126,11 +126,11 @@ Spark Systems|fin|S|Trading platforms for foreign exchange
 STACS|fin|S|ESG data and technology platform
 GXS Bank|fintech|S|Digital bank backed by Grab and Singtel
 MariBank|fintech|S|Sea Group's digital bank
-StraitsX|fintech|S|Stablecoin issuer and digital-asset payment infrastructure
+StraitsX|crypto|S|Stablecoin issuer and digital-asset payment infrastructure
 StashAway|fin|S|Digital investment platform
 ADDX|fin|S|Platform for fractional private-market investments
 Validus|fintech|S|SME digital lending platform
-Partior|fintech|S|Blockchain platform for settlement and cross-border payments
+Partior|crypto|S|Blockchain platform for settlement and cross-border payments
 Marketnode|fin|S|Distributed-ledger platform for capital markets
 Igloo|fintech|S|Insurtech with automated claims
 Amber|fin|S|Digital-asset finance firm`;
@@ -183,14 +183,14 @@ Far East Orchard|travel|L|Hotels, part of Far East Organization
 Far East Organization|build|L|Property development
 FilmTack|materials|M|Glass tinting
 Fraser and Neave|food|L|Food and beverages
-Frasers Property|build|L|Property development
+Frasers Property|property|L|Property development
 Gardenia Foods|food|L|Bakery
 Garena|games|L|Game and software development
 Genting Singapore|travel|L|Hospitality and tourism
 GIC|fin|L|State-owned investment company
 Golden Agri-Resources|agri|L|Palm oil
 Grab|tech|L|Car and taxi hailing service
-Great Eastern Life|fin|L|Life insurance
+Great Eastern Life|insurance|L|Life insurance
 Haw Par Corporation|health|L|Personal care, maker of Tiger Balm
 Japfa|agri|L|Meat processing, dairy products
 Jean Yip Group|retail|M|Beauty salon chain
@@ -243,7 +243,7 @@ Singapore Exchange|fin|L|Stock exchange
 Singapore Pools|community|L|Lottery, part of the Tote Board
 Singapore Post|transport|L|Delivery services
 Singapore Power Group|energy|L|Electricity and gas distribution
-Singlife|fin|L|Insurance
+Singlife|insurance|L|Insurance
 Singtel|telecom|L|Mobile network
 SMRT Corporation|transport|L|Public transportation
 SPH Media Trust|media|L|Publisher
@@ -269,7 +269,7 @@ Zalora|tech|L|E-commerce platform`;
 /* ---------- SGX-listed companies. Format: Name|sectorCode  (names are SGX trading names) ---------- */
 window.SX_SECTORS = {
   SW:["tech","Software & IT services"],TE:["hardware","Technology equipment"],IG:["eng","Industrial goods"],
-  IC:["services","Industrial & commercial services"],RE:["build","Real estate"],EF:["marine","Energy, oil & gas, offshore"],
+  IC:["services","Industrial & commercial services"],RE:["property","Real estate"],EF:["marine","Energy, oil & gas, offshore"],
   FB:["food","Food & beverages"],FR:["retail","Food & drug retailing"],HS:["health","Healthcare services"],
   PH:["biotech","Pharmaceuticals & medical research"],BK:["fin","Banking & investment services"],IN:["fin","Insurance"],
   FT:["fintech","Financial technology"],TR:["transport","Transportation"],RT:["retail","Retailers"],
@@ -375,7 +375,7 @@ GSS Energy|IG
 GuocoLand|RE
 Hafary|CP
 Hai Leck|IC
-HC Surgical|HS
+HC Surgical|HS|biomed
 Heatec Jietong|IG
 Heeton|RE
 HG Metal|MR
@@ -529,9 +529,9 @@ Uni-Asia Grp|IC
 Union Gas|UT
 Union Steel|MR
 UOB Kay Hian|BK
-UOI|IN
+UOI|IN|insurance
 UOL|RE
-V2Y Corp|IN
+V2Y Corp|IN|insurance
 ValueMax|RT
 Venture|TE
 Vibrant Group|TR

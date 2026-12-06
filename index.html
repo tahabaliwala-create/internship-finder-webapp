@@ -50,6 +50,10 @@ textarea.in{resize:vertical;min-height:70px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid var(--rule);background:#fff;border-radius:99px;padding:6px 13px;font-size:15px;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip span{color:var(--mute);font-size:13px}.chip.on span{color:#fff;opacity:.8}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.igrp{font:700 13px "Roboto Mono",monospace;color:var(--fc);margin-top:14px}
+.resbox{border-left:3px solid var(--acc);padding:10px 14px;background:#fff;margin-top:10px;font-size:15px}.resbox ol{margin:6px 0 0 18px}
 hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 
 /* home */
@@ -201,12 +205,19 @@ nav.bot{display:none}
 <script>
 "use strict";
 /* ============ constants ============ */
-const IND={tech:"Tech & software",ai:"AI & data",cyber:"Cybersecurity",games:"Games & esports",hardware:"Electronics & hardware",semi:"Semiconductors",telecom:"Telecoms",fin:"Banking, investing & insurance",fintech:"Fintech & payments",health:"Healthcare & hospitals",biotech:"Biotech & pharma",science:"Science & research",eng:"Engineering & manufacturing",aero:"Aerospace & aviation",marine:"Marine & offshore",energy:"Energy & environment",materials:"Materials & chemicals",build:"Property & construction",design:"Architecture & design",transport:"Transport & logistics",law:"Law & legal",pro:"Consulting, accounting & HR",policy:"Economy & policy",food:"Food & beverage",retail:"Retail & consumer",fashion:"Fashion & beauty",travel:"Hospitality & leisure",media:"Media & arts",sport:"Sport & fitness",edu:"Education",agri:"Agri & commodities",security:"Security & defence",community:"Community & social",charity:"Charities & non-profits",services:"Industrial services"};
+const IND={tech:"Software & apps",ai:"AI & data",cyber:"Cybersecurity",games:"Games & esports",telecom:"Telecoms & networks",
+build:"Civil & construction",eng:"Mechanical & manufacturing",hardware:"Electrical & electronic",semi:"Semiconductors",materials:"Chemical & materials",biomed:"Biomedical & medical devices",aero:"Aerospace & aviation",marine:"Marine & offshore",energy:"Energy & environment",robotics:"Robotics & automation",services:"Facilities & industrial services",
+health:"Hospitals & clinics",biotech:"Biotech & pharma",healthtech:"Digital health",science:"Science & research",
+fin:"Banking & investing",insurance:"Insurance",fintech:"Fintech & payments",crypto:"Crypto & blockchain",
+lawintl:"Large & international law firms",law:"Singapore law practices",
+pro:"Consulting & accounting",hr:"HR & recruitment",retail:"Retail & consumer",fashion:"Fashion & beauty",food:"Food & beverage",travel:"Hotels, travel & leisure",transport:"Transport & logistics",property:"Property & real estate",agri:"Agri & commodities",
+media:"Media & marketing",design:"Architecture & design",sport:"Sport & fitness",
+edu:"Education",charity:"Charities & non-profits",community:"Social enterprise & community",policy:"Economy & policy",security:"Security & defence"};
 const INDK=Object.keys(IND);
 const indL=k=>IND[k].toLowerCase().replace(/\bai\b/,"AI");
 const TYPE={G:"Government",S:"Startup",M:"SME",L:"Large company",X:"SGX-listed company",C:"Company"};
 const TYPEK=Object.keys(TYPE);
-const KW={ai:["ai","artificial intelligence","machine learning","ml","data","python","neural","analytics","statistics","computer vision","llm","model"],cyber:["cyber","security","ctf","capture the flag","hacking","encryption","linux","network"],games:["game","games","gaming","unity","unreal","esports","roblox","animation","3d","coding"],semi:["semiconductor","chip","electronics","physics","circuit","hardware","engineering","arduino"],fintech:["fintech","payment","crypto","blockchain","finance","invest","app","coding","economics"],biotech:["biology","chemistry","lab","biotech","pharma","dna","research","science","medicine"],aero:["aviation","aerospace","aircraft","flying","pilot","drone","space","physics","engineering"],design:["architecture","design","drawing","sketch","interior","model","cad","figma","art","3d"],law:["law","legal","debate","mock trial","moot","mun","model united nations","justice","policy","writing"],pro:["business","accounting","consulting","economics","excel","hr","case competition","marketing","finance"],fashion:["fashion","beauty","makeup","style","sewing","textile","design","social media","retail"],sport:["sport","sports","fitness","coach","athlete","football","swimming","basketball","badminton","running","captain"],charity:["volunteer","charity","community","cip","via","fundraising","welfare","social","service learning"],tech:["python","swift","swiftui","app","software","code","coding","html","css","javascript","java","web","ml","ai","machine learning","data","programming","game"],hardware:["arduino","iot","pcb","electronics","robot","robotics","embedded","drone","sensor","circuit","raspberry","hardware","3d print"],fin:["finance","stock","invest","accounting","economics","trading","bank","business","excel","budget"],eng:["engineering","cad","mechanical","design","build","robot","manufactur","drone","3d print"],science:["research","science","physics","chemistry","biology","quantum","lab","experiment","a*star","olympiad"],health:["biology","medical","health","medicine","first aid","care","volunteer","hospital"],energy:["environment","sustainab","solar","energy","climate","green","recycl"],build:["architecture","design","construction","property","model"],transport:["logistics","transport","aviation","drone","car"],marine:["marine","ship","maritime","sea"],food:["food","cook","baking","cafe","f&b","nutrition"],retail:["sales","retail","marketing","shop","customer","fashion"],travel:["hospitality","event","tourism","service","customer"],media:["design","video","writing","art","photo","film","music","social media","journal","editor"],edu:["tutor","teach","mentor","education","coach"],telecom:["network","telecom","radio","iot"],materials:["chemistry","materials","recycl"],agri:["farm","agri","commodit","trading","plant"],security:["security","cyber","uniform","ncc","npcc","defence"],policy:["economics","policy","debate","model united nations","mun","student council","law"],community:["volunteer","community","service","cip","via","social","sports","leader"],services:["engineering","operations","logistics","safety"]};
+const KW={biomed:["biomedical","medical device","biology","engineering","prosthetic","sensor","health","3d print","cad"],robotics:["robot","robotics","automation","arduino","ros","drone","sensor","coding","engineering","fll","wro"],insurance:["insurance","risk","finance","statistics","maths","actuarial","economics","excel"],crypto:["crypto","blockchain","web3","bitcoin","ethereum","smart contract","coding","finance"],healthtech:["health","app","coding","medicine","data","biology","design","wearable"],hr:["people","hr","recruit","psychology","communication","event","leader","business"],lawintl:["law","legal","debate","mock trial","moot","mun","model united nations","writing","policy"],property:["property","real estate","architecture","economics","sales","marketing","business"],ai:["ai","artificial intelligence","machine learning","ml","data","python","neural","analytics","statistics","computer vision","llm","model"],cyber:["cyber","security","ctf","capture the flag","hacking","encryption","linux","network"],games:["game","games","gaming","unity","unreal","esports","roblox","animation","3d","coding"],semi:["semiconductor","chip","electronics","physics","circuit","hardware","engineering","arduino"],fintech:["fintech","payment","crypto","blockchain","finance","invest","app","coding","economics"],biotech:["biology","chemistry","lab","biotech","pharma","dna","research","science","medicine"],aero:["aviation","aerospace","aircraft","flying","pilot","drone","space","physics","engineering"],design:["architecture","design","drawing","sketch","interior","model","cad","figma","art","3d"],law:["law","legal","debate","mock trial","moot","mun","model united nations","justice","policy","writing"],pro:["business","accounting","consulting","economics","excel","hr","case competition","marketing","finance"],fashion:["fashion","beauty","makeup","style","sewing","textile","design","social media","retail"],sport:["sport","sports","fitness","coach","athlete","football","swimming","basketball","badminton","running","captain"],charity:["volunteer","charity","community","cip","via","fundraising","welfare","social","service learning"],tech:["python","swift","swiftui","app","software","code","coding","html","css","javascript","java","web","ml","ai","machine learning","data","programming","game"],hardware:["arduino","iot","pcb","electronics","robot","robotics","embedded","drone","sensor","circuit","raspberry","hardware","3d print"],fin:["finance","stock","invest","accounting","economics","trading","bank","business","excel","budget"],eng:["engineering","cad","mechanical","design","build","robot","manufactur","drone","3d print"],science:["research","science","physics","chemistry","biology","quantum","lab","experiment","a*star","olympiad"],health:["biology","medical","health","medicine","first aid","care","volunteer","hospital"],energy:["environment","sustainab","solar","energy","climate","green","recycl"],build:["civil","structural","construction","building","bridge","architecture","engineering","model","cad"],transport:["logistics","transport","aviation","drone","car"],marine:["marine","ship","maritime","sea"],food:["food","cook","baking","cafe","f&b","nutrition"],retail:["sales","retail","marketing","shop","customer","fashion"],travel:["hospitality","event","tourism","service","customer"],media:["design","video","writing","art","photo","film","music","social media","journal","editor"],edu:["tutor","teach","mentor","education","coach"],telecom:["network","telecom","radio","iot"],materials:["chemistry","materials","recycl"],agri:["farm","agri","commodit","trading","plant"],security:["security","cyber","uniform","ncc","npcc","defence"],policy:["economics","policy","debate","model united nations","mun","student council","law"],community:["volunteer","community","service","cip","via","social","sports","leader"],services:["engineering","operations","logistics","safety"]};
 const ARCH={
   startup:{label:"startup",order:["projects","skills","experience","education","leadership","community","awards","soft","languages"],why:"Startups and SMEs look at what you built first."},
   large:{label:"large company",order:["education","experience","awards","leadership","community","projects","skills","soft","languages"],why:"Large companies read education first."},
@@ -217,9 +228,23 @@ const SECS=["statement","education","experience","awards","leadership","communit
 const SECL={statement:"Personal statement",objective:"Work experience objective",education:"Education",experience:"Experience",awards:"Key achievements and programmes",leadership:"Leadership and CCA",community:"Community service",projects:"Projects",skills:"Skills",languages:"Languages",soft:"Soft skills"};
 const TEXTS=["statement","objective","skills","languages","soft"],LISTS=["education","experience","awards","leadership","community","projects"],RANKED=["experience","projects","leadership","community","awards"];
 const CV_LINES=96,PAGE_LINES=48;
-const FIELD={you:{l:"For you",c:"#CF3F12"},tech:{l:"Tech",c:"#3D4FC4",k:["tech","ai","cyber","games","telecom","hardware"]},fin:{l:"Finance",c:"#2F7D5B",k:["fin","fintech"]},med:{l:"Medicine",c:"#B93A68",k:["health","biotech","science"]},eng:{l:"Engineering",c:"#A8690F",k:["eng","semi","aero","hardware","marine","build","energy","materials","services","transport"]},law:{l:"Law",c:"#7A4A1F",k:["law"]},gov:{l:"Government",c:"#5B4B8A"},other:{l:"Everything else",c:"#6B5A52"},all:{l:"All",c:"#2B1B14"}};
-const fieldOf=c=>c.type==="G"?"gov":["tech","fin","med","eng","law"].find(f=>FIELD[f].k.includes(c.ind))||"other";
-const inField=(c,f)=>f==="all"?true:f==="you"?(!P().interests.length||P().interests.includes(c.ind)):f==="gov"?c.type==="G":f==="other"?fieldOf(c)==="other":FIELD[f].k.includes(c.ind);
+const FIELD={you:{l:"For you",c:"#CF3F12"},
+tech:{l:"Tech",c:"#3D4FC4",k:["tech","ai","cyber","games","telecom"]},
+eng:{l:"Engineering",c:"#A8690F",k:["build","eng","hardware","semi","materials","biomed","aero","marine","energy","robotics","services"]},
+med:{l:"Medicine & science",c:"#B93A68",k:["health","biotech","healthtech","science"]},
+fin:{l:"Finance",c:"#2F7D5B",k:["fin","insurance","fintech","crypto"]},
+law:{l:"Law",c:"#7A4A1F",k:["lawintl","law"]},
+biz:{l:"Business",c:"#2D6E8E",k:["pro","hr","retail","fashion","food","travel","transport","property","agri"]},
+arts:{l:"Arts, design & sport",c:"#8E3B8C",k:["media","design","sport"]},
+soc:{l:"Education & society",c:"#4F7A2B",k:["edu","charity","community","policy","security"]},
+gov:{l:"Government",c:"#5B4B8A"},other:{l:"Everything else",c:"#6B5A52",k:[]},all:{l:"All",c:"#2B1B14"}};
+const FK=["tech","eng","med","fin","law","biz","arts","soc"];
+const subField=k=>FK.find(f=>FIELD[f].k.includes(k))||"other";
+const isRes=c=>c.ind==="science"||/A\*STAR|research institute|laborator/i.test(c.name);
+const viaForm=c=>c.type==="G"&&!isRes(c);
+const fieldOf=c=>c.type==="G"?"gov":subField(c.ind);
+const inField=(c,f)=>f==="all"?true:f==="you"?(!P().interests.length||P().interests.includes(c.ind)||P().interests.some(i=>subField(i)===subField(c.ind))):f==="gov"?c.type==="G":f==="other"?fieldOf(c)==="other":FIELD[f].k.includes(c.ind);
+const inSub=c=>!S.filt.sub||c.ind===S.filt.sub;
 const mono=n=>{const w=n.replace(/[^A-Za-z0-9 ]/g," ").trim().split(/\s+/);return ((w[0]||"?")[0]+(w[1]?w[1][0]:(w[0]||"")[1]||"")).toUpperCase();};
 const ROUTES=["profile","companies","cv","email","send","tracker"];
 const RL={profile:"Profile",companies:"Companies",cv:"CV",email:"Email",send:"Send",tracker:"Tracker"};
@@ -253,9 +278,9 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],filt:{field:"you",type:"",q:"",n:12}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],filt:{field:"you",sub:"",type:"",q:"",n:12}});
 let S=blank();
-try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});}catch(e){}
+try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);}catch(e){}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}}
 S.custom.forEach(c=>COS.push(c));
 const P=()=>S.profile;
@@ -294,8 +319,10 @@ async function momenTask(task,text){if(!momen)return null;try{const k=crypto.get
 
 /* ============ recommender (TensorFlow.js, trained in the browser) ============ */
 let SCORE={},MODEL_STATE="rules";
-function prior(c,txt){const p=P();const hit=p.interests.includes(c.ind);const kw=Math.min(kwHits(txt,c.ind),3);if(hit)return .78+.06*kw;if(kw)return .3+.08*kw;return .1;}
-function feats(c,txt){const v=new Array(INDK.length+TYPEK.length+2).fill(0);v[INDK.indexOf(c.ind)]=1;v[INDK.length+TYPEK.indexOf(c.type)]=1;v[v.length-2]=P().interests.includes(c.ind)?1:0;v[v.length-1]=Math.min(kwHits(txt,c.ind),3)/3;return v;}
+const fieldHit=c=>P().interests.some(i=>subField(i)===subField(c.ind));
+function prior(c,txt){const p=P();const hit=p.interests.includes(c.ind);const kw=Math.min(kwHits(txt,c.ind),3);if(hit)return .78+.06*kw;if(fieldHit(c))return .45+.06*kw;if(kw)return .3+.08*kw;return .1;}
+/* Features: main category (one-hot), subcategory (one-hot), kind of organisation (one-hot), interest in this subcategory, interest elsewhere in this main category, keyword hits */
+function feats(c,txt){const F=FK.length,I=INDK.length,v=new Array(F+I+TYPEK.length+3).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;v[v.length-3]=P().interests.includes(c.ind)?1:0;v[v.length-2]=fieldHit(c)?1:0;v[v.length-1]=Math.min(kwHits(txt,c.ind),3)/3;return v;}
 function rulesScore(){const txt=profileText();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c,txt));}
 let trainT=null,training=false;
 function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
@@ -307,7 +334,7 @@ async function trainModel(){
     const txt=profileText(),X=[],Y=[];
     COS.forEach(c=>{const f=feats(c,txt);X.push(f);Y.push([prior(c,txt)]);const fb=S.fb[c.id];if(fb){for(let i=0;i<8;i++){X.push(f);Y.push([fb>0?1:0]);}}});
     S.log.forEach(l=>{const c=co(l.id);if(c){const f=feats(c,txt);for(let i=0;i<8;i++){X.push(f);Y.push([1]);}}});
-    const m=tf.sequential();m.add(tf.layers.dense({units:12,activation:"relu",inputShape:[X[0].length]}));m.add(tf.layers.dense({units:1,activation:"sigmoid"}));
+    const m=tf.sequential();m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length]}));m.add(tf.layers.dense({units:1,activation:"sigmoid"}));
     m.compile({optimizer:tf.train.adam(.02),loss:"binaryCrossentropy"});
     const xs=tf.tensor2d(X),ys=tf.tensor2d(Y);
     await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:true,verbose:0,yieldEvery:40});
@@ -322,7 +349,7 @@ async function trainModel(){
 rulesScore();
 
 /* ============ tailoring ============ */
-function archOf(c){if(c.ind==="science")return "research";if(c.type==="G")return "gov";if(c.type==="S"||c.type==="M")return "startup";return "large";}
+function archOf(c){if(isRes(c))return "research";if(c.type==="G")return "gov";if(c.type==="S"||c.type==="M")return "startup";return "large";}
 function eduLine(e){return [e.detail.trim(),(e.subjects||"").trim()?"Subjects: "+e.subjects.trim():"",(e.grades||"").trim()?"Grades: "+e.grades.trim():""].filter(Boolean).join(". ");}
 function secItems(k){const p=P();if(TEXTS.includes(k))return p[k].trim()?[{id:k,title:"",detail:p[k].trim()}]:[];return p[k].filter(e=>e.title.trim()).map(e=>k==="education"?{id:e.id,title:e.title,detail:eduLine(e)}:e);}
 const estLines=e=>Math.max(1,Math.ceil(((e.title||"")+" "+e.detail).length/92));
@@ -365,9 +392,9 @@ function draft(c){
   const lines=topLines(c);
   const subject=`Internship Enquiry - ${p.level||"[Your level]"} Student${p.dates?" | "+p.dates:""}`;
   const body=[
-    `${friendly?"Hi":"Dear"} ${A.toName.trim()||"Hiring Team"},`,
-    `My name is ${p.name||"[Your name]"}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short internship with ${c.name}${p.dates?" from "+p.dates:""}${p.programme.trim()?" under my school's "+p.programme.trim():""}.`,
-    A.why.trim()||"[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there."+(ai()?" Or jot notes in \"Why this company\" and press \"Draft it with AI\".]":"]"),
+    `${friendly?"Hi":"Dear"} ${A.toName.trim()||(isRes(c)?"Dr [the scientist's surname]":"Hiring Team")},`,
+    `My name is ${p.name||"[Your name]"}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short ${isRes(c)?"research internship in your group at":"internship with"} ${c.name}${p.dates?" from "+p.dates:""}${p.programme.trim()?" under my school's "+p.programme.trim():""}.`,
+    A.why.trim()||(isRes(c)?"[Write two or three sentences in your own words: which of their projects or papers you read, what about it interests you, and what you hope to learn in their group.":"[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there.")+(ai()?" Or jot notes in \"Why this company\" and press \"Draft it with AI\".]":"]"),
     lines.length?`I have been building a foundation in ${keen} through these projects and programmes:\n`+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
     `I am eager to channel this drive into a real work environment for the first time. I strongly believe that working in ${keen} offers learning experiences that formal education simply cannot, and a short internship at ${c.name} would be an invaluable start to that journey.`,
     `I have attached my resume for your consideration${p.programme.trim()?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
@@ -376,6 +403,7 @@ function draft(c){
   ].join("\n\n");
   return {subject,body};
 }
+function resHelp(c){const q=encodeURIComponent(c.name.replace(/\s*\(.*?\)/g,""));return `<div class="resbox"><b>Write to a scientist, not the general inbox.</b> Research internships are usually offered by individual scientists and professors, so a general email to ${esc(c.name)} rarely gets an answer.<ol><li>Find its research groups or "People" pages (<a href="https://www.google.com/search?q=${q}+research+groups+people" target="_blank" rel="noopener">search</a>).</li><li>Pick one scientist whose work you understand, and read the summary of one recent paper or project (<a href="https://scholar.google.com/scholar?q=${q}+Singapore" target="_blank" rel="noopener">Google Scholar</a>).</li><li>Email them at the address on their own staff page, and say which work interested you and why.</li></ol>Paste their name and email here. We never guess addresses.</div>`;}
 function ensureDraft(c){const A=app(c.id);if(!A.edited){const d=draft(c);A.subject=d.subject;A.body=d.body;}return A;}
 function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.dates,p.programme,c.name].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
 function followUp(l){const p=P();return `Dear ${l.toName||"Hiring Team"},\n\nI wrote on ${fmtD(l.date)} to ask about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. My resume is attached again for convenience.\n\nThank you for your time.\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`;}
@@ -526,7 +554,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   <div class="lab a">About you</div>
   ${f("Full name","name","As it should appear on your CV")}${f("Level","level","e.g. Secondary 4, JC1")}${f("School","school","Your school")}${f("Email","email","you@example.com")}${f("Phone","phone","Optional")}
   ${f("Internship dates","dates","e.g. 7 to 24 December 2026")}${f("School programme, if any","programme","Leave empty if none")}${f("Field you are keen on, in your words","keen","e.g. the tech industry")}
-  <div class="field"><span class="lab">Interests (pick any)</span><div class="chips">${INDK.map(k=>`<button class="chip${p.interests.includes(k)?" on":""}" data-act="int" data-k="${k}">${IND[k]}</button>`).join("")}</div></div>
+  <div class="field"><span class="lab">Interests (pick any)</span>${FK.map(f=>`<p class="igrp" style="--fc:${FIELD[f].c}">${FIELD[f].l}</p><div class="chips">${FIELD[f].k.map(k=>`<button class="chip${p.interests.includes(k)?" on":""}" data-act="int" data-k="${k}">${IND[k]}</button>`).join("")}</div>`).join("")}</div>
   <div class="lab a" style="margin-top:34px">Top of your CV</div>
   ${ta("Personal statement","statement","3 to 4 sentences: who you are, what you're interested in, and what you're good at.")}
 </div><div>
@@ -546,16 +574,16 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
 </div></div>`;};
 
 function listed(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
-  return COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||a.name.localeCompare(b.name));}
-function whyLine(c){const p=P(),txt=profileText(),hits=(KW[c.ind]||[]).filter(k=>txt.includes(k)).slice(0,3);if(p.interests.includes(c.ind))return "Matches your interest in "+indL(c.ind)+(hits.length?". Your profile mentions "+hits.join(", ")+".":".");if(hits.length)return "Your profile mentions "+hits.join(", ")+".";return "";}
+  return COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||a.name.localeCompare(b.name));}
+function whyLine(c){const p=P(),txt=profileText(),hits=(KW[c.ind]||[]).filter(k=>txt.includes(k)).slice(0,3);if(p.interests.includes(c.ind))return "Matches your interest in "+indL(c.ind)+(hits.length?". Your profile mentions "+hits.join(", ")+".":".");if(fieldHit(c))return "In "+FIELD[subField(c.ind)].l.toLowerCase()+", close to your interests"+(hits.length?". Your profile mentions "+hits.join(", ")+".":".");if(hits.length)return "Your profile mentions "+hits.join(", ")+".";return "";}
 V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),src=window.SOURCES,fld=f.field||"you";
 const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
-const tabs=["you","tech","fin","med","eng","law","gov","other","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
+const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
 const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
   const head=`<span class="mono" style="background:${col}">${esc(mono(c.name))}</span>`;
   if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(c.note)}</p>${w?`<p class="why">${esc(w)}</p>`:""}</div><span class="apply">Apply →</span></div>`;
   return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(c.note)}</p>
-  <div class="grid2"><div><b>${c.type==="G"?"Apply here":"Contact"}</b>${c.type==="G"?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
+  <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
   <div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
   <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
 return `<div class="two"><aside>
@@ -564,12 +592,12 @@ return `<div class="two"><aside>
   <div class="field"><input class="in" placeholder="Search by name" value="${esc(f.q)}" id="q"></div>
   <div class="field"><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></div>
   <p class="note" style="margin-top:18px">Tap Apply on ones you like and Not for me on ones you don't. The order learns from both.</p>
-</aside><section><div class="ftabs">${tabs}</div><hr class="k">
+</aside><section><div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
   ${show.map(row).join("")}
   ${L.length>f.n?`<p style="margin-top:22px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
   <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
   <p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
-  <div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${INDK.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</select></div>
+  <div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
   <div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}
 </section></div>`;};
 
@@ -589,13 +617,13 @@ return `<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label
 
 V.email=()=>{const c=co(S.sel);if(!c)return needSel("An email");const A=ensureDraft(c),bad=strayNumbers(A.body,c),w=words(A.body),ph=/\[[^\]]+\]/.test(A.body);
 return `<div class="mail"><div><h1>Make it sound like you</h1><p class="sub">A draft to start from. Change anything.</p>
-<div class="card" style="margin-top:26px"><div class="hdr"><p><b>To</b> <span style="color:var(--mute)">${c.type==="G"?"Paste into the official application form":esc(A.to||"no contact yet, paste one on the right")}</span></p><p style="margin-top:6px"><b>Subject</b> <input class="in" style="width:auto;min-width:min(100%,460px);border-bottom-width:1px;padding:2px 0" value="${esc(A.subject)}" data-app="subject"></p></div>
+<div class="card" style="margin-top:26px"><div class="hdr"><p><b>To</b> <span style="color:var(--mute)">${viaForm(c)?"Paste into the official application form":esc(A.to||"no contact yet, paste one on the right")}</span></p><p style="margin-top:6px"><b>Subject</b> <input class="in" style="width:auto;min-width:min(100%,460px);border-bottom-width:1px;padding:2px 0" value="${esc(A.subject)}" data-app="subject"></p></div>
 <textarea class="body" id="body" spellcheck="true">${esc(A.body)}</textarea></div></div>
 <aside><div class="lab">Tone</div><div class="tones"><button class="${A.tone==="formal"?"on":""}" data-act="tone" data-k="formal">Formal</button><button class="${A.tone==="friendly"?"on":""}" data-act="tone" data-k="friendly">Friendly</button></div>
 <div class="field" style="margin-top:26px"><span class="lab">Why this company, in your words</span><textarea class="in" data-app="why" data-redraft="1" placeholder="e.g. what you saw of their work and why it interests you${ai()?". Rough notes are fine.":""}">${esc(A.why)}</textarea></div>
 ${ai()?`<p style="margin-top:8px"><button class="link m" data-act="aiWhyCo">Draft it with AI</button></p><p class="note" id="aiWhyN">${WHY_NOTE}</p>`:""}
-<div class="field"><span class="lab">Who you are writing to</span><input class="in" placeholder="e.g. Dr Tan. Leave empty for Hiring Team" value="${esc(A.toName)}" data-app="toName" data-redraft="1"></div>
-${c.type==="G"?"":`<div class="field"><span class="lab">Their email</span><input class="in" placeholder="Paste a public or known contact" value="${esc(A.to)}" data-app="to" data-rerender="1"></div>`}
+<div class="field"><span class="lab">Who you are writing to</span><input class="in" placeholder="${isRes(c)?"e.g. Dr Tan, the scientist whose work you read":"e.g. Dr Tan. Leave empty for Hiring Team"}" value="${esc(A.toName)}" data-app="toName" data-redraft="1"></div>
+${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">Their email</span><input class="in" placeholder="Paste a public or known contact" value="${esc(A.to)}" data-app="to" data-rerender="1"></div>`}
 <div class="checks" style="margin-top:22px">
   <p>${w} words, in the layout of your sample email.</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
@@ -609,21 +637,21 @@ ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth
 const today=()=>new Date().toISOString().slice(0,10);
 V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),n=S.log.filter(l=>l.date.slice(0,10)===today()).length,cap=n>=10;
 const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
-const ready=K.approved&&A.mailOk&&(c.type==="G"||A.to.trim());
-return `<h1>One last look.</h1><p class="sub">You press send, not us. ${c.type==="G"?"Government agencies take applications through their own page.":"This opens your own Gmail with everything filled in."}</p>
+const ready=K.approved&&A.mailOk&&(viaForm(c)||A.to.trim());
+return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":"This opens your own Gmail with everything filled in."}</p>
 <div class="mail"><div class="card">
-  <div class="hdr"><p><b>To</b> ${c.type==="G"?esc(c.name)+" application page":esc(A.to||"missing")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)} ${K.approved?"":"(not approved yet)"}</p></div>
+  <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"missing")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)} ${K.approved?"":"(not approved yet)"}</p></div>
   <p style="white-space:pre-wrap;font-size:16px">${esc(A.body)}</p></div>
 <aside>
   <div class="checks" style="margin-top:0">
     <p class="${K.approved?"":"bad"}">${K.approved?"CV approved.":`CV not approved. <a href="#cv">Review it</a>`}</p>
     <p class="${A.mailOk?"":"bad"}">${A.mailOk?"Email approved.":`Email not approved. <a href="#email">Review it</a>`}</p>
-    ${c.type==="G"?"":`<p class="${A.to.trim()?"":"bad"}">${A.to.trim()?"Contact pasted by you.":`No contact yet. <a href="#email">Add one</a>`}</p>`}
+    ${viaForm(c)?"":`<p class="${A.to.trim()?"":"bad"}">${A.to.trim()?"Contact pasted by you.":`No contact yet. <a href="#email">Add one</a>`}</p>`}
     <p class="${cap?"bad":""}">${n} of 10 sends logged today.${cap?" That's the daily limit. Come back tomorrow.":""}</p>
   </div>
   ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px">${downloads?`<button class="btn ghost" data-act="pdf">Download CV PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</p>
-  <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${c.type==="G"?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
-  <p class="note" style="margin-top:8px">${c.type==="G"?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
+  <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
+  <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
 </aside></div>`;};
 
@@ -661,8 +689,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser. <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
     case "wipe":try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
-    case "field":S.filt.field=d.k;S.filt.n=12;S.sel="";break;
-    case "goField":S.filt.field=d.k;S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
+    case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
+    case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
+    case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
     case "type":S.filt.type=S.filt.type===d.k?"":d.k;S.filt.n=12;break;
     case "clearF":S.filt=blank().filt;S.filt.field="all";break;
     case "more":S.filt.n+=12;break;
