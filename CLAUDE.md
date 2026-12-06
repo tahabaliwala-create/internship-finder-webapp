@@ -16,8 +16,9 @@ Guidance for working on Internship Finder, a static web app that helps Singapore
 | `index.html` | Everything: CSS in `<style>`, markup shell, and one `<script>` with all logic (~400 lines, dense one-line style) |
 | `companies.js` | `window.SOURCES`, `window.GOV_DEFAULT_LINK`, `window.RAW` (pipe-delimited rows keyed by source), `window.SX_SECTORS` |
 | `companies2.js` | Adds more `SOURCES` and `window.RAW2` (grouped names) |
+| `companies3.js` | Third batch (Dec 2026): more `SOURCES` and appends to `window.RAW2`, mostly SMEs, startups and social enterprises, balanced by industry |
 
-Script load order matters: `companies.js`, then `companies2.js`, then the inline script.
+Script load order matters: `companies.js`, then `companies2.js`, then `companies3.js` (it appends to `RAW2`, so it must come after `companies2.js`), then the inline script.
 
 ## Data format
 
@@ -33,7 +34,7 @@ Script load order matters: `companies.js`, then `companies2.js`, then the inline
 
 **Type codes** (`TYPE`): `G` Government, `S` Startup, `M` SME, `L` Large company, `X` SGX-listed, `C` Company (used by most of `RAW2`).
 
-Current totals: 518 rows in `RAW`, 589 names in `RAW2`, about 1,107 unique organisations after dedupe. The UI shows the live count (`BASE_N`), so don't hard-code numbers in the UI.
+Current totals: about 2,010 unique organisations after dedupe (518 rows in `RAW`, 589 names from `companies2.js` and 903 from `companies3.js`). The third batch comes from the Straits Times/Statista fastest-growing lists (2025, 2026), the IMDA innovative tech companies directory, the SUTD startup directory, the Fintech News directory, Enterprise 50 (2026), the raiSE social enterprise directory, the Restaurant Association, NATAS, the Singapore Hotel Association, SCAL and SFA's licensed farms. When adding more, keep the industries balanced (popular fields like tech can have more) and keep type codes honest: `S` only for lists of startups, `M` for SME and association lists, `C` when the list doesn't say. The UI shows the live count (`BASE_N`), so don't hard-code numbers in the UI.
 
 **Rule: every company must trace to a public source.** Add the source to `SOURCES` (`{t: title, u: url}`) before adding rows from it. Never invent companies, contacts or email addresses.
 

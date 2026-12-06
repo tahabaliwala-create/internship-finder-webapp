@@ -6,7 +6,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 
 ## Features
 
-- **Company directory:** about 1,100 Singapore organisations: government ministries and statutory boards, hospitals, startups, fintechs, SMEs, established companies, SGX-listed firms, biotech and semiconductor companies. Every entry comes from a public list, and the app links to that source.
+- **Company directory:** about 2,000 Singapore organisations: government ministries and statutory boards, hospitals, startups, fintechs, SMEs, social enterprises, restaurants, travel agencies, hotels, builders, farms, established companies, SGX-listed firms, biotech and semiconductor companies. Every entry comes from a public list, and the app links to that source.
 - **Browse by field:** tabs for For you, Tech, Finance, Medicine, Engineering, Government, Everything else and All, plus search by name and a filter by kind of organisation.
 - **Ranking that learns:** companies are ranked on your device from your interests, the keywords in your profile, and the companies you pick or hide. A small TensorFlow.js model is trained in the browser; if it can't load, simple rules are used instead.
 - **Profile once, reuse everywhere:** enter everything one time: personal statement, work experience objective, education (with subject combination and optional grades), experience, key achievements and programmes, leadership and CCA, community service, projects, skills, languages and soft skills. Under each entry, the profile page tells you the one thing it's missing: only tools listed, only a link, nothing about what you did, or no result.
@@ -73,13 +73,14 @@ The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, 
 | `index.html` | The whole app: layout, styles and logic in one file |
 | `companies.js` | Data sources, government, startup, SME, established and SGX-listed companies |
 | `companies2.js` | A second batch: fintech directory, biotech, hospitals, SGInnovate portfolio and semiconductor companies |
+| `companies3.js` | A third batch, mostly SMEs and startups: fastest-growing companies, IMDA tech companies, SUTD startups, social enterprises, restaurants, travel agencies, hotels, builders and farms |
 
 ## Adding companies
 
 Every company must come from a public source. Add the source to `window.SOURCES`, then add rows:
 
 - In `companies.js`, one per line inside a `RAW.<sourceKey>` block: `Name|industry|type|note|applyLink(optional)`.
-- In `companies2.js`, a group object in `window.RAW2` that shares one industry, type and note: `{s:"sourceKey", i:"industry", t:"type", n:"note", v:"Name A ; Name B ; Name C"}`.
+- In `companies2.js` or `companies3.js`, a group object in `window.RAW2` that shares one industry, type and note: `{s:"sourceKey", i:"industry", t:"type", n:"note", v:"Name A ; Name B ; Name C"}`.
 
 Industry keys and type codes are listed in [CLAUDE.md](CLAUDE.md).
 
