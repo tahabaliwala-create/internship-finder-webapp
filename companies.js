@@ -4,7 +4,7 @@
 window.SOURCES = {
   sb:{t:"Statutory boards of the Singapore Government (Wikipedia list)",u:"https://www.doc.surf/wiki/statutory-boards-of-the-government-of-singapore"},
   ht:{t:"Ministry of Home Affairs internship page",u:"https://mha.gov.sg/careers/internship"},
-  mn:{t:"Ministry careers page",u:"https://careers.gov.sg/join-us/early-careers"},
+  mn:{t:"Ministry careers pages, and Wikipedia: Government ministries of Singapore",u:"https://en.wikipedia.org/wiki/Category:Government_ministries_of_Singapore"},
   wk:{t:"List of companies of Singapore (Wikipedia list)",u:"https://www.doc.surf/wiki/list-of-companies-of-singapore"},
   sx:{t:"Singapore Exchange listed companies, Oct 2024 (TopForeignStocks)",u:"https://topforeignstocks.com/listed-companies-lists/the-complete-list-of-listed-companies-in-singapore/"},
   li:{t:"LinkedIn Top Startups 2025, Singapore",u:"https://gsmarenas.netlify.app/host-https-www.linkedin.com/hubs/top-startups/sg"},
@@ -88,7 +88,20 @@ Internal Security Department (ISD)|security|G|Internal security track for studen
 
 RAW.mn = `Ministry of Trade and Industry (MTI)|policy|G|Internships are applied for through Careers@Gov|https://mti.gov.sg/Careers
 Ministry of Sustainability and the Environment (MSE)|enviro|G|Offers internships from time to time, lasting a few weeks to several months|https://mse.gov.sg/about-us/careers/
-Singapore Department of Statistics (DOS)|science|G|Internship positions are listed on Careers@Gov|https://www.singstat.gov.sg/careers/faq`;
+Singapore Department of Statistics (DOS)|science|G|Internship positions are listed on Careers@Gov|https://www.singstat.gov.sg/careers/faq
+Prime Minister's Office (PMO)|policy|G|Internships are listed on Careers@Gov
+Ministry of Culture, Community and Youth (MCCY)|culture|G|Internships are listed on Careers@Gov
+Ministry of Defence (MINDEF)|security|G|Internships are listed on Careers@Gov
+Ministry of Digital Development and Information (MDDI)|tech|G|Internships are listed on Careers@Gov
+Ministry of Education (MOE)|edu|G|Internships are listed on Careers@Gov
+Ministry of Finance (MOF)|fin|G|Internships are listed on Careers@Gov
+Ministry of Foreign Affairs (MFA)|policy|G|Internships are listed on Careers@Gov
+Ministry of Health (MOH)|health|G|Internships are listed on Careers@Gov
+Ministry of Law (MinLaw)|policy|G|Internships are listed on Careers@Gov
+Ministry of Manpower (MOM)|hr|G|Internships are listed on Careers@Gov
+Ministry of National Development (MND)|build|G|Internships are listed on Careers@Gov
+Ministry of Social and Family Development (MSF)|community|G|Internships are listed on Careers@Gov
+Ministry of Transport (MOT)|transport|G|Internships are listed on Careers@Gov`;
 
 /* ---------- Startups ---------- */
 RAW.li = `Aspire|fin|S|All-in-one finance platform for businesses
@@ -106,7 +119,7 @@ RAW.lo = `Endowus|fin|S|Investment platform for growing and managing wealth
 Homage|health|S|Home-based personal care, nursing and rehabilitation
 Doctor Anywhere|healthtech|S|Video telehealth consultations across Southeast Asia
 ShopBack|tech|S|Cashback rewards platform for shoppers and merchants
-Carro|transport|S|Online car marketplace
+Carro|auto|S|Online car marketplace
 MiRXES|health|S|Develops early disease-detection tests
 99.co|build|S|Property listings app for buying and renting
 Ninja Van|transport|S|E-commerce delivery and logistics
@@ -166,7 +179,7 @@ Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
 
 RAW.cy = `Toku|ai|M|AI-powered customer experience platform, listed on Catalist in 2026
 The Assembly Place|build|M|Real estate operating company, listed on Catalist in 2026
-Kin Global|sport|M|Sports event management company, listed on Catalist in 2026`;
+Kin Global|events|M|Sports event management company, listed on Catalist in 2026`;
 
 /* ---------- Established companies (Wikipedia list) ---------- */
 RAW.wk = `2C2P|fintech|S|Money movement and payments
@@ -218,7 +231,7 @@ Old Chang Kee|food|L|Singaporean snacks
 Omni United|eng|M|Tyre manufacturer
 On Cheong Jewellery|fashion|M|Jewellery
 Osim International|retail|L|Healthy lifestyle retailer
-Oyika|energy|S|Electric vehicle battery-as-a-service and battery swapping
+Oyika|auto|S|Electric vehicle battery-as-a-service and battery swapping
 Popular Holdings|retail|L|Books
 Prima Taste|food|M|Prepared foods
 Prime Supermarket|retail|L|Supermarket chain
@@ -395,7 +408,7 @@ Hyphens Pharma|PH
 IFAST|FT
 IFS Capital|BK
 InnoTek|TE
-Intraco|IC
+Intraco|IC|trading
 IPS Securex|TE
 ISDN|IG
 ISEC|HS
@@ -502,7 +515,7 @@ Soon Lian|MR
 Soup Holdings|CS
 ST Group Food|CS
 Stamford Land|CS
-Stamford Tyres|AU
+Stamford Tyres|AU|auto
 Straco|CS
 Straits Trading|MR
 Sunright|TE
@@ -521,7 +534,7 @@ Trek 2000 Intl|TE
 TrickleStar|IG
 Tritech|IC
 Tuan Sing|RE
-Tye Soon|AU
+Tye Soon|AU|auto
 UGHealthcare|HS
 Uni-Asia Grp|IC
 Union Gas|UT
@@ -533,7 +546,7 @@ V2Y Corp|IN|insurance
 ValueMax|RT
 Venture|TE
 Vibrant Group|TR
-VICOM Ltd|IC
+VICOM Ltd|IC|auto
 Vividthree|CS
 Wee Hur|IC
 Wing Tai|RE
