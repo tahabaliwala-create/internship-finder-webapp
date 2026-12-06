@@ -177,7 +177,6 @@ Agoda|travel|L|Travel agency
 Akira|hardware|M|Televisions, home appliances
 Awfully Chocolate|food|M|Confectionery
 Ayam Brand|food|M|Prepared foods
-dnata Singapore|transport|L|Cargo and ground handling services
 Eu Yan Sang|health|L|Traditional Chinese medicine retailer
 Far East Orchard|travel|L|Hotels, part of Far East Organization
 Far East Organization|build|L|Property development
@@ -248,7 +247,6 @@ Singtel|telecom|L|Mobile network
 SMRT Corporation|transport|L|Public transportation
 SPH Media Trust|media|L|Publisher
 ST Engineering|aero|L|Aerospace, defence, electronics and shipbuilding
-Standard Chartered Singapore|fin|L|Bank
 StarHub|telecom|L|Telecom
 Surbana Jurong|build|L|Real estate engineering consultancy
 Systems on Silicon Manufacturing|semi|L|Semiconductor manufacturing

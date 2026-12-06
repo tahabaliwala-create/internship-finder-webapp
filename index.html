@@ -209,7 +209,7 @@ const IND={tech:"Software & apps",ai:"AI & data",cyber:"Cybersecurity",games:"Ga
 build:"Civil & construction",eng:"Mechanical & manufacturing",hardware:"Electrical & electronic",semi:"Semiconductors",materials:"Chemical & materials",biomed:"Biomedical & medical devices",aero:"Aerospace & aviation",marine:"Marine & offshore",energy:"Energy & environment",robotics:"Robotics & automation",services:"Facilities & industrial services",
 health:"Hospitals & clinics",biotech:"Biotech & pharma",healthtech:"Digital health",science:"Science & research",
 fin:"Banking & investing",insurance:"Insurance",fintech:"Fintech & payments",crypto:"Crypto & blockchain",
-lawintl:"Large & international law firms",law:"Singapore law practices",
+lawintl:"Large law firms",law:"Smaller law practices",
 pro:"Consulting & accounting",hr:"HR & recruitment",retail:"Retail & consumer",fashion:"Fashion & beauty",food:"Food & beverage",travel:"Hotels, travel & leisure",transport:"Transport & logistics",property:"Property & real estate",agri:"Agri & commodities",
 media:"Media & marketing",design:"Architecture & design",sport:"Sport & fitness",
 edu:"Education",charity:"Charities & non-profits",community:"Social enterprise & community",policy:"Economy & policy",security:"Security & defence"};
@@ -280,7 +280,7 @@ const BASE_N=COS.length;
 /* ============ state ============ */
 const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],filt:{field:"you",sub:"",type:"",q:"",n:12}});
 let S=blank();
-try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);}catch(e){}
+try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";}catch(e){}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}}
 S.custom.forEach(c=>COS.push(c));
 const P=()=>S.profile;
