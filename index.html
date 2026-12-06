@@ -91,6 +91,8 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .apply{font-weight:600;white-space:nowrap}
 .slb{margin-top:10px;font:inherit;font-size:14px;font-weight:600;background:none;border:1px solid var(--line,#cbbfb3);border-radius:999px;padding:5px 12px;cursor:pointer;color:inherit}
 .slb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:6px;background:#fff;border:2px solid var(--rule)}button.mono.on{background:var(--acc)!important}button.mono.on::after{display:none}button.mono.on{font-size:26px}
+.cvsec{margin-top:30px}.cvsec h2{display:flex;align-items:center;gap:10px}.cvsec h2 i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .slbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;margin:0 0 16px;border:1px solid var(--line,#cbbfb3);border-radius:10px;font-size:15px}
 .bgrp,.brow{border-top:1px solid var(--line,#cbbfb3);padding:16px 0}
 .brow .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:10px}
@@ -302,6 +304,13 @@ const app=id=>S.apps[id]||(S.apps[id]={to:"",toName:"",why:"",tone:"formal",body
 /* One CV per kind of organisation + industry, shared by every company with that pair. Emails stay per company (S.apps). */
 const cvKey=c=>archOf(c)+":"+c.ind;
 const cvSt=c=>{const k=cvKey(c);return S.cvs[k]||(S.cvs[k]={keep:{},drop:{},approved:false});};
+/* An approved CV is saved as it was (K.snap) and reused as is, even after later profile edits, until the student updates it. */
+const cvSig=secs=>JSON.stringify(secs.map(s=>[s.k,s.items.map(e=>[e.title,e.detail])]));
+const cvSnap=c=>{const K=cvSt(c),t=tailor(c);K.snap={secs:t.secs,pages:t.pages,at:new Date().toISOString(),ex:c.id};};
+const cvSecs=c=>{const K=cvSt(c);return K.approved&&K.snap?K.snap.secs:tailor(c).secs;};
+const cvChanged=c=>{const K=cvSt(c);return !!(K.approved&&K.snap&&cvSig(K.snap.secs)!==cvSig(tailor(c).secs));};
+const cvEx=k=>{const K=S.cvs[k]||{};return co(K.snap&&K.snap.ex)||[...S.list,...S.log.map(l=>l.id),S.sel].map(co).find(c=>c&&cvKey(c)===k)||COS.find(c=>cvKey(c)===k);};
+const savedCVs=()=>Object.keys(S.cvs).filter(k=>S.cvs[k].approved&&cvEx(k));
 const cvLabel=c=>{const l=ARCH[archOf(c)].label;return l[0].toUpperCase()+l.slice(1)+" CV, "+indL(c.ind);};
 const profileText=()=>{const p=P();return [...TEXTS.map(k=>p[k]),p.keen,...LISTS.flatMap(k=>p[k].map(e=>[e.title,e.detail,e.subjects,e.grades].filter(Boolean).join(" ")))].join(" ").toLowerCase();};
 const kwHits=(text,ind)=>(KW[ind]||[]).filter(k=>text.includes(k)).length;
@@ -469,7 +478,7 @@ function followUp(l){const p=P();return `Dear ${l.toName||"Hiring Team"},\n\nI w
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function cvPDF(c){
   if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-  const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t=tailor(c),L=20,W=170,BOT=284;let y=24,page=1;
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
   const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
   d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
   d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);d.text([p.email,p.phone,p.school].filter(Boolean).join("  |  "),L,y);y+=9;
@@ -542,10 +551,10 @@ async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textConten
   if(m)m.textContent="Sorting…";await sortCV(txt);}
 
 /* ============ views ============ */
-const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"?h:"home";};
+const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"||h==="cvs"?h:"home";};
 function nav(){
   const r=route();
-  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Shortlist (${S.list.length})</a>`:"");
+  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
   $("#foot").textContent=`${BASE_N} organisations on file, each from a public source. Ranked on your device from your interests and picks.`;
@@ -643,20 +652,20 @@ const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
 const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
 const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
-  const head=`<span class="mono" style="background:${col}">${esc(mono(c.name))}</span>`;
-  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${S.list.includes(c.id)?"✓ Shortlisted":"+ Shortlist"}</button></div><span class="apply">Apply →</span></div>`;
+  const on=S.list.includes(c.id),head=`<button class="mono${on?" on":""}" style="background:${col}" data-act="slist" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Unselect":"Select"} ${esc(c.name)}" title="${on?"Selected. Tap to unselect":"Tap to select"}">${on?"✓":esc(mono(c.name))}</button>`;
+  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${on?"✓ Selected":"+ Select"}</button></div><span class="apply">Apply →</span></div>`;
   return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
   <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
   <div><b>Website</b>${webBlock(c)}</div><div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
-  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="slist" data-id="${c.id}">${S.list.includes(c.id)?"Remove from shortlist":"Add to shortlist"}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
+  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="slist" data-id="${c.id}">${on?"Unselect":"Select it"}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
 return `<div class="two"><aside>
   <h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
   <p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
   <div class="field"><input class="in" placeholder="Search by name" value="${esc(f.q)}" id="q"></div>
   <div class="field"><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></div>
   <div class="field"><span class="lab">Subcategory</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></div>
-  <p class="note" style="margin-top:18px">Tap Apply on ones you like and Not for me on ones you don't. The order learns from both.</p>
-</aside><section>${S.list.length?`<div class="slbar"><b>${S.list.length} on your shortlist.</b><a class="btn small" href="#batch">Prepare and send them together</a><button class="link m" data-act="slTop">Add the top 10 shown</button><button class="link m" data-act="slClear">Clear</button></div>`:`<div class="slbar">Writing to several organisations? Shortlist them, then prepare their CVs and emails in one place. <button class="link m" data-act="slTop">Shortlist the top 10 shown</button></div>`}<div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
+  <p class="note" style="margin-top:18px">Tick the ones you want to apply to, as many as you like, then make all their CVs and emails together. Tap a name for details, or Not for me to hide it. The order learns from both.</p>
+</aside><section>${S.list.length?`<div class="slbar"><b>${S.list.length} selected.</b><a class="btn small" href="#batch">Make their CVs and emails</a>${show.some(x=>!S.list.includes(x.id))?`<button class="link m" data-act="selShown">Select all ${show.length} shown</button>`:""}<button class="link m" data-act="slClear">Clear</button></div>`:`<div class="slbar">Tick every organisation you want to apply to, then make all their CVs and emails in one go. <button class="link m" data-act="selShown">Select all ${show.length} shown</button><button class="link m" data-act="slTop">Select the top 10</button></div>`}<div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
   ${show.map(row).join("")}
   ${L.length>f.n?`<p style="margin-top:22px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
   <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
@@ -666,16 +675,17 @@ return `<div class="two"><aside>
 </section></div>`;};
 
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
-V.cv=()=>{const c=co(S.sel);if(!c)return needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
+V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).length;t.removed.forEach(r=>gone[r.id]=1);
-return `<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
+if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
+return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
-<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,[p.email,p.phone].filter(Boolean).join(" · "),t.secs)}</div><p class="note" style="margin-top:10px">About ${t.pages} page${t.pages>1?"s":""} as a PDF.</p></div>
-<div class="chg"><h2>What changed</h2>
+<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,[p.email,p.phone].filter(Boolean).join(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
+<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}<h2>What changed</h2>
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
   ${t.removed.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${r.why}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join("")}
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
-  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?"Approved ✓ Next: email":"Approve this CV"}</button>${downloads?`<button class="btn ghost" data-act="pdf">Download PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</div>
+  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button>${downloads?`<button class="btn ghost" data-act="pdf">Download PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</div>
   ${downloads?"":`<p class="note">PDF download works when this page is opened inside Claude.</p>`}
 </div></div>`;};
 
@@ -722,8 +732,16 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
 
 const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
 const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
+V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><p class="sub">When you approve a CV it's saved here, sorted by field, and reused for every organisation of the same kind and industry. You never have to make it again.</p><p style="margin-top:24px"><a class="btn" href="#companies">Choose organisations</a></p>`;
+const used=k=>[...new Set([...S.list,...S.log.map(l=>l.id)])].map(co).filter(c=>c&&cvKey(c)===k);
+const card=k=>{const c=cvEx(k),K=S.cvs[k],u=used(k),chg=cvChanged(c),all=COS.filter(x=>cvKey(x)===k).length;return `<div class="bgrp"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${chg?"chipbad":"chipok"}">${chg?"Profile changed":"Saved ✓"}</span></div>
+<p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${K.snap?K.snap.pages:"?"} page${K.snap&&K.snap.pages>1?"s":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.</p>
+<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
+const G={};ks.forEach(k=>{const f=fieldOf(cvEx(k));(G[f]=G[f]||[]).push(k);});
+return `<h1>My CVs</h1><p class="sub">${ks.length} saved CV${ks.length>1?"s":""}, sorted by field. Each one is made once for a kind of organisation and an industry, then reused for every organisation that fits. If you change your profile, the saved CVs stay as they are until you update them.</p>
+${[...FK,"gov","other"].filter(f=>G[f]).map(f=>`<div class="cvsec"><h2><i style="background:${FIELD[f].c}"></i>${esc(FIELD[f].l)} <span class="note">(${G[f].length})</span></h2>${G[f].map(card).join("")}</div>`).join("")}`;};
 V.batch=()=>{const L=S.list.map(co).filter(Boolean);
-if(!L.length)return `<h1>Your shortlist is empty.</h1><p class="sub">On the Companies page, press "+ Shortlist" on each organisation you want to write to, or shortlist the top 10 in one go. Then prepare their CVs and emails here, together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
+if(!L.length)return `<h1>Nothing selected yet.</h1><p class="sub">On the Companies page, tick each organisation you want to write to, or select all the ones shown in one go. Then make their CVs and emails here, together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
 if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const G={};L.forEach(c=>(G[cvKey(c)]=G[cvKey(c)]||[]).push(c));const keys=Object.keys(G),cvOk=keys.filter(k=>(S.cvs[k]||{}).approved).length;
 const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-n);
@@ -738,9 +756,9 @@ ${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write 
 <div class="field" style="margin-top:10px"><span class="lab">Why ${esc(c.name)}${isRes(c)?", in your words":" (optional: we fill one in for you)"}</span><textarea class="in" rows="2" data-bapp="${id}.why" data-rerender="1" placeholder="${esc(isRes(c)?"What you saw of their work and why it interests you":coPara(c))}">${esc(A.why)}</textarea></div>
 ${pr.length?`<p class="bad" style="margin-top:6px">${esc(pr.join("; "))}.</p>`:""}
 <details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre></details>
-<div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Remove</button></div></div>`;};
+<div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Unselect</button></div></div>`;};
 const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
-return `<h1>Send to your shortlist</h1><p class="sub">${L.length} organisations, ${keys.length} CV${keys.length>1?"s":""}. Each CV is approved once and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
+return `<h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
 <h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
 <h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
 <div class="field" style="margin-top:12px"><span class="lab">A line about you, added to every email (optional)</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I enjoy working with people and I am a quick learner, so I hope I can be useful at {company}. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
@@ -759,7 +777,7 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 <td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
-function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your shortlist</a></p>`:"")+V[r]();}
+function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -798,20 +816,24 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "mkcv":S.fb[d.id]=1;retrain();save();location.hash="cv";return;
     case "addCo":{const n=$("#ncName").value.trim();if(!n){toast("Type the company name first");return;}const id="own-"+slug(n);if(!co(id)){const nc={id,name:n,ind:$("#ncInd").value,type:"M",note:"Added by you.",src:"own"};S.custom.push(nc);COS.push(nc);}S.sel=id;app(id);S.filt.q="";retrain();break;}
     case "keep":{const K=cvSt(c);K.keep[d.id]=1;delete K.drop[d.id];K.approved=false;break;}
-    case "approveCv":{const K=cvSt(c);if(K.approved){location.hash="email";return;}K.approved=true;save();render();return;}
+    case "approveCv":{const K=cvSt(c);if(K.approved&&!cvChanged(c)){location.hash=S.list.includes(S.sel)?"batch":"email";return;}K.approved=true;cvSnap(c);save();render();toast("Saved. It's reused for every "+ARCH[archOf(c)].label+" in "+indL(c.ind)+".");return;}
+    case "cvUpd":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=true;cvSnap(x);toast("Updated with your latest profile");break;}
+    case "cvOpen":S.sel=d.id;app(d.id);save();location.hash="cv";return;
+    case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
+    case "selShown":{const f=S.filt;let k=0;listed().slice(0,f.n).forEach(x=>{if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}});retrain();toast(k?`Selected ${k} more`:"They're all selected");break;}
     case "pdf":{try{const blob=await cvPDF(c);await downloads.save({filename:`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,data:blob});toast("Saved");}catch(err){if(!(err&&err.code==="declined"))toast("Could not save the PDF here. Use Copy CV text instead.");}return;}
-    case "copyCv":{const t=tailor(c),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...t.secs.flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
+    case "copyCv":{const p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(c).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
-    case "slist":{const i=S.list.indexOf(d.id);if(i<0){S.list.push(d.id);app(d.id);S.fb[d.id]=1;retrain();toast("Added to your shortlist");}else S.list.splice(i,1);break;}
-    case "slTop":{let k=0;for(const x of listed()){if(k>=10)break;if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}}retrain();toast(k?`Added ${k} to your shortlist`:"They're already on it");break;}
+    case "slist":{const i=S.list.indexOf(d.id);if(i<0){S.list.push(d.id);app(d.id);S.fb[d.id]=1;retrain();toast("Selected");}else S.list.splice(i,1);break;}
+    case "slTop":{let k=0;for(const x of listed()){if(k>=10)break;if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}}retrain();toast(k?`Selected ${k} more`:"They're already selected");break;}
     case "slClear":S.list=[];break;
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);try{const blob=await cvPDF(x);await downloads.save({filename:`${slug(P().name||"cv")}-${slug(cvLabel(x))}.pdf`,data:blob});toast("Saved");}catch(err){if(!(err&&err.code==="declined"))toast("Could not save the PDF here. Use Copy CV text instead.");}return;}
-    case "bCopy":{const x=co(d.id),t=tailor(x),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...t.secs.flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
+    case "bCopy":{const x=co(d.id),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(x).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
