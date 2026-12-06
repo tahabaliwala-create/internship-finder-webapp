@@ -48,13 +48,13 @@ ISEAS - Yusof Ishak Institute (ISEAS)|science|G|Statutory board
 JTC Corporation (JTC)|build|G|Statutory board
 Land Transport Authority (LTA)|transport|G|Statutory board
 Majlis Ugama Islam Singapura (MUIS)|community|G|Statutory board
-Maritime and Port Authority of Singapore (MPA)|marine|G|Statutory board under the Ministry of Transport. Internships in IT, engineering, finance, data and communications|https://go.gov.sg/mpa-internship
+Maritime and Port Authority of Singapore (MPA)|maritime|G|Statutory board under the Ministry of Transport. Internships in IT, engineering, finance, data and communications|https://go.gov.sg/mpa-internship
 Monetary Authority of Singapore (MAS)|fin|G|Statutory board
 Nanyang Polytechnic (NYP)|edu|G|Statutory board
-National Arts Council (NAC)|media|G|Statutory board
+National Arts Council (NAC)|culture|G|Statutory board
 National Council of Social Service (NCSS)|community|G|Statutory board
-National Environment Agency (NEA)|energy|G|Statutory board
-National Heritage Board (NHB)|media|G|Statutory board
+National Environment Agency (NEA)|enviro|G|Statutory board
+National Heritage Board (NHB)|culture|G|Statutory board
 National Library Board (NLB)|edu|G|Statutory board
 National Parks Board (NParks)|energy|G|Statutory board
 Ngee Ann Polytechnic (NP)|edu|G|Statutory board
@@ -87,7 +87,7 @@ Central Narcotics Bureau (CNB)|security|G|Home Team agency|https://cnb.gov.sg/ca
 Internal Security Department (ISD)|security|G|Internal security track for students|https://mha.gov.sg/isd/be-part-of-isd/for-students`;
 
 RAW.mn = `Ministry of Trade and Industry (MTI)|policy|G|Internships are applied for through Careers@Gov|https://mti.gov.sg/Careers
-Ministry of Sustainability and the Environment (MSE)|energy|G|Offers internships from time to time, lasting a few weeks to several months|https://mse.gov.sg/about-us/careers/
+Ministry of Sustainability and the Environment (MSE)|enviro|G|Offers internships from time to time, lasting a few weeks to several months|https://mse.gov.sg/about-us/careers/
 Singapore Department of Statistics (DOS)|science|G|Internship positions are listed on Careers@Gov|https://www.singstat.gov.sg/careers/faq`;
 
 /* ---------- Startups ---------- */
@@ -153,7 +153,7 @@ X0PA AI|ai|S|Named among Singapore's fastest-growing companies 2026`;
 
 RAW.e5 = `Poh Heng Jewellery|fashion|M|Heritage jeweller, top winner of the 31st Enterprise 50 Awards
 Choon Huat Engineering|eng|M|Construction equipment rental firm, top Enterprise 50 winner 2024
-BR Metals|materials|M|Precious metals recycling company, a top Enterprise 50 winner
+BR Metals|enviro|M|Precious metals recycling company, a top Enterprise 50 winner
 Akribis Systems|eng|M|Enterprise 50 internationalisation award, 2019
 Ademco (Far East)|security|M|Enterprise 50 enterprise transformation award, 2019
 Marunda|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
@@ -193,7 +193,7 @@ Great Eastern Life|insurance|L|Life insurance
 Haw Par Corporation|health|L|Personal care, maker of Tiger Balm
 Japfa|agri|L|Meat processing, dairy products
 Jean Yip Group|retail|M|Beauty salon chain
-Jurong Port|marine|L|Port operator
+Jurong Port|maritime|L|Port operator
 Keppel Corporation|eng|L|Financial, infrastructure, property
 Killiney Kopitiam|food|M|Café chain
 Koka|food|M|Prepared foods
@@ -204,7 +204,7 @@ LKF Medical|health|M|Producer of Axe Brand Universal Oil
 M1 Limited|telecom|L|Telecom
 Marshall Cavendish|media|L|Books
 Mediacorp|media|L|Diversified media
-MindChamps|edu|L|Education group
+MindChamps|early|L|Education group
 Mr Bean|food|M|Soy products
 MyRepublic|telecom|L|Telecom
 NCS Group|tech|L|IT consultancy services, part of Singtel
@@ -222,7 +222,7 @@ Oyika|energy|S|Electric vehicle battery-as-a-service and battery swapping
 Popular Holdings|retail|L|Books
 Prima Taste|food|M|Prepared foods
 Prime Supermarket|retail|L|Supermarket chain
-PSA International|marine|L|Port operator
+PSA International|maritime|L|Port operator
 Razer|hardware|L|Laptops, gaming systems
 SATS Ltd|aero|L|Airline support
 SBS Transit|transport|L|Passenger transportation
@@ -301,7 +301,7 @@ Asiatic|IG
 ASL Marine|IG
 Aspial Corp|CP
 Aspial Lifestyle|RT
-Atlantic Nav|EF
+Atlantic Nav|EF|maritime
 Avarga|CP
 Avi-Tech Hldg|TE
 Aztech Gbl|IG
@@ -339,19 +339,19 @@ CosmoSteel|MR
 Creative|TE
 CreditBureauAsia|IC
 CSC|IC
-Darco Water Tech|UT
+Darco Water Tech|UT|enviro
 DBS|BK
 Delfi|FB
 Digilife Tech|TL
 Dyna-Mac|EF
 Econ Healthcare|HS
-EcoWise|IC
+EcoWise|IC|enviro
 Edition|FB
 Eindec|IC
 Ellipsiz|TE
 Eneco Energy|EF
 EnGro|MR
-Enviro-Hub|IC
+Enviro-Hub|IC|enviro
 ES|IG
 EuroSports Gbl|RT
 Far East|IG
@@ -466,7 +466,7 @@ OUE Healthcare|HS
 Overseas Edu|ED
 Oxley|RE
 OxPay Financial|IC
-PacificRadiance|EF
+PacificRadiance|EF|maritime
 PanUnited|MR
 PEC|EF
 Penguin Intl|TR
@@ -481,11 +481,11 @@ Qian Hu|FB
 Raffles Edu|ED
 Raffles Medical|HS
 RE&S Hldg|CS
-Reclaims Global|IC
+Reclaims Global|IC|enviro
 Rex Intl|EF
 Sakae|CS
-SamuderaShipping|TR
-Sanli Env|IC
+SamuderaShipping|TR|maritime
+Sanli Env|IC|enviro
 Secura|IC
 Serial System|IG
 Sheffield Green|IC
