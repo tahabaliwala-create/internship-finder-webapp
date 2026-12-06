@@ -34,7 +34,7 @@ The help chat drawer stays a Claude-only feature for now.
 
 Done on 6 December 2026. The project is **Internship finder** (`y7xXo5w5DBe`). What's in it, which differs a little from the steps below:
 
-- **Agent `internship_helper`:** as in step 2. The User prompt inserts the two inputs (`TASK: <task>` / `TEXT: <text>`).
+- **Agent `internship_helper`:** as in step 2, with all nine tasks (the five CV tasks were added and tested live on 6 December 2026: `write_objective`, `tailor_statement`, `polish_cv`, `coach_cv`, `interview_prep`). The User prompt inserts the two inputs (`TASK: <task>` / `TEXT: <text>`).
 - **Actionflow `ai_task`:** **async** (Momen only allows AI nodes in async flows), timeout 120 s. Inputs `task`, `text` and `key`. Nodes:
   1. **Run internship_helper** (start conversation).
   2. **Delete stored conversation**, so students' text doesn't stay in Momen's tables.
