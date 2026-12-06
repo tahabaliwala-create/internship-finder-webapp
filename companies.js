@@ -4,6 +4,8 @@
 window.SOURCES = {
   sb:{t:"Statutory boards of the Singapore Government (Wikipedia list)",u:"https://www.doc.surf/wiki/statutory-boards-of-the-government-of-singapore"},
   ht:{t:"Ministry of Home Affairs internship page",u:"https://mha.gov.sg/careers/internship"},
+  un:{t:"List of universities in Singapore (Wikipedia): publicly funded universities",u:"https://en.wikipedia.org/wiki/List_of_universities_in_Singapore"},
+  wf:{t:"Wikipedia categories: financial services, investment, venture capital, private equity and hedge fund firms of Singapore",u:"https://en.wikipedia.org/wiki/Category:Financial_services_companies_of_Singapore"},
   mn:{t:"Ministry careers pages, and Wikipedia: Government ministries of Singapore",u:"https://en.wikipedia.org/wiki/Category:Government_ministries_of_Singapore"},
   wk:{t:"List of companies of Singapore (Wikipedia list)",u:"https://www.doc.surf/wiki/list-of-companies-of-singapore"},
   sx:{t:"Singapore Exchange listed companies, Oct 2024 (TopForeignStocks)",u:"https://topforeignstocks.com/listed-companies-lists/the-complete-list-of-listed-companies-in-singapore/"},
@@ -103,10 +105,37 @@ Ministry of National Development (MND)|build|G|Internships are listed on Careers
 Ministry of Social and Family Development (MSF)|community|G|Internships are listed on Careers@Gov
 Ministry of Transport (MOT)|transport|G|Internships are listed on Careers@Gov`;
 
+/* ---------- Universities ---------- */
+RAW.un = `National University of Singapore (NUS)|science|L|Publicly funded autonomous university, the oldest in Singapore
+Nanyang Technological University (NTU)|science|L|Publicly funded autonomous university
+Singapore Management University (SMU)|edu|L|Publicly funded autonomous university focused on business, economics, law and computing
+Singapore University of Social Sciences (SUSS)|edu|L|Publicly funded autonomous university focused on applied and lifelong learning
+University of the Arts Singapore (UAS)|culture|L|Publicly funded arts university formed by NAFA and LASALLE`;
+
+/* ---------- Finance firms from Wikipedia categories ---------- */
+RAW.wf = `Asiaciti Trust|invest|C|Trust and corporate services firm
+CapBridge|fintech|C|Private capital platform
+DollarDEX|fintech|C|Online investment platform
+PhillipCapital|ibank|C|Financial services group with broking, wealth and asset management
+Seavi Advent|invest|C|Private equity firm
+Helicap|fintech|C|Private credit investment firm
+Antler|invest|C|Early-stage venture capital firm
+Business Angel Network of Southeast Asia|invest|C|Angel investor network
+CBC Group|invest|C|Healthcare-focused investment firm
+Clermont Group|invest|C|Investment group
+Golden Gate Ventures|invest|C|Venture capital firm
+Granite Asia|invest|C|Venture capital and growth investment firm
+Dymon Asia|invest|C|Alternative asset management firm
+Everstone Capital Asia|invest|C|Private equity firm
+Quadria Capital|invest|C|Healthcare-focused private equity firm
+Quantedge|invest|C|Hedge fund firm
+Bank of Singapore|fin|C|Private bank
+Trust Bank|fintech|C|Digital bank`;
+
 /* ---------- Startups ---------- */
 RAW.li = `Aspire|fin|S|All-in-one finance platform for businesses
 YouTrip|fintech|S|Multi-currency payment platform
-Syfe|fin|S|Digital wealth platform for investors
+Syfe|invest|S|Digital wealth platform for investors
 Intellect|healthtech|S|Mental healthcare and wellbeing support through technology
 dtcpay|fintech|S|Regulated payment service provider for merchants
 Zenyum|health|S|Consumer dental-care brand
@@ -115,7 +144,7 @@ Agridence|agri|S|Digitalises agri-commodity trading and supply chains
 GetGo Carsharing|transport|S|Carsharing service
 bolttech|fintech|S|Insurtech building an insurance distribution ecosystem`;
 
-RAW.lo = `Endowus|fin|S|Investment platform for growing and managing wealth
+RAW.lo = `Endowus|invest|S|Investment platform for growing and managing wealth
 Homage|health|S|Home-based personal care, nursing and rehabilitation
 Doctor Anywhere|healthtech|S|Video telehealth consultations across Southeast Asia
 ShopBack|tech|S|Cashback rewards platform for shoppers and merchants
@@ -140,7 +169,7 @@ STACS|fin|S|ESG data and technology platform
 GXS Bank|fintech|S|Digital bank backed by Grab and Singtel
 MariBank|fintech|S|Sea Group's digital bank
 StraitsX|crypto|S|Stablecoin issuer and digital-asset payment infrastructure
-StashAway|fin|S|Digital investment platform
+StashAway|invest|S|Digital investment platform
 ADDX|fin|S|Platform for fractional private-market investments
 Validus|fintech|S|SME digital lending platform
 Partior|crypto|S|Blockchain platform for settlement and cross-border payments
@@ -199,7 +228,7 @@ Frasers Property|property|L|Property development
 Gardenia Foods|food|L|Bakery
 Garena|games|L|Game and software development
 Genting Singapore|travel|L|Hospitality and tourism
-GIC|fin|L|State-owned investment company
+GIC|invest|L|State-owned investment company
 Golden Agri-Resources|agri|L|Palm oil
 Grab|tech|L|Car and taxi hailing service
 Great Eastern Life|insurance|L|Life insurance
@@ -222,7 +251,7 @@ Mr Bean|food|M|Soy products
 MyRepublic|telecom|L|Telecom
 NCS Group|tech|L|IT consultancy services, part of Singtel
 NETS|fintech|L|Electronic payment and financial processing services
-Northstar Group|fin|L|Investment holdings
+Northstar Group|invest|L|Investment holdings
 NTUC FairPrice|retail|L|Supermarket chain
 O' Coffee Club|food|M|Café chain
 OCBC Bank|fin|L|Bank
@@ -251,7 +280,7 @@ Sheng Siong|retail|L|Supermarket chain
 Shopee|tech|L|E-commerce platform
 SIA Engineering Company|aero|L|Aircraft maintenance, repair and overhaul
 Singapore Airlines|aero|L|Airline
-Singapore Exchange|fin|L|Stock exchange
+Singapore Exchange|ibank|L|Stock exchange
 Singapore Pools|community|L|Lottery, part of the Tote Board
 Singapore Post|transport|L|Delivery services
 Singapore Power Group|energy|L|Electricity and gas distribution
@@ -265,12 +294,12 @@ Surbana Jurong|build|L|Real estate engineering consultancy
 Systems on Silicon Manufacturing|semi|L|Semiconductor manufacturing
 Tangs|retail|L|Department stores
 Tee Yih Jia|food|M|Food production
-Temasek Holdings|fin|L|State-owned holding company
+Temasek Holdings|invest|L|State-owned holding company
 Thakral Corporation|eng|L|Manufacturing, logistics and property
 TWG Tea|food|M|Tea
 United Overseas Bank|fin|L|Bank
 UTAC Group|semi|L|Semiconductor assembly, packaging and testing
-Vertex Venture Holdings|fin|L|Investment holdings
+Vertex Venture Holdings|invest|L|Investment holdings
 Wilmar|agri|L|Food processing, biodiesel
 Ya Kun Kaya Toast|food|M|Café chain
 Yeo Hiap Seng (Yeo's)|food|L|Soft drinks
@@ -539,7 +568,7 @@ UGHealthcare|HS
 Uni-Asia Grp|IC
 Union Gas|UT
 Union Steel|MR
-UOB Kay Hian|BK
+UOB Kay Hian|BK|ibank
 UOI|IN|insurance
 UOL|RE
 V2Y Corp|IN|insurance
