@@ -15,19 +15,24 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **Outreach emails, per company:** the email is the only part written for one specific company. It's a draft in a formal or friendly tone, built from your profile. It won't write "why this company" for you, and it flags any number that isn't in your profile and any `[blank]` left to fill.
 - **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies). It never sends anything itself, and it logs at most 10 sends a day.
 - **Application tracker:** see who you've written to, which CV version they got, and their status. A week after sending, a follow-up email is ready to copy.
-- **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click.
+- **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click. The AI buttons send only the text they work on (see below).
 
-### Extra features when opened inside Claude
+### AI help
 
-When the page runs as a Claude artifact, it can use Claude's AI and file-download capabilities:
+The AI features work in two places:
 
-- Imported or pasted CVs are sorted by Claude, which copes better with unusual layouts than the built-in rules.
+- **On the public website**, the CV import, "What's missing?" and "Smooth the wording" use a small [Momen](https://momen.app) backend (`ai_task`), which runs Claude Haiku. The website sends only the job name and the text to work on. The AI instructions, including "never invent facts", live in Momen. The answer comes back encrypted with a one-off key that only your browser holds, and Momen deletes its copy of the conversation straight away. Setup: [docs/momen-setup.md](docs/momen-setup.md).
+- **Inside Claude** (as a Claude artifact), these use Claude directly, and you also get a help chat and a PDF download of your CV.
+
+What they do:
+
+- Imported or pasted CVs are sorted by AI, which copes better with unusual layouts than the built-in rules.
 - "What's missing?" asks follow-up questions about thin entries (it never suggests facts).
 - "Smooth the wording" lightly rephrases your email; if the AI adds any number that isn't yours, its version is thrown away.
-- A help chat that only uses your profile and the selected company.
-- Download your tailored CV as a PDF.
+- A help chat that only uses your profile and the selected company (Claude only).
+- Download your tailored CV as a PDF (Claude only).
 
-Opened as a normal web page, these are hidden and the app offers "Copy CV text" instead of the PDF download. Everything else works the same.
+Outside Claude, the help chat is hidden and the app offers "Copy CV text" instead of the PDF download. Everything else works the same.
 
 ## Getting started
 

@@ -24,6 +24,24 @@ Your plan allows one AI Agent, so a single agent does all three jobs. The websit
 
 The help chat drawer stays a Claude-only feature for now.
 
+## Status: set up and deployed
+
+Done on 6 December 2026. The project is **Internship finder** (`y7xXo5w5DBe`). What's in it, which differs a little from the steps below:
+
+- **Agent `internship_helper`:** as in step 2. The User prompt inserts the two inputs (`TASK: <task>` / `TEXT: <text>`).
+- **Actionflow `ai_task`:** **async** (Momen only allows AI nodes in async flows), timeout 120 s. Inputs `task`, `text` and `key`. Nodes:
+  1. **Run internship_helper** (start conversation).
+  2. **Delete stored conversation**, so students' text doesn't stay in Momen's tables.
+  3. **Encrypt for this visitor** (Run Code). Task ids are sequential, so anyone could read anyone's result by guessing ids. This node encrypts the answer with the caller's one-off `key` (64 hex characters; SHA-256 counter keystream, XOR, hex out). With no valid key it returns an empty string.
+- **Output:** a single Text value (the encrypted answer). Momen flow outputs have no name, so there's no `result` field.
+- **Permissions:** Anonymous User and Logged-in User may run only `ai_task`: no tables, no APIs, no direct agent access. Logged-in User is locked down too, because sign-up is on.
+- **Calling it** (no token): `POST https://villa.momen.app/zero/y7xXo5w5DBe/api/graphql-v2`
+  - Start: `mutation($task:String,$text:String,$key:String){ fz_af_b9f78ca0_aa78_4034_8104_0598c1bbe6cf(task:$task,text:$text,key:$key) }` returns a task id.
+  - Poll: `query($id:bigint!){ fz_af_b9f78ca0_aa78_4034_8104_0598c1bbe6cf_result(taskId:$id){ status output } }` until `status` is `COMPLETED` or `FAILED`.
+  - `momenTask()` in `index.html` does all of this.
+
+If you change the agent or the flow, press **Sync backend** in Momen (or run `npx -y momen-mcp@2.8.10 project sync-backend`). The live site uses the last synced version.
+
 ## Steps
 
 ### 1. Create the project

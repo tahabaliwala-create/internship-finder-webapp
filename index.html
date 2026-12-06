@@ -273,6 +273,19 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy was blocked. Select the text and copy it by hand.");}}
 async function ask(prompt,opts){if(!sample)return null;try{const r=await sample(prompt,opts||{});return r.text;}catch(e){if(e&&e.code==="not_granted"){sample=null;$("#aiBtn").hidden=true;render();}toast(e&&e.code==="rate_limited"?"AI is busy. Try again in a minute.":"AI help is not available right now.");return null;}}
 async function askJSON(prompt){if(!sample)return null;try{return await sample.json(prompt);}catch(e){toast("AI could not read that. Fill it in by hand.");return null;}}
+/* Momen connector: AI outside Claude (setup in docs/momen-setup.md). Calls the ai_task Actionflow as an anonymous visitor, so no token lives here.
+   Only a task name and the text go out; the prompts and "never invent facts" rules live in Momen. The flow is async: start it, then poll.
+   Task ids are sequential, so the answer comes back encrypted with a one-off key only this page holds (SHA-256 counter keystream, XOR). */
+const MOMEN={url:"https://villa.momen.app/zero/y7xXo5w5DBe/api/graphql-v2",af:"fz_af_b9f78ca0_aa78_4034_8104_0598c1bbe6cf"};
+const momen=!(window.claude&&window.claude.use)&&!!(window.fetch&&window.crypto&&crypto.subtle&&crypto.getRandomValues);
+const ai=()=>!!(sample||momen);
+async function mGql(query,variables){const r=await fetch(MOMEN.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});const j=await r.json();if(!r.ok||j.errors||!j.data)throw new Error("momen");return j.data;}
+async function mOpen(k,hex){const by=new Uint8Array((hex.match(/../g)||[]).map(h=>parseInt(h,16)));for(let i=0;i<by.length;i+=32){const b=new Uint8Array(36);b.set(k);new DataView(b.buffer).setUint32(32,i/32);const ks=new Uint8Array(await crypto.subtle.digest("SHA-256",b));for(let j=0;j<32&&i+j<by.length;j++)by[i+j]^=ks[j];}return new TextDecoder().decode(by);}
+async function momenTask(task,text){if(!momen)return null;try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const id=(await mGql(`mutation($task:String,$text:String,$key:String){${MOMEN.af}(task:$task,text:$text,key:$key)}`,{task,text,key}))[MOMEN.af];
+  for(let t=0;t<70;t++){await new Promise(r=>setTimeout(r,t?1500:2500));const s=(await mGql(`query($id:bigint!){${MOMEN.af}_result(taskId:$id){status output}}`,{id}))[MOMEN.af+"_result"];
+    if(s&&s.status==="FAILED")break;if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;break;}}
+ }catch(e){}toast("AI help is not available right now.");return null;}
 
 /* ============ recommender (TensorFlow.js, trained in the browser) ============ */
 let SCORE={},MODEL_STATE="rules";
@@ -427,6 +440,7 @@ function parseCV(txt){
 function mergeImport(j){let added=0;if(!j||typeof j!=="object")return 0;const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k].trim()&&!p[k].trim()){p[k]=j[k].trim();added++;}});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);added++;}});});return added;}
 async function sortCV(txt){let j=null,how="rules";
   if(sample){try{j=await sample.json(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
+  else if(momen){const r=await momenTask("sort_cv",txt);if(r){try{j=JSON.parse(r.replace(/^```(?:json)?\s*|\s*```$/g,""));if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}}
   if(!j)j=parseCV(txt);
   const n=mergeImport(j);retrain();save();render();
   toast(n?"Imported "+n+" item"+(n>1?"s":"")+". Check every line against your CV.":"Nothing new to add. Boxes you'd already filled were left alone.");return how;}
@@ -483,7 +497,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
 <div class="card" style="margin-top:26px"><span class="lab a">Already have a CV?</span><p style="margin-top:4px">Import it and we'll sort it into the boxes below for you to check. Boxes you've already filled are left alone.</p>
   <div class="row" style="margin-top:14px;gap:18px"><label class="btn small" style="cursor:pointer">Import PDF or Word file<input type="file" id="cvFile" accept=".pdf,.docx,.txt" hidden></label><button class="link m" data-act="pasteShow">or paste the text</button></div>
   <div id="pasteBox" hidden><textarea class="in" id="paste" style="margin-top:14px" placeholder="Paste the text of your CV here."></textarea><p style="margin-top:10px"><button class="btn small ghost" data-act="extract">Sort it for me</button></p></div>
-  <p class="note" id="impMsg" style="margin-top:10px">PDF, Word (.docx) or plain text. The file is read in your browser${sample?", and its text is sent to Claude to sort it":" and isn't uploaded"}. Scanned images can't be read.</p></div>
+  <p class="note" id="impMsg" style="margin-top:10px">PDF, Word (.docx) or plain text. The file is read in your browser${sample?", and its text is sent to Claude to sort it":momen?", and its text is sent to Momen, our AI service, which uses Claude to sort it":" and isn't uploaded"}. Scanned images can't be read.</p></div>
 <div class="pgrid"><div>
   <div class="lab a">About you</div>
   ${f("Full name","name","As it should appear on your CV")}${f("Level","level","e.g. Secondary 4, JC1")}${f("School","school","Your school")}${f("Email","email","you@example.com")}${f("Phone","phone","Optional")}
@@ -502,9 +516,9 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   ${tx("Languages","languages","e.g. English (native), Mandarin (conversational)")}
   ${tx("Soft skills","soft","e.g. Teamwork, public speaking, time management")}
   <div class="secH"><span class="lab a">Work experience objective</span><span class="note">End of your CV</span></div><div class="field" style="margin-top:8px"><textarea class="in" placeholder="1 to 2 sentences: what you hope to learn or contribute during this internship." data-bind="objective">${esc(p.objective)}</textarea></div>
-  <div class="row" style="margin-top:34px"><a class="btn" href="#companies">Find my companies</a>${sample?`<button class="btn ghost" data-act="check">What's missing?</button>`:""}</div>
+  <div class="row" style="margin-top:34px"><a class="btn" href="#companies">Find my companies</a>${ai()?`<button class="btn ghost" data-act="check">What's missing?</button>`:""}</div>
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
-  <p class="note" style="margin-top:26px">Saved in this browser only. <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
+  <p class="note" style="margin-top:26px">Saved in this browser only.${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":"Momen, our AI service, which uses Claude"}, and only when you press them.`:""} <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
 </div></div>`;};
 
 function listed(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
@@ -564,7 +578,7 @@ ${c.type==="G"?"":`<div class="field"><span class="lab">Their email</span><input
   <p>A follow-up note is saved for a week after you send.</p>
 </div>
 <div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>Approve draft</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from my profile</button>`:""}</div>
-${sample?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
+${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
 </aside></div>`;};
 
 const today=()=>new Date().toISOString().slice(0,10);
@@ -646,12 +660,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "aiClose":$("#ai").hidden=true;$("#aiBtn").hidden=!sample;return;
     case "extract":{const txt=$("#paste").value.trim();if(!txt){toast("Paste your CV text first");return;}b.disabled=true;b.textContent="Sorting…";await sortCV(txt);return;}
     case "pasteShow":$("#pasteBox").hidden=false;$("#paste").focus();return;
-    case "check":{const out=$("#aiCheck");out.textContent="Reading your entries…";const p=P();const r=await ask(`You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.\n\n${JSON.stringify({statement:p.statement,objective:p.objective,projects:p.projects,experience:p.experience,achievements:p.awards,leadership:p.leadership,community:p.community,skills:p.skills})}`,{modelTier:"quick"});out.textContent=r||"";return;}
+    case "check":{const out=$("#aiCheck");out.textContent="Reading your entries…";const p=P(),ent=JSON.stringify({statement:p.statement,objective:p.objective,projects:p.projects,experience:p.experience,achievements:p.awards,leadership:p.leadership,community:p.community,skills:p.skills});const r=!sample?await momenTask("whats_missing",ent):await ask(`You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.\n\n${ent}`,{modelTier:"quick"});out.textContent=r||"";return;}
     case "aiWhy":{const out=$("#aiWhy");out.textContent="Thinking…";const top=listed().slice(0,5);const r=await askJSON(`A student has this profile: ${JSON.stringify({interests:P().interests.map(i=>IND[i]),skills:P().skills,projects:P().projects.map(x=>x.title+": "+x.detail)})}. Here are 5 companies from our table: ${JSON.stringify(top.map(x=>({id:x.id,name:x.name,type:TYPE[x.type],field:IND[x.ind],note:x.note})))}. For each id give one short sentence on why it could suit this student, using ONLY the fields given. Do not state anything about a company that is not in its fields. Return JSON: {"<id>":"reason"}.`);
       if(r){out.textContent=top.filter(x=>typeof r[x.id]==="string").map(x=>x.name+": "+r[x.id]).join("\n\n")||"No explanation came back.";}else out.textContent="";return;}
     case "aiCv":{const out=$("#aiCv");out.textContent="Reading…";const t=tailor(c);const r=await ask(`A student is sending this CV (two pages at most) to ${c.name} (${TYPE[c.type]}, ${IND[c.ind]}). Give at most 4 short wording tips, each quoting the line it applies to. You may suggest clearer or shorter phrasing of what is already there. Never add facts, numbers, tools or skills, and never claim anything about the company. Plain text.\n\n${JSON.stringify(t.secs.map(s=>({section:SECL[s.k],lines:s.items.map(x=>x.title+": "+x.detail)})))}`,{modelTier:"quick"});out.textContent=r||"";return;}
     case "aiMail":{const A=app(S.sel),n=$("#aiMailN");if(/\[[^\]]+\]/.test(A.body)){toast("Fill in the [brackets] first");return;}n.textContent="Rephrasing…";
-      const r=await ask(`Lightly smooth the wording of this internship enquiry email from a Singapore student. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.\n\n${A.body}`);
+      const r=!sample?await momenTask("smooth_email",A.body):await ask(`Lightly smooth the wording of this internship enquiry email from a Singapore student. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.\n\n${A.body}`);
       if(r){const bad=strayNumbers(r,c);if(bad.length){n.textContent="AI added numbers that aren't yours ("+bad.join(", ")+"), so we threw its version away.";return;}A.body=r.trim();A.edited=true;A.mailOk=false;save();render();toast("Reworded. Read it through before approving.");}else n.textContent="Rephrases only. Nothing is added, and you read it before approving.";return;}
   }
   save();render();
