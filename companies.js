@@ -441,7 +441,6 @@ Intraco|IC|trading
 IPS Securex|TE
 ISDN|IG
 ISEC|HS
-Isetan|RT
 ISOTeam|IC
 iWOW Tech|TE
 IX Biopharma|PH
