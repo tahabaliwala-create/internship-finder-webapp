@@ -450,7 +450,7 @@ function ruleObj(c,n){const a=archOf(c),W=WORK[c.ind]||indL(c.ind),K=KIND[c.ind]
 const OBJ_PEND={};
 const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:0);};
 async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
-  if(ai()){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp));t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
+  if(sample||momen&&!OBJ_PEND.noMomen){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp));if(!sample&&(!r||/^unsupported/i.test(r.trim())))OBJ_PEND.noMomen=1;/* task not set up in Momen yet: stop asking this visit */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
   K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 function tailor(c){
   const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[];
