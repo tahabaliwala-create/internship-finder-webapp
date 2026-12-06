@@ -14,13 +14,14 @@ Student's browser (GitHub Pages)  ->  Momen Actionflow  ->  AI Agent (model of y
 - The AI instructions, including "never invent facts", live inside Momen, so nobody can strip them out or use your backend as a free chatbot.
 - **Never put the Admin Bearer Token in the website or this repository.** The site calls Momen as an anonymous visitor that may run only these Actionflows.
 
-Your plan allows one AI Agent, so a single agent does all three jobs. The website sends a `task` saying which job, plus the `text` to work on. The agent refuses anything else.
+Your plan allows one AI Agent, so a single agent does all four jobs. The website sends a `task` saying which job, plus the `text` to work on. The agent refuses anything else.
 
 | `task` | Used by | `text` contains | Returns |
 | --- | --- | --- | --- |
 | `sort_cv` | Profile, "Already have a CV?" import | The CV's plain text | JSON (as text) |
 | `whats_missing` | Profile, "What's missing?" | The student's entries as JSON | Plain text questions |
 | `smooth_email` | Email, "Smooth the wording" | The email body | The reworded email |
+| `why_company` | Email, "Draft it with AI" under "Why this company" | JSON: company listing, student's interests and projects, student's notes | The paragraph |
 
 The help chat drawer stays a Claude-only feature for now.
 
@@ -67,7 +68,7 @@ Open **Action → AI → Agent**, click **Create**, and name it `internship_help
 **Prompt template → System** (fixed for every request):
 
 ```
-You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of three tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the three names below, reply with exactly: UNSUPPORTED
+You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of four tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the four names below, reply with exactly: UNSUPPORTED
 
 If TASK is sort_cv:
 Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
@@ -79,6 +80,9 @@ TEXT holds the student's CV entries as JSON. For up to 5 entries that are thin, 
 
 If TASK is smooth_email:
 TEXT is an internship enquiry email. Lightly smooth the wording. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.
+
+If TASK is why_company:
+TEXT is JSON with "company" (name, kind, industry, note from a public directory), "student" (their interests, level and projects) and "notes" (what the student wrote about the company, possibly empty). Write the "why this company" paragraph of the student's internship enquiry email: 2 to 3 sentences, first person, warm but plain, as a Singapore secondary or JC student would write, in British spelling. Base it on the student's notes and on how the company's industry connects to the student's own interests and projects. State facts about the company ONLY if they are in "company" or "notes": never invent its products, clients, achievements, size, history, values or anything else. If the notes are empty, keep what you say about the company general (its industry and kind of organisation). The same goes for the student: never claim how they found the company, what they have read, followed or done, or how long they have been interested, unless it is in "notes". Never add a number that is not in TEXT. Do not mention the student's projects; they are listed elsewhere in the email. Return only the paragraph.
 ```
 
 **Prompt template → User** (required). Type the labels and insert the two inputs with the **+** button where the `[ ]` placeholders are:
