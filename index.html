@@ -297,8 +297,10 @@ function feats(c,txt){const v=new Array(INDK.length+TYPEK.length+2).fill(0);v[IN
 function rulesScore(){const txt=profileText();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c,txt));}
 let trainT=null,training=false;
 function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
+/* Typing in the profile only marks the ranking stale; it's rebuilt when you leave the page, so training never runs between keystrokes */
+let scoreDirty=false;
 async function trainModel(){
-  if(!window.tf||training)return;training=true;
+  if(!window.tf||training)return;if(route()==="profile"){scoreDirty=true;return;}training=true;
   try{
     const txt=profileText(),X=[],Y=[];
     COS.forEach(c=>{const f=feats(c,txt);X.push(f);Y.push([prior(c,txt)]);const fb=S.fb[c.id];if(fb){for(let i=0;i<8;i++){X.push(f);Y.push([fb>0?1:0]);}}});
@@ -306,7 +308,7 @@ async function trainModel(){
     const m=tf.sequential();m.add(tf.layers.dense({units:12,activation:"relu",inputShape:[X[0].length]}));m.add(tf.layers.dense({units:1,activation:"sigmoid"}));
     m.compile({optimizer:tf.train.adam(.02),loss:"binaryCrossentropy"});
     const xs=tf.tensor2d(X),ys=tf.tensor2d(Y);
-    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:true,verbose:0});
+    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:true,verbose:0,yieldEvery:40});
     const all=tf.tensor2d(COS.map(c=>feats(c,txt)));const out=await m.predict(all).data();
     COS.forEach((c,i)=>SCORE[c.id]=out[i]);
     xs.dispose();ys.dispose();all.dispose();m.dispose();MODEL_STATE="tf";
@@ -633,13 +635,13 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 <td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
-function render(){nav();$("#app").innerHTML=V[route()]();}
+function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();$("#app").innerHTML=V[route()]();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
 document.addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();retrain();}
-  else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();retrain();}}
+  if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;}
+  else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;}}
   else if(t.dataset.app){const A=app(S.sel);A[t.dataset.app]=t.value;if(t.dataset.app==="subject")A.edited=true;if(t.dataset.app!=="to")A.mailOk=false;if(t.dataset.redraft&&!A.edited){const d=draft(co(S.sel));A.body=d.body;const bx=$("#body");if(bx)bx.value=d.body;}save();}
   else if(t.id==="body"){const A=app(S.sel);A.body=t.value;A.edited=true;A.mailOk=false;save();}
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
