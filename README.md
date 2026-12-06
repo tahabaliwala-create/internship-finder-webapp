@@ -10,6 +10,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **Browse by field:** tabs for For you, Tech, Finance, Medicine, Engineering, Government, Everything else and All, plus search by name and a filter by kind of organisation.
 - **Ranking that learns:** companies are ranked on your device from your interests, the keywords in your profile, and the companies you pick or hide. A small TensorFlow.js model is trained in the browser; if it can't load, simple rules are used instead.
 - **Profile once, reuse everywhere:** enter everything one time: personal statement, work experience objective, education (with subject combination and optional grades), experience, key achievements and programmes, leadership and CCA, community service, projects, skills, languages and soft skills. The profile page nudges you when an entry is thin or a project has no numbers.
+- **Import an existing CV:** upload a PDF, a Word `.docx` or a text file (or paste the text), and it's sorted into the profile boxes for you to check. Boxes you've already filled are left alone, and the file is read in your browser.
 - **CVs tailored by kind of organisation and industry:** there is one CV per pair, such as "Startup CV, tech & software" or "Government agency CV, finance & fintech", shared by every company that fits it. Approve it once and it's reused. Sections are ordered for what that kind of organisation reads first (startup or SME, large company, government agency or research organisation), and the projects, experience, leadership, community service, achievements and skills closest to the industry move up. CVs run to two pages at most; if one runs longer, the weakest lines are cut. A "What changed" panel explains every move and lets you put anything back. Nothing is ever added that you didn't write.
 - **Outreach emails, per company:** the email is the only part written for one specific company. It's a draft in a formal or friendly tone, built from your profile. It won't write "why this company" for you, and it flags any number that isn't in your profile and any `[blank]` left to fill.
 - **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies). It never sends anything itself, and it logs at most 10 sends a day.
@@ -20,7 +21,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 
 When the page runs as a Claude artifact, it can use Claude's AI and file-download capabilities:
 
-- Paste an existing CV and have it sorted into your profile.
+- Imported or pasted CVs are sorted by Claude, which copes better with unusual layouts than the built-in rules.
 - "What's missing?" asks follow-up questions about thin entries (it never suggests facts).
 - "Smooth the wording" lightly rephrases your email; if the AI adds any number that isn't yours, its version is thrown away.
 - A help chat that only uses your profile and the selected company.
@@ -46,7 +47,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. You can also just open `index.html` in a browser.
 
-An internet connection is needed for the Google Fonts, the TensorFlow.js recommender and (inside Claude) the PDF library, which are all loaded from CDNs.
+An internet connection is needed for the Google Fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and (inside Claude) the PDF library, which are all loaded from CDNs.
 
 ## How it works
 

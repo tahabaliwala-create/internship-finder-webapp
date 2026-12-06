@@ -211,7 +211,7 @@ const ARCH={
   gov:{label:"government agency",order:["education","awards","leadership","community","experience","projects","skills","languages","soft"],why:"Public agencies read education, achievements and leadership first."},
   research:{label:"research organisation",order:["projects","education","awards","skills","experience","leadership","community","languages","soft"],why:"Research groups look at projects and study record first."}
 };
-const SECS=["statement","objective","education","experience","awards","leadership","community","projects","skills","languages","soft"];
+const SECS=["statement","education","experience","awards","leadership","community","projects","skills","languages","soft","objective"];
 const SECL={statement:"Personal statement",objective:"Work experience objective",education:"Education",experience:"Experience",awards:"Key achievements and programmes",leadership:"Leadership and CCA",community:"Community service",projects:"Projects",skills:"Skills",languages:"Languages",soft:"Soft skills"};
 const TEXTS=["statement","objective","skills","languages","soft"],LISTS=["education","experience","awards","leadership","community","projects"],RANKED=["experience","projects","leadership","community","awards"];
 const CV_LINES=96,PAGE_LINES=48;
@@ -309,7 +309,7 @@ const estLines=e=>Math.max(1,Math.ceil(((e.title||"")+" "+e.detail).length/92));
 function tailor(c){
   const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[];
   const rel=e=>kwHits((e.title+" "+e.detail).toLowerCase(),c.ind);
-  for(const k of ["statement","objective",...a.order]){
+  for(const k of ["statement",...a.order,"objective"]){
     let items=secItems(k);
     if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),sorted=[...hit,...parts.filter(x=>!hit.includes(x))];
       if(sorted.join()!==parts.join()){notes.push({t:"Skills reordered.",d:hit.join(", ")+" now "+(hit.length>1?"come":"comes")+" first for "+IND[c.ind].toLowerCase()+"."});items=[{id:"skills",title:"",detail:sorted.join(", ")}];}}
@@ -387,6 +387,54 @@ async function cvPDF(c){
   return d.output("blob");
 }
 
+/* ============ CV import (PDF, Word .docx, text) ============ */
+const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",PDFJS_WORKER="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",MAMMOTH="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js";
+async function fileText(f){const n=f.name.toLowerCase();
+  if(n.endsWith(".txt"))return await f.text();
+  if(n.endsWith(".docx")){if(!window.mammoth)await loadScript(MAMMOTH);return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;}
+  if(n.endsWith(".pdf")){if(!window.pdfjsLib)await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
+    const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
+    for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();let line="",y0=null,xEnd=0;
+      for(const it of tc.items){if(!it.str&&!it.hasEOL)continue;const x=it.transform[4],y=it.transform[5];
+        if(y0!==null&&Math.abs(y-y0)>2){out.push(line);line="";}
+        else if(line&&x-xEnd>1&&!line.endsWith(" ")&&!it.str.startsWith(" "))line+=" ";
+        line+=it.str;y0=y;xEnd=x+(it.width||0);}
+      if(line)out.push(line);}
+    return out.join("\n");}
+  throw new Error("type");}
+const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement)$/,"community"],[/^(projects?|personal projects|key projects)$/,"projects"],[/^(skills|technical skills|key skills|hard skills)$/,"skills"],[/^languages?( spoken)?$/,"languages"],[/^(soft skills|personal skills|interpersonal skills)$/,"soft"]];
+function headOf(l){if(l.length>45)return null;const t=l.toLowerCase().replace(/&/g," and ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();for(const [re,k] of HEADS)if(re.test(t))return k;return null;}
+const BUL=/^\s*(?:[•●▪◦‣∙·*\-–—]|\d+[.)])\s+/;
+function splitEnt(l){const m=l.match(/^(.{2,80}?)(?:\s+[-–—|]\s+|:\s+|\.\s+)(.*)$/);return m?{title:m[1].trim(),detail:m[2].trim()}:{title:l.trim(),detail:""};}
+/* Rule-based sorting, used when AI is not available (or fails). Heading lines start sections; bullets or new lines start entries; wrapped lines are joined. */
+function parseCV(txt){
+  const out={},buf={},top=[];LISTS.forEach(k=>out[k]=[]);let sec=null,cur=null,prev="";
+  const wrapped=()=>prev.length>=70&&!/[.!?,;]$/.test(prev);
+  for(const raw of txt.split(/\r?\n/)){const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);
+    if(h){sec=h;cur=null;prev="";continue;}
+    if(!sec){top.push(l);prev=l;continue;}
+    const bul=BUL.test(l),t=l.replace(BUL,"");
+    if(TEXTS.includes(sec)){const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&(wrapped()||/,$/.test(prev)||/^[a-z(]/.test(t)))a[a.length-1]+=" "+t;else a.push(t);}
+    else if(cur&&!bul&&(/^[a-z(]/.test(t)||wrapped()))cur.detail=((cur.detail||"")+" "+t).trim();
+    else{cur=splitEnt(t);out[sec].push(cur);}
+    prev=l;}
+  const j={};TEXTS.forEach(k=>{if(buf[k])j[k]=["skills","languages","soft"].includes(k)?buf[k].map(x=>x.replace(/,$/,"")).join(", "):buf[k].join(" ");});
+  LISTS.forEach(k=>j[k]=out[k]);
+  j.education.forEach(e=>{const all=(e.detail||"");const sm=all.match(/Subjects?:\s*([^.]+)/i),gm=all.match(/Grades?:\s*(.+)$/i);if(sm)e.subjects=sm[1].trim();if(gm)e.grades=gm[1].trim().replace(/\.$/,"");e.detail=all.replace(/\.?\s*Grades?:\s*.+$/i,"").replace(/\.?\s*Subjects?:\s*[^.]+/i,"").trim();});
+  const whole=top.join("\n"),em=txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/),ph=txt.match(/(?:\+65[\s-]?)?[689]\d{3}[\s-]?\d{4}\b/);
+  j.name=(top.find(l=>!/[@\d|]/.test(l)&&l.split(" ").length<=6)||"");if(em)j.email=em[0];if(ph)j.phone=ph[0];
+  return j;}
+function mergeImport(j){let added=0;if(!j||typeof j!=="object")return 0;const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k].trim()&&!p[k].trim()){p[k]=j[k].trim();added++;}});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);added++;}});});return added;}
+async function sortCV(txt){let j=null,how="rules";
+  if(sample){try{j=await sample.json(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
+  if(!j)j=parseCV(txt);
+  const n=mergeImport(j);retrain();save();render();
+  toast(n?"Imported "+n+" item"+(n>1?"s":"")+". Check every line against your CV.":"Nothing new to add. Boxes you'd already filled were left alone.");return how;}
+async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textContent="Reading "+f.name+"…";
+  let txt="";try{txt=await fileText(f);}catch(e){if(m)m.textContent=e&&e.message==="type"?"That file type isn't supported. Use a PDF, a Word .docx file or plain text. Old .doc files can be saved as .docx in Word first.":"Couldn't read that file. Try saving it again as a PDF or .docx, or paste the text instead.";return;}
+  if(txt.replace(/\s/g,"").length<30){if(m)m.textContent="No text found in that file. If it's a scanned image, paste the text instead.";return;}
+  if(m)m.textContent="Sorting…";await sortCV(txt);}
+
 /* ============ views ============ */
 const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)?h:"home";};
 function nav(){
@@ -432,6 +480,10 @@ V.profile=()=>{const p=P();const f=(l,k,ph)=>`<div class="field"><span class="la
 const ta=(l,k,ph)=>`<div class="field"><span class="lab">${l}</span><textarea class="in" placeholder="${ph}" data-bind="${k}">${esc(p[k])}</textarea></div>`;
 const tx=(l,k,ph)=>`<div class="secH"><span class="lab a">${l}</span></div><div class="field" style="margin-top:8px"><input class="in" value="${esc(p[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 return `<h1>Write it down once.</h1><p class="sub">This is your master profile. Every CV and email is built from it, and nothing is added that you didn't write.</p>
+<div class="card" style="margin-top:26px"><span class="lab a">Already have a CV?</span><p style="margin-top:4px">Import it and we'll sort it into the boxes below for you to check. Boxes you've already filled are left alone.</p>
+  <div class="row" style="margin-top:14px;gap:18px"><label class="btn small" style="cursor:pointer">Import PDF or Word file<input type="file" id="cvFile" accept=".pdf,.docx,.txt" hidden></label><button class="link m" data-act="pasteShow">or paste the text</button></div>
+  <div id="pasteBox" hidden><textarea class="in" id="paste" style="margin-top:14px" placeholder="Paste the text of your CV here."></textarea><p style="margin-top:10px"><button class="btn small ghost" data-act="extract">Sort it for me</button></p></div>
+  <p class="note" id="impMsg" style="margin-top:10px">PDF, Word (.docx) or plain text. The file is read in your browser${sample?", and its text is sent to Claude to sort it":" and isn't uploaded"}. Scanned images can't be read.</p></div>
 <div class="pgrid"><div>
   <div class="lab a">About you</div>
   ${f("Full name","name","As it should appear on your CV")}${f("Level","level","e.g. Secondary 4, JC1")}${f("School","school","Your school")}${f("Email","email","you@example.com")}${f("Phone","phone","Optional")}
@@ -439,8 +491,6 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   <div class="field"><span class="lab">Interests (pick any)</span><div class="chips">${INDK.map(k=>`<button class="chip${p.interests.includes(k)?" on":""}" data-act="int" data-k="${k}">${IND[k]}</button>`).join("")}</div></div>
   <div class="lab a" style="margin-top:34px">Top of your CV</div>
   ${ta("Personal statement","statement","3 to 4 sentences: who you are, what you're interested in, and what you're good at.")}
-  ${ta("Work experience objective","objective","1 to 2 sentences: what you hope to learn or contribute during this internship.")}
-  ${sample?`<div class="field" style="margin-top:34px"><span class="lab a">Already have a CV?</span><textarea class="in" id="paste" placeholder="Paste the text here. We'll sort it into the boxes for you to check."></textarea><p style="margin-top:10px"><button class="btn small ghost" data-act="extract">Sort it for me</button></p></div>`:`<p class="note" style="margin-top:30px">Pasting an existing CV to fill this in works when the page is opened inside Claude.</p>`}
 </div><div>
   <div class="secH" style="margin-top:0"><span class="lab a">Education</span></div>${entRows("education","School","Qualification and years, e.g. A-Levels 2026 to 2027")}
   <div class="secH"><span class="lab a">Experience</span></div>${entRows("experience","Role or programme","What you did")}
@@ -451,6 +501,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   ${tx("Skills","skills","Comma separated, e.g. Python, C++, Arduino")}
   ${tx("Languages","languages","e.g. English (native), Mandarin (conversational)")}
   ${tx("Soft skills","soft","e.g. Teamwork, public speaking, time management")}
+  <div class="secH"><span class="lab a">Work experience objective</span><span class="note">End of your CV</span></div><div class="field" style="margin-top:8px"><textarea class="in" placeholder="1 to 2 sentences: what you hope to learn or contribute during this internship." data-bind="objective">${esc(p.objective)}</textarea></div>
   <div class="row" style="margin-top:34px"><a class="btn" href="#companies">Find my companies</a>${sample?`<button class="btn ghost" data-act="check">What's missing?</button>`:""}</div>
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
   <p class="note" style="margin-top:26px">Saved in this browser only. <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
@@ -559,7 +610,8 @@ document.addEventListener("input",e=>{const t=e.target;
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
 });
 document.addEventListener("change",e=>{const t=e.target;
-  if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
+  if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
+  else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
@@ -592,10 +644,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "copyFU":copy(followUp(S.log[+d.i]));return;
     case "delLog":S.log.splice(+d.i,1);break;
     case "aiClose":$("#ai").hidden=true;$("#aiBtn").hidden=!sample;return;
-    case "extract":{const txt=$("#paste").value.trim();if(!txt){toast("Paste your CV text first");return;}b.disabled=true;b.textContent="Sorting…";
-      const j=await askJSON(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);
-      if(j&&typeof j==="object"){const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k]&&!p[k])p[k]=j[k];});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);}});});retrain();toast("Sorted. Check every line against your CV.");}
-      break;}
+    case "extract":{const txt=$("#paste").value.trim();if(!txt){toast("Paste your CV text first");return;}b.disabled=true;b.textContent="Sorting…";await sortCV(txt);return;}
+    case "pasteShow":$("#pasteBox").hidden=false;$("#paste").focus();return;
     case "check":{const out=$("#aiCheck");out.textContent="Reading your entries…";const p=P();const r=await ask(`You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.\n\n${JSON.stringify({statement:p.statement,objective:p.objective,projects:p.projects,experience:p.experience,achievements:p.awards,leadership:p.leadership,community:p.community,skills:p.skills})}`,{modelTier:"quick"});out.textContent=r||"";return;}
     case "aiWhy":{const out=$("#aiWhy");out.textContent="Thinking…";const top=listed().slice(0,5);const r=await askJSON(`A student has this profile: ${JSON.stringify({interests:P().interests.map(i=>IND[i]),skills:P().skills,projects:P().projects.map(x=>x.title+": "+x.detail)})}. Here are 5 companies from our table: ${JSON.stringify(top.map(x=>({id:x.id,name:x.name,type:TYPE[x.type],field:IND[x.ind],note:x.note})))}. For each id give one short sentence on why it could suit this student, using ONLY the fields given. Do not state anything about a company that is not in its fields. Return JSON: {"<id>":"reason"}.`);
       if(r){out.textContent=top.filter(x=>typeof r[x.id]==="string").map(x=>x.name+": "+r[x.id]).join("\n\n")||"No explanation came back.";}else out.textContent="";return;}
