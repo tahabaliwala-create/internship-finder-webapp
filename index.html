@@ -83,6 +83,8 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .co h2{font-size:clamp(21px,2.4vw,27px)}
 .co .ty{color:var(--mute);font-size:15px;margin-top:2px}
 .co .ds{margin-top:6px}
+.co.pick .ds{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.co .abs{font-size:13.5px;color:var(--mute);margin-top:4px}
 .co .why{font-size:15px;color:var(--ok);margin-top:6px}
 .co .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin:18px 0 20px;font-size:15.5px}
 .co .grid2 b{display:block;font-weight:600}
@@ -202,6 +204,7 @@ nav.bot{display:none}
 <script src="companies.js"></script>
 <script src="companies2.js"></script>
 <script src="companies3.js"></script>
+<script src="companies_info.js"></script>
 <script>
 "use strict";
 /* ============ constants ============ */
@@ -586,12 +589,15 @@ function whyLine(c){const p=P(),txt=profileText(),hits=(KW[c.ind]||[]).filter(k=
 V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),src=window.SOURCES,fld=f.field||"you";
 const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
+const inf=c=>(window.INFO||{})[c.id]||[],about=c=>inf(c)[0]||c.note;
+const aboutSrc=c=>{const t=inf(c)[2];if(!t)return "";if(t.startsWith("w:"))return `About text from <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(t.slice(2).replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikipedia</a>.`;const x=(window.SOURCES||{})[t];return x?`About text from <a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>.`:"";};
+const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
 const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
   const head=`<span class="mono" style="background:${col}">${esc(mono(c.name))}</span>`;
-  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(c.note)}</p>${w?`<p class="why">${esc(w)}</p>`:""}</div><span class="apply">Apply →</span></div>`;
-  return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(c.note)}</p>
+  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}</div><span class="apply">Apply →</span></div>`;
+  return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
   <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
-  <div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
+  <div><b>Website</b>${webBlock(c)}</div><div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
   <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
 return `<div class="two"><aside>
   <h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
