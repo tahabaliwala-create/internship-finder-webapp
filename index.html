@@ -628,9 +628,25 @@ function followUp(l){const p=P();return `Dear ${l.toName||"Hiring Team"},\n\nI w
 
 /* ============ pdf ============ */
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+const jsPdfLib=async()=>{if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");return window.jspdf.jsPDF;};
+/* Save a file on the student's device: Claude's downloads inside Claude, a normal browser download elsewhere */
+async function saveBlob(blob,filename){if(downloads){await downloads.save({filename,data:blob});return;}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+const cvFile=c=>`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,mailFile=c=>`email-${slug(c.name)}.pdf`;
+async function savePdf(make,c,file){try{await saveBlob(await make(c),file(c));toast("Saved to your device");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here. Use the copy button instead.");}}
+/* The email as a PDF, for the student's own records: To, subject and body as they are now */
+async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),A=ensureDraft(c),L=20,W=170,BOT=280;let y=24;
+  const line=(t,h)=>{if(y+h>BOT){d.addPage();y=22;}d.text(t,L,y);y+=h;};
+  d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(207,63,18);d.text("EMAIL TO "+c.name.toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=6;
+  d.setFontSize(10.5);d.setTextColor(30);
+  const to=viaForm(c)?"Official application page: "+c.link:(A.to?(A.toName?A.toName+" <"+A.to+">":A.to):"(no contact yet)");
+  for(const [k,v] of [["To",to],["Subject",A.subject],["Attach","Your "+cvLabel(c)]]){d.setFont("helvetica","bold");d.text(k,L,y);d.setFont("helvetica","normal");const ls=d.splitTextToSize(v||"",W-20);d.text(ls,L+20,y);y+=ls.length*5+1;}
+  y+=5;d.setFont("helvetica","normal");
+  for(const para of (A.body||"").split("\n")){const ls=para.trim()?d.splitTextToSize(para,W):[""];for(const l of ls)line(l,5.2);}
+  return d.output("blob");}
 async function cvPDF(c){
-  if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-  const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
+  const jsPDF=await jsPdfLib();
+  const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
   const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
   d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
   d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);d.text([p.email,p.phone,p.school].filter(Boolean).join("  |  "),L,y);y+=9;
@@ -885,8 +901,7 @@ return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All 
   ${t.removed.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${r.why}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join("")}
   <p><b>Objective.</b> ${OBJ_PEND[cvKey(c)]?"Being written for this CV…":`Written for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}${K.obj&&K.obj.by==="ai"?" by AI, from the kind of organisation, the industry and your skills only":", from the kind of organisation, the industry and your skills only"}.`} <button class="link" data-act="objNew" data-id="${c.id}">Write it another way</button></p>
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
-  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button>${downloads?`<button class="btn ghost" data-act="pdf">Download PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</div>
-  ${downloads?"":`<p class="note">PDF download works when this page is opened inside Claude.</p>`}
+  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button><button class="btn ghost" data-act="pdf">Save CV as PDF</button>${downloads?"":`<button class="link m" data-act="copyCv">Copy CV text</button>`}</div>
 </div></div>`;};
 
 V.email=()=>{const c=co(S.sel);if(!c)return needSel("An email");const A=ensureDraft(c),bad=strayNumbers(A.body,c),w=words(A.body),ph=/\[[^\]]+\]/.test(A.body);
@@ -905,7 +920,7 @@ ${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">T
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
   <p>A follow-up note is saved for a week after you send.</p>
 </div>
-<div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>Approve draft</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from my profile</button>`:""}</div>
+<div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>Approve draft</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from my profile</button>`:""}</div>
 ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
 </aside></div>`;};
 
@@ -925,7 +940,7 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     <p class="${cap?"bad":""}">${n} of 10 sends logged today.${cap?" That's the daily limit. Come back tomorrow.":""}</p>
   </div>
   ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
-  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px">${downloads?`<button class="btn ghost" data-act="pdf">Download CV PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</p>
+  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px"><button class="btn ghost" data-act="pdf">Save CV as PDF</button> <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
   <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
   <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
@@ -970,7 +985,7 @@ V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><
 const used=k=>[...new Set([...S.list,...S.log.map(l=>l.id)])].map(co).filter(c=>c&&cvKey(c)===k);
 const card=k=>{const c=cvEx(k),K=S.cvs[k],u=used(k),chg=cvChanged(c),all=COS.filter(x=>cvKey(x)===k).length;return `<div class="bgrp"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${chg?"chipbad":"chipok"}">${chg?"Profile changed":"Saved ✓"}</span></div>
 <p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${K.snap?K.snap.pages:"?"} page${K.snap&&K.snap.pages>1?"s":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.</p>
-<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
+<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
 const G={};ks.forEach(k=>{const f=fieldOf(cvEx(k));(G[f]=G[f]||[]).push(k);});
 return `<h1>My CVs</h1><p class="sub">${ks.length} saved CV${ks.length>1?"s":""}, sorted by field. Each one is made once for a kind of organisation and an industry, then reused for every organisation that fits. If you change your profile, the saved CVs stay as they are until you update them.</p>
 ${[...FK,"gov","other"].filter(f=>G[f]).map(f=>`<div class="cvsec"><h2><i style="background:${FIELD[f].c}"></i>${esc(FIELD[f].l)} <span class="note">(${G[f].length})</span></h2>${G[f].map(card).join("")}</div>`).join("")}`;};
@@ -982,14 +997,14 @@ const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-
 const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailOk&&(viaForm(c)||A.to.trim());});
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
-const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;if(!cvSt(c).obj)genObj(c);return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button>${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
+const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;if(!cvSt(c).obj)genObj(c);return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button><button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
 const row=c=>{const A=ensureDraft(c),pr=mailProblems(c),id=c.id,f=viaForm(c);return `<div class="brow"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(c.name)}</b><span class="${A.mailOk?"chipok":pr.length?"chipbad":""}">${A.mailOk?"Approved ✓":pr.length?"Needs work":"Ready to approve"}</span></div>
 <p class="note">${esc(cvLabel(c))}${f?" · applies through the official form":""}</p>
 ${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write to one scientist about work you read. <button class="link" data-act="bEdit" data-id="${id}">Open the full editor</button> for the steps.</p>`:""}
 <div class="two">${f?"":`<div class="field" style="margin:0"><span class="lab">Their email</span><input class="in" placeholder="Paste a contact you found" value="${esc(A.to)}" data-bapp="${id}.to" data-rerender="1"></div>`}<div class="field" style="margin:0"><span class="lab">Who you are writing to</span><input class="in" placeholder="Leave empty for Hiring Team" value="${esc(A.toName)}" data-bapp="${id}.toName" data-rerender="1"></div></div>
 <div class="field" style="margin-top:10px"><span class="lab">Why ${esc(c.name)}${isRes(c)?", in your words":" (optional: we fill one in for you)"}</span><textarea class="in" rows="2" data-bapp="${id}.why" data-rerender="1" placeholder="${esc(isRes(c)?"What you saw of their work and why it interests you":coPara(c))}">${esc(A.why)}</textarea></div>
 ${pr.length?`<p class="bad" style="margin-top:6px">${esc(pr.join("; "))}.</p>`:""}
-<details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre></details>
+<details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre><p><button class="link m" data-act="bMailPdf" data-id="${id}">Save this email as PDF</button></p></details>
 <div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Unselect</button></div></div>`;};
 const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
 return `<h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
@@ -1065,7 +1080,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cvOpen":S.sel=d.id;app(d.id);save();location.hash="cv";return;
     case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
     case "selShown":{const f=S.filt;let k=0;listed().slice(0,f.n).forEach(x=>{if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}});retrain();toast(k?`Selected ${k} more`:"They're all selected");break;}
-    case "pdf":{try{const blob=await cvPDF(c);await downloads.save({filename:`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,data:blob});toast("Saved");}catch(err){if(!(err&&err.code==="declined"))toast("Could not save the PDF here. Use Copy CV text instead.");}return;}
+    case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
+    case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
+    case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
     case "copyCv":{const p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(c).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
@@ -1076,7 +1093,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "slClear":S.list=[];break;
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
-    case "bPdf":{const x=co(d.id);try{const blob=await cvPDF(x);await downloads.save({filename:`${slug(P().name||"cv")}-${slug(cvLabel(x))}.pdf`,data:blob});toast("Saved");}catch(err){if(!(err&&err.code==="declined"))toast("Could not save the PDF here. Use Copy CV text instead.");}return;}
+    case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(x).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}

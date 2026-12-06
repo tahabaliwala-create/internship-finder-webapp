@@ -19,6 +19,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **Import an existing CV:** upload a PDF, a Word `.docx` or a text file (or paste the text), and it's sorted into the profile boxes for you to check. Boxes you've already filled are left alone, and the file is read in your browser.
 - **CVs tailored by kind of organisation and industry:** there is one CV per pair, such as "Startup CV, tech & software" or "Government agency CV, finance & fintech", shared by every company that fits it. Approve it once and it's reused. Sections are ordered for what that kind of organisation reads first (startup or SME, large company, government agency or research organisation), and the projects, experience, leadership, community service, achievements and skills closest to the industry move up. CVs run to two pages at most; if one runs longer, the weakest lines are cut. A "What changed" panel explains every move and lets you put anything back. Nothing is ever added that you didn't write.
 - **Outreach emails, per company:** the email is the only part written for one specific company. It's a draft in a formal or friendly tone, built from your profile. The "why this company" paragraph is filled in for you: what the organisation does, reworded from its public write-up into your voice ("Level3AI's work in building customer experience AI agents … really caught my attention."), a line linking it to your own best-matching project or interest, and what you hope to learn there. You can keep it, edit it, write your own, or jot notes and press "Draft it with AI", which uses only your notes, your profile and the company's listing, never made-up facts about the company. Research organisations are the exception: there you write about the scientist's work yourself. The draft flags any number that isn't in your profile and any `[blank]` left to fill.
+- **Save as PDF:** save any CV, or the email for any organisation, as a PDF on your device (from the CV, Email, Send, Selected and My CVs pages). Made in your browser; nothing is uploaded.
 - **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies), and logs at most 10 sends a day. Optionally, once a Google client ID is set up ([docs/gmail-setup.md](docs/gmail-setup.md)), students can connect their Gmail and press **Send now** to send an approved email with the CV attached as a PDF, or send every ready one after a confirm. Nothing is sent without that press.
 - **Application tracker:** see who you've written to, which CV version they got, and their status. A week after sending, a follow-up email is ready to copy.
 - **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click. The AI buttons send only the text they work on (see below).
@@ -28,7 +29,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 The AI features work in two places:
 
 - **On the public website**, the CV import, "What's missing?", "Draft it with AI" and "Smooth the wording" use a small [Momen](https://momen.app) backend (`ai_task`), which runs Claude Haiku. The website sends only the job name and the text to work on. The AI instructions, including "never invent facts", live in Momen. The answer comes back encrypted with a one-off key that only your browser holds, and Momen deletes its copy of the conversation straight away. Setup: [docs/momen-setup.md](docs/momen-setup.md).
-- **Inside Claude** (as a Claude artifact), these use Claude directly, and you also get a help chat and a PDF download of your CV.
+- **Inside Claude** (as a Claude artifact), these use Claude directly, and you also get a help chat.
 
 What they do:
 
@@ -37,9 +38,8 @@ What they do:
 - "Draft it with AI" turns your notes on a company into the "why this company" paragraph, using only your notes, your profile and the company's listing.
 - "Smooth the wording" lightly rephrases your email; if the AI adds any number that isn't yours, its version is thrown away.
 - A help chat that only uses your profile and the selected company (Claude only).
-- Download your tailored CV as a PDF (Claude only).
 
-Outside Claude, the help chat is hidden and the app offers "Copy CV text" instead of the PDF download. Everything else works the same.
+Outside Claude, the help chat is hidden and the app also offers "Copy CV text" next to the PDF button. Everything else works the same.
 
 ## Getting started
 
@@ -59,7 +59,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. You can also just open `index.html` in a browser.
 
-An internet connection is needed for the Google Fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and (inside Claude) the PDF library, which are all loaded from CDNs.
+An internet connection is needed for the Google Fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs.
 
 ## How it works
 
