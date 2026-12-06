@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for working on Internship Finder, a static web app that helps Singapore secondary school and JC students find companies, tailor a one-page CV, draft an outreach email and track applications.
+Guidance for working on Internship Finder, a static web app that helps Singapore secondary school and JC students find companies, tailor a CV of up to two pages by organisation type and industry, draft a per-company outreach email and track applications.
 
 ## Stack and running
 

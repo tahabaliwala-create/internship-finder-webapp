@@ -2,7 +2,7 @@
 
 **Helping secondary school and JC students in Singapore find and land internships, without the stress.**
 
-Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which companies to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place: write your profile once, pick companies, get a one-page CV tailored to each one, draft an email, send it yourself, and track the replies.
+Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which companies to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place: write your profile once, pick companies, get a CV of up to two pages tailored to each kind of organisation and industry, draft an email for each company, send it yourself, and track the replies.
 
 ## Features
 
