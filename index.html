@@ -756,7 +756,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),n=S.log.filter(l=>l.date.slice(0,10)===today()).length,cap=n>=10;
 const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 const ready=K.approved&&A.mailOk&&(viaForm(c)||A.to.trim());
-return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":"This opens your own Gmail with everything filled in."}</p>
+return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
 <div class="mail"><div class="card">
   <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"missing")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)} ${K.approved?"":"(not approved yet)"}</p></div>
   <p style="white-space:pre-wrap;font-size:16px">${esc(A.body)}</p></div>
@@ -767,6 +767,7 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     ${viaForm(c)?"":`<p class="${A.to.trim()?"":"bad"}">${A.to.trim()?"Contact pasted by you.":`No contact yet. <a href="#email">Add one</a>`}</p>`}
     <p class="${cap?"bad":""}">${n} of 10 sends logged today.${cap?" That's the daily limit. Come back tomorrow.":""}</p>
   </div>
+  ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
   ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px">${downloads?`<button class="btn ghost" data-act="pdf">Download CV PDF</button>`:`<button class="btn ghost" data-act="copyCv">Copy CV text</button>`}</p>
   <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
   <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
@@ -774,6 +775,39 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
 </aside></div>`;};
 
 const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
+/* ============ Gmail sending (optional) ============
+   With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
+   email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
+   "Delete my data". Nothing is sent without a press on Send. The daily cap of 10 still applies. Setup: docs/gmail-setup.md. */
+const GMAIL_CLIENT_ID="";
+const GM={tok:"",exp:0,busy:false,ask:false,err:""};
+const gmOn=()=>!!GMAIL_CLIENT_ID&&!GM.err;
+const gmLive=()=>GM.tok&&Date.now()<GM.exp;
+let gmTC=null;
+async function gmLoad(){if(!gmOn())return;if(!window.google||!google.accounts||!google.accounts.oauth2){try{await loadScript("https://accounts.google.com/gsi/client");}catch(e){GM.err="Google sign-in could not load here.";return;}}
+  if(!gmTC)gmTC=google.accounts.oauth2.initTokenClient({client_id:GMAIL_CLIENT_ID,scope:"https://www.googleapis.com/auth/gmail.send",callback:()=>{}});}
+function gmConnect(){return new Promise(async(ok,no)=>{await gmLoad();if(!gmTC)return no(new Error(GM.err||"Google sign-in is not available."));
+  gmTC.callback=r=>{if(r.error)return no(new Error(r.error==="access_denied"?"You didn't allow sending.":"Google said: "+r.error));if(!google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/gmail.send"))return no(new Error("Tick the box that lets the app send email, or use Open in Gmail."));GM.tok=r.access_token;GM.exp=Date.now()+(+r.expires_in||3600)*1000-60000;ok();};
+  gmTC.error_callback=e=>no(new Error(e&&e.type==="popup_closed"?"The Google window was closed.":"The Google window was blocked. Allow pop-ups for this page."));
+  gmTC.requestAccessToken({prompt:GM.tok?"":"consent"});});}
+const b64u=s=>btoa(unescape(encodeURIComponent(s)));
+const wrap76=s=>s.replace(/.{1,76}/g,"$&\r\n").trim();
+const mHdr=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+b64u(s)+"?=";
+async function blob64(b){const a=new Uint8Array(await b.arrayBuffer());let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s);}
+const okAddr=a=>/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a);
+/* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message. */
+async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
+  if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
+  if(!okAddr(to))return "That contact doesn't look like an email address.";if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10)return "That's 10 today. Come back tomorrow.";
+  if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
+  let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
+  const p=P(),fn=((p.name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,""),bd="if"+uid()+uid();
+  const raw=[`To: ${to}`,`Subject: ${mHdr(A.subject.replace(/[\r\n]+/g," "))}`,"MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${bd}"`,"",`--${bd}`,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",wrap76(b64u(A.body)),`--${bd}`,`Content-Type: application/pdf; name="${fn}"`,`Content-Disposition: attachment; filename="${fn}"`,"Content-Transfer-Encoding: base64","",wrap76(pdf),`--${bd}--`,""].join("\r\n");
+  let r;try{r=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+GM.tok,"Content-Type":"application/json"},body:JSON.stringify({raw:btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})});}catch(e){return "Couldn't reach Gmail. Check your connection.";}
+  if(r.status===401){GM.tok="";return "Your Gmail connection ran out. Press Send again to reconnect.";}
+  if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return "Gmail didn't send it"+(m?": "+m:".");}
+  S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:cvLabel(c),status:"Waiting",to,toName:A.toName,via:"gmail"});S.list=S.list.filter(i=>i!==c.id);if(S.sel===c.id)S.sel="";save();return "";}
+const gmBox=()=>gmOn()?`<p class="note" style="margin-top:8px">${gmLive()?`Gmail connected for this visit. <button class="link" data-act="gOff">Disconnect</button>`:`Sends from your own Gmail with your CV attached as a PDF. The first time, Google asks you to allow it.`}</p>`:"";
 const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><p class="sub">When you approve a CV it's saved here, sorted by field, and reused for every organisation of the same kind and industry. You never have to make it again.</p><p style="margin-top:24px"><a class="btn" href="#companies">Choose organisations</a></p>`;
 const used=k=>[...new Set([...S.list,...S.log.map(l=>l.id)])].map(co).filter(c=>c&&cvKey(c)===k);
@@ -800,14 +834,15 @@ ${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write 
 ${pr.length?`<p class="bad" style="margin-top:6px">${esc(pr.join("; "))}.</p>`:""}
 <details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre></details>
 <div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Unselect</button></div></div>`;};
-const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
+const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
 return `<h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
 <h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
 <h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
 <div class="field" style="margin-top:12px"><span class="lab">A line about you, added to every email (optional)</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I enjoy working with people and I am a quick learner, so I hope I can be useful at {company}. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
 ${L.filter(c=>!app(c.id).mailOk&&!mailProblems(c).length).length>1?`<p style="margin-top:12px"><button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button></p>`:""}
 ${L.map(row).join("")}
-<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${n} of 10 sends logged today${left?`, ${left} left`:". That's the daily limit. Come back tomorrow"}. Each one opens on its own in Gmail so you can attach the right CV and press send yourself.</p>
+<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${n} of 10 sends logged today${left?`, ${left} left`:". That's the daily limit. Come back tomorrow"}. ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
+${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style="margin-top:14px">${GM.ask?`<b>Send ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} emails from your Gmail now?</b> Each goes to its own organisation with your CV attached. <button class="btn small" data-act="gAll">Yes, send them</button><button class="link m" data-act="gAllNo">Not yet</button>`:`<button class="btn small" data-act="gAllAsk">Send all ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} from my Gmail</button>`}${gmBox()}</div>`:""}
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
 ${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready for tomorrow.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
@@ -820,7 +855,7 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 <td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
-function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();}
+function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -846,7 +881,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser. <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
-    case "wipe":try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "gSend":{if(GM.busy)return;const x=co(d.id);if(!x)return;GM.busy=true;b.disabled=true;b.textContent="Sending…";const e2=await gmSend(x);GM.busy=false;if(e2){toast(e2);render();return;}toast("Sent from your Gmail. It's in your tracker.");retrain();render();return;}
+    case "gAllAsk":GM.ask=true;break;
+    case "gAllNo":GM.ask=false;break;
+    case "gAll":{if(GM.busy)return;GM.ask=false;GM.busy=true;b.disabled=true;let k=0,err="";const ids=S.list.slice();for(const id of ids){const x=co(id);if(!x||viaForm(x))continue;const A=ensureDraft(x);if(!(cvSt(x).approved&&A.mailOk&&A.to.trim()))continue;b.textContent=`Sending ${k+1}…`;err=await gmSend(x);if(err)break;k++;await new Promise(r=>setTimeout(r,1500));}
+      GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
+    case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
+    case "wipe":try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
