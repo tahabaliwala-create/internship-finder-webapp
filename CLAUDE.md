@@ -16,7 +16,7 @@ Guidance for working on Internship Finder, a static web app that helps Singapore
 | `index.html` | Everything: CSS in `<style>`, markup shell, and one `<script>` with all logic (~400 lines, dense one-line style) |
 | `companies.js` | `window.SOURCES`, `window.GOV_DEFAULT_LINK`, `window.RAW` (pipe-delimited rows keyed by source), `window.SX_SECTORS` |
 | `companies2.js` | Adds more `SOURCES` and `window.RAW2` (grouped names) |
-| `companies3.js` | Third batch (Dec 2026): more `SOURCES` and appends to `window.RAW2`, mostly SMEs, startups and social enterprises, balanced by industry |
+| `companies3.js` | Third batch (Dec 2026): more `SOURCES` and appends to `window.RAW2`: SMEs, startups, social enterprises, law firms, charities, designers, games studios and more, balanced by industry |
 
 Script load order matters: `companies.js`, then `companies2.js`, then `companies3.js` (it appends to `RAW2`, so it must come after `companies2.js`), then the inline script.
 
@@ -25,16 +25,16 @@ Script load order matters: `companies.js`, then `companies2.js`, then `companies
 **`RAW.<sourceKey>`** (template string, one row per line):
 `Name|industry|type|note|applyLink(optional)`
 
-- `RAW.sx` (SGX-listed) is special: `TradingName|sectorCode`. The sector code maps through `SX_SECTORS` to `[industry, label]`, and the type is always `X`.
+- `RAW.sx` (SGX-listed) is special: `TradingName|sectorCode` or `TradingName|sectorCode|industry` when the company's industry differs from its sector's default. The sector code maps through `SX_SECTORS` to `[industry, label]`, and the type is always `X`.
 - Government rows (`G`) without an apply link get `GOV_DEFAULT_LINK` (Careers@Gov).
 
 **`RAW2`** (array of groups): `{s: sourceKey, i: industry, t: type, n: note, v: "Name ; Name ; ..."}`. Names are split on `" ; "`, trailing `Pte Ltd` / `Ltd` / `Limited` / `Inc` is stripped, and any name whose slug already exists is skipped (dedupe by `slug(name)`).
 
-**Industry keys** (`IND` in `index.html`): `tech hardware fin eng science health energy build transport marine food retail travel media edu telecom materials agri security policy community services`.
+**Industry keys** (`IND` in `index.html`): `tech ai cyber games hardware semi telecom fin fintech health biotech science eng aero marine energy materials build design transport law pro policy food retail fashion travel media sport edu agri security community charity services`. `ai`, `cyber` and `games` were split out of `tech`; `fintech` out of `fin`; `biotech` out of `health`; `semi` (semiconductors) out of `eng`/`hardware`; `pro` is consulting, accounting and HR (`services` is industrial services only). Never remove a key: saved profiles store interests as keys. Each key needs an entry in `KW`.
 
 **Type codes** (`TYPE`): `G` Government, `S` Startup, `M` SME, `L` Large company, `X` SGX-listed, `C` Company (used by most of `RAW2`).
 
-Current totals: about 2,010 unique organisations after dedupe (518 rows in `RAW`, 589 names from `companies2.js` and 903 from `companies3.js`). The third batch comes from the Straits Times/Statista fastest-growing lists (2025, 2026), the IMDA innovative tech companies directory, the SUTD startup directory, the Fintech News directory, Enterprise 50 (2026), the raiSE social enterprise directory, the Restaurant Association, NATAS, the Singapore Hotel Association, SCAL and SFA's licensed farms. When adding more, keep the industries balanced (popular fields like tech can have more) and keep type codes honest: `S` only for lists of startups, `M` for SME and association lists, `C` when the list doesn't say. The UI shows the live count (`BASE_N`), so don't hard-code numbers in the UI.
+Current totals: about 2,700 unique organisations after dedupe (518 rows in `RAW`, 589 names from `companies2.js` and 1,597 from `companies3.js`). The third batch comes from the Straits Times/Statista lists (fastest-growing 2025 and 2026, best employers 2026, best startup employers 2026), FT/Statista high-growth Asia-Pacific 2026, the IMDA innovative tech companies directory, the SUTD startup directory, the Fintech News directory, Enterprise 50 (2026), the raiSE social enterprise directory, the Restaurant Association, NATAS, the Singapore Hotel Association, SCAL, SFA's licensed farms, data.gov.sg (Board of Architects register, HSA manufacturer licences, and ACRA's register of live companies filtered by business activity code, e.g. law corporations, games developers, charities, accounting firms, aerospace and marine companies, ranked by number of officers) and Wikipedia categories (law firms, charities and non-profits, think tanks, esports, telecoms, research institutes). When adding more, keep the industries balanced (popular fields like tech can have more) and keep type codes honest: `S` only for lists of startups, `M` for SME and association lists, `C` when the list doesn't say. Never drop an organisation that was listed before: saved picks and sent logs refer to its id.
 
 **Rule: every company must trace to a public source.** Add the source to `SOURCES` (`{t: title, u: url}`) before adding rows from it. Never invent companies, contacts or email addresses.
 
@@ -47,7 +47,8 @@ Current totals: about 2,010 unique organisations after dedupe (518 rows in `RAW`
 
 ### Key pieces
 
-- **Fields/tabs:** `FIELD`, `fieldOf(c)`, `inField(c, f)` group industries into Tech, Finance, Medicine, Engineering, Government and Everything else.
+- `indL(k)` is the lower-case industry label for sentences (keeps "AI" upper case); use it instead of `IND[k].toLowerCase()`.
+- **Fields/tabs:** `FIELD`, `fieldOf(c)`, `inField(c, f)` group industries into Tech, Finance, Medicine, Engineering, Law, Government and Everything else. Add a new key to a tab's `k` list if it belongs there, otherwise it shows under Everything else.
 - **Recommender:** `rulesScore()` gives a prior from interests and keyword hits (`KW` per industry). `trainModel()` trains a tiny TF.js net (12 relu units → sigmoid) on that prior plus feedback (`S.fb`) and sent log entries, then writes `SCORE`. `retrain()` debounces it. Typing in the profile never retrains: inputs only set `scoreDirty`, `render()` retrains when you leave the profile page, and `trainModel()` refuses to run on it (training blocked the main thread and made typing lag). `m.fit` uses `yieldEvery:40` so training elsewhere stays responsive. Falls back to rules if TF.js fails.
 - **CV tailoring is per kind of organisation + industry, not per company.** `archOf(c)` picks an archetype from `ARCH` (`startup` for S/M, `gov` for G, `research` for the science industry, else `large`); `cvKey(c)` is `archetype:industry` and `cvLabel(c)` its display name (e.g. "Startup CV, tech & software"). Every company with the same key shares one CV and one approval (`S.cvs[key]`). Only the email is per company. Keep it that way: it means a CV is reviewed once and reused, and any future AI step for CVs runs once per key, not once per company.
 - **CV sections:** `SECS` / `SECL`: personal statement, work experience objective, education (entries have `title`, `detail`, plus optional `subjects` and `grades`), experience, key achievements and programmes (stored as `awards`), leadership and CCA (`leadership`), community service (`community`), projects, skills, languages, soft skills (`soft`). `TEXTS` are single strings, `LISTS` are entry arrays. The personal statement always comes first and the work experience objective always comes last; `ARCH[x].order` orders the sections in between.

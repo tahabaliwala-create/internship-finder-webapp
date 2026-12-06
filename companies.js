@@ -25,7 +25,7 @@ RAW.sb = `Accounting and Corporate Regulatory Authority (ACRA)|fin|G|Statutory b
 Agency for Science, Technology and Research (A*STAR)|science|G|Statutory board
 Building and Construction Authority (BCA)|build|G|Statutory board
 Central Provident Fund Board (CPF)|fin|G|Statutory board
-Civil Aviation Authority of Singapore (CAAS)|transport|G|Statutory board
+Civil Aviation Authority of Singapore (CAAS)|aero|G|Statutory board
 Civil Service College (CSC)|edu|G|Statutory board
 Communicable Diseases Agency (CDA)|health|G|Statutory board
 Competition and Consumer Commission of Singapore (CCCS)|policy|G|Statutory board
@@ -71,7 +71,7 @@ Singapore Land Authority (SLA)|build|G|Statutory board under the Ministry of Law
 Singapore Polytechnic (SP)|edu|G|Statutory board
 Singapore Tourism Board (STB)|travel|G|Statutory board
 SkillsFuture Singapore (SSG)|edu|G|Statutory board
-Sport Singapore (SportSG)|community|G|Statutory board
+Sport Singapore (SportSG)|sport|G|Statutory board
 Temasek Polytechnic (TP)|edu|G|Statutory board
 Tote Board|community|G|Statutory board
 Urban Redevelopment Authority (URA)|build|G|Statutory board
@@ -92,15 +92,15 @@ Singapore Department of Statistics (DOS)|science|G|Internship positions are list
 
 /* ---------- Startups ---------- */
 RAW.li = `Aspire|fin|S|All-in-one finance platform for businesses
-YouTrip|fin|S|Multi-currency payment platform
+YouTrip|fintech|S|Multi-currency payment platform
 Syfe|fin|S|Digital wealth platform for investors
 Intellect|health|S|Mental healthcare and wellbeing support through technology
-dtcpay|fin|S|Regulated payment service provider for merchants
+dtcpay|fintech|S|Regulated payment service provider for merchants
 Zenyum|health|S|Consumer dental-care brand
 Alpha Ladder Group|fin|S|Founded 2018, formerly MVGX Holding
 Agridence|agri|S|Digitalises agri-commodity trading and supply chains
 GetGo Carsharing|transport|S|Carsharing service
-bolttech|fin|S|Insurtech building an insurance distribution ecosystem`;
+bolttech|fintech|S|Insurtech building an insurance distribution ecosystem`;
 
 RAW.lo = `Endowus|fin|S|Investment platform for growing and managing wealth
 Homage|health|S|Home-based personal care, nursing and rehabilitation
@@ -111,47 +111,47 @@ MiRXES|health|S|Develops early disease-detection tests
 99.co|build|S|Property listings app for buying and renting
 Ninja Van|transport|S|E-commerce delivery and logistics
 Flash Coffee|food|S|Food and beverage startup
-Pace Enterprise|fin|S|Fintech startup
-Spenmo|fin|S|Fintech startup
+Pace Enterprise|fintech|S|Fintech startup
+Spenmo|fintech|S|Fintech startup
 LingoAce|edu|S|LinkedIn Top Startup, Singapore
 Geniebook|edu|S|LinkedIn Top Startup, Singapore
-Thunes|fin|S|Fintech startup
+Thunes|fintech|S|Fintech startup
 Sleek|fin|S|Accounting startup`;
 
-RAW.fn = `Coda Payments|fin|S|Gaming payments and in-game content purchases
-Nium|fin|S|Real-time cross-border payment infrastructure
+RAW.fn = `Coda Payments|fintech|S|Gaming payments and in-game content purchases
+Nium|fintech|S|Real-time cross-border payment infrastructure
 Advance Intelligence Group|fin|S|Identity, merchant services and buy-now-pay-later
 Funding Societies|fin|S|SME digital financing platform
 Spark Systems|fin|S|Trading platforms for foreign exchange
 STACS|fin|S|ESG data and technology platform
-GXS Bank|fin|S|Digital bank backed by Grab and Singtel
-MariBank|fin|S|Sea Group's digital bank
-StraitsX|fin|S|Stablecoin issuer and digital-asset payment infrastructure
+GXS Bank|fintech|S|Digital bank backed by Grab and Singtel
+MariBank|fintech|S|Sea Group's digital bank
+StraitsX|fintech|S|Stablecoin issuer and digital-asset payment infrastructure
 StashAway|fin|S|Digital investment platform
 ADDX|fin|S|Platform for fractional private-market investments
-Validus|fin|S|SME digital lending platform
-Partior|fin|S|Blockchain platform for settlement and cross-border payments
+Validus|fintech|S|SME digital lending platform
+Partior|fintech|S|Blockchain platform for settlement and cross-border payments
 Marketnode|fin|S|Distributed-ledger platform for capital markets
-Igloo|fin|S|Insurtech with automated claims
+Igloo|fintech|S|Insurtech with automated claims
 Amber|fin|S|Digital-asset finance firm`;
 
-RAW.fd = `360F|fin|S|Personal finance
-6Estates|tech|S|Data and AI for finance
-Abnk|fin|S|Lending
-Accredit|fin|S|Lending
-Acme Technology|fin|S|Digital banking solutions
-AGDelta|fin|S|Wealthtech
-Agiliux|fin|S|Insurtech
-Agrud Technologies|tech|S|Data and AI for finance
-AI Rudder|tech|S|Data and AI`;
+RAW.fd = `360F|fintech|S|Personal finance
+6Estates|ai|S|Data and AI for finance
+Abnk|fintech|S|Lending
+Accredit|fintech|S|Lending
+Acme Technology|fintech|S|Digital banking solutions
+AGDelta|fintech|S|Wealthtech
+Agiliux|fintech|S|Insurtech
+Agrud Technologies|ai|S|Data and AI for finance
+AI Rudder|ai|S|Data and AI`;
 
 /* ---------- SMEs and growing local firms ---------- */
 RAW.st = `Clean Kinetics|energy|M|Solar engineering firm that topped the 2026 fastest-growing ranking
 Vinova|tech|M|IT solutions provider, named in the ranking three years running
 Fresh Laundry|retail|M|Laundromat operator, ranked 37th in 2026
-X0PA AI|tech|S|Named among Singapore's fastest-growing companies 2026`;
+X0PA AI|ai|S|Named among Singapore's fastest-growing companies 2026`;
 
-RAW.e5 = `Poh Heng Jewellery|retail|M|Heritage jeweller, top winner of the 31st Enterprise 50 Awards
+RAW.e5 = `Poh Heng Jewellery|fashion|M|Heritage jeweller, top winner of the 31st Enterprise 50 Awards
 Choon Huat Engineering|eng|M|Construction equipment rental firm, top Enterprise 50 winner 2024
 BR Metals|materials|M|Precious metals recycling company, a top Enterprise 50 winner
 Akribis Systems|eng|M|Enterprise 50 internationalisation award, 2019
@@ -164,12 +164,12 @@ Oilfield Services and Supplies|energy|M|Family business supplying oil and gas op
 RAW.ee = `Evo Commerce|retail|S|Emerging Enterprise Award winner 2025
 Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
 
-RAW.cy = `Toku|tech|M|AI-powered customer experience platform, listed on Catalist in 2026
+RAW.cy = `Toku|ai|M|AI-powered customer experience platform, listed on Catalist in 2026
 The Assembly Place|build|M|Real estate operating company, listed on Catalist in 2026
-Kin Global|media|M|Sports event management company, listed on Catalist in 2026`;
+Kin Global|sport|M|Sports event management company, listed on Catalist in 2026`;
 
 /* ---------- Established companies (Wikipedia list) ---------- */
-RAW.wk = `2C2P|fin|S|Money movement and payments
+RAW.wk = `2C2P|fintech|S|Money movement and payments
 ABR Holdings|food|L|Food retail properties
 Aetos Security Management|security|L|Security services
 Aftershock PC|hardware|M|Personal computers, laptops, gaming systems
@@ -185,7 +185,7 @@ FilmTack|materials|M|Glass tinting
 Fraser and Neave|food|L|Food and beverages
 Frasers Property|build|L|Property development
 Gardenia Foods|food|L|Bakery
-Garena|tech|L|Game and software development
+Garena|games|L|Game and software development
 Genting Singapore|travel|L|Hospitality and tourism
 GIC|fin|L|State-owned investment company
 Golden Agri-Resources|agri|L|Palm oil
@@ -209,7 +209,7 @@ MindChamps|edu|L|Education group
 Mr Bean|food|M|Soy products
 MyRepublic|telecom|L|Telecom
 NCS Group|tech|L|IT consultancy services, part of Singtel
-NETS|fin|L|Electronic payment and financial processing services
+NETS|fintech|L|Electronic payment and financial processing services
 Northstar Group|fin|L|Investment holdings
 NTUC FairPrice|retail|L|Supermarket chain
 O' Coffee Club|food|M|Café chain
@@ -217,7 +217,7 @@ OCBC Bank|fin|L|Bank
 Olam International|agri|L|Agri-business
 Old Chang Kee|food|L|Singaporean snacks
 Omni United|eng|M|Tyre manufacturer
-On Cheong Jewellery|retail|M|Jewellery
+On Cheong Jewellery|fashion|M|Jewellery
 Osim International|retail|L|Healthy lifestyle retailer
 Oyika|energy|S|Electric vehicle battery-as-a-service and battery swapping
 Popular Holdings|retail|L|Books
@@ -225,9 +225,9 @@ Prima Taste|food|M|Prepared foods
 Prime Supermarket|retail|L|Supermarket chain
 PSA International|marine|L|Port operator
 Razer|hardware|L|Laptops, gaming systems
-SATS Ltd|transport|L|Airline support
+SATS Ltd|aero|L|Airline support
 SBS Transit|transport|L|Passenger transportation
-Scoot|transport|L|Low-cost airline
+Scoot|aero|L|Low-cost airline
 Sea Limited|tech|L|Technology, e-commerce
 Seatrium|marine|L|Offshore infrastructure, shipbuilding and energy solutions
 Secretlab|hardware|S|Gaming chairs
@@ -237,8 +237,8 @@ SGAG|media|M|Social media and news media company
 Shaw Organisation|media|L|Film distribution and cinemas
 Sheng Siong|retail|L|Supermarket chain
 Shopee|tech|L|E-commerce platform
-SIA Engineering Company|eng|L|Aircraft maintenance, repair and overhaul
-Singapore Airlines|transport|L|Airline
+SIA Engineering Company|aero|L|Aircraft maintenance, repair and overhaul
+Singapore Airlines|aero|L|Airline
 Singapore Exchange|fin|L|Stock exchange
 Singapore Pools|community|L|Lottery, part of the Tote Board
 Singapore Post|transport|L|Delivery services
@@ -247,18 +247,18 @@ Singlife|fin|L|Insurance
 Singtel|telecom|L|Mobile network
 SMRT Corporation|transport|L|Public transportation
 SPH Media Trust|media|L|Publisher
-ST Engineering|eng|L|Aerospace, defence, electronics and shipbuilding
+ST Engineering|aero|L|Aerospace, defence, electronics and shipbuilding
 Standard Chartered Singapore|fin|L|Bank
 StarHub|telecom|L|Telecom
 Surbana Jurong|build|L|Real estate engineering consultancy
-Systems on Silicon Manufacturing|hardware|L|Semiconductor manufacturing
+Systems on Silicon Manufacturing|semi|L|Semiconductor manufacturing
 Tangs|retail|L|Department stores
 Tee Yih Jia|food|M|Food production
 Temasek Holdings|fin|L|State-owned holding company
 Thakral Corporation|eng|L|Manufacturing, logistics and property
 TWG Tea|food|M|Tea
 United Overseas Bank|fin|L|Bank
-UTAC Group|hardware|L|Semiconductor assembly, packaging and testing
+UTAC Group|semi|L|Semiconductor assembly, packaging and testing
 Vertex Venture Holdings|fin|L|Investment holdings
 Wilmar|agri|L|Food processing, biodiesel
 Ya Kun Kaya Toast|food|M|Café chain
@@ -271,15 +271,15 @@ window.SX_SECTORS = {
   SW:["tech","Software & IT services"],TE:["hardware","Technology equipment"],IG:["eng","Industrial goods"],
   IC:["services","Industrial & commercial services"],RE:["build","Real estate"],EF:["marine","Energy, oil & gas, offshore"],
   FB:["food","Food & beverages"],FR:["retail","Food & drug retailing"],HS:["health","Healthcare services"],
-  PH:["health","Pharmaceuticals & medical research"],BK:["fin","Banking & investment services"],IN:["fin","Insurance"],
-  FT:["fin","Financial technology"],TR:["transport","Transportation"],RT:["retail","Retailers"],
+  PH:["biotech","Pharmaceuticals & medical research"],BK:["fin","Banking & investment services"],IN:["fin","Insurance"],
+  FT:["fintech","Financial technology"],TR:["transport","Transportation"],RT:["retail","Retailers"],
   CP:["retail","Consumer products"],CS:["travel","Consumer services, leisure & dining"],PP:["retail","Personal & household services"],
   MR:["materials","Mineral resources & metals"],CH:["materials","Chemicals"],AR:["materials","Applied resources, paper & packaging"],
   UT:["energy","Utilities"],TL:["telecom","Telecommunications services"],ED:["edu","Academic & educational services"],
   AU:["eng","Automobiles & auto parts"],CG:["eng","Conglomerate"]
 };
 RAW.sx = `A-Smart|IC
-A-Sonic Aero|TR
+A-Sonic Aero|TR|aero
 Accrelist Ltd|TE
 Acesian Partners|IC
 Acma|IG
@@ -509,7 +509,7 @@ Straco|CS
 Straits Trading|MR
 Sunright|TE
 SUTL Enterprise|CS
-Taka Jewellery|RT
+Taka Jewellery|RT|fashion
 TalkMed|HS
 Tat Seng Pkg|AR
 Teho Intl|IG
