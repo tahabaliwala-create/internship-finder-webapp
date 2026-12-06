@@ -2,37 +2,81 @@
 
 **Helping secondary school and JC students in Singapore find and land internships, without the stress.**
 
-Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which companies to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place.
+Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which companies to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place: write your profile once, pick companies, get a one-page CV tailored to each one, draft an email, send it yourself, and track the replies.
 
 ## Features
 
-- **Company directory:** hundreds of Singapore organisations (government agencies, statutory boards, startups, SMEs, large companies and SGX-listed firms). Every entry comes from a public source and links to it.
-- **Filter and sort:** browse by industry and company type, or let the app sort companies for you.
-- **Profile once, reuse everywhere:** enter your education, awards and projects one time.
-- **Tailored CVs:** generate a CV for each company, polish the wording, review what changed, then download it as a PDF.
-- **Outreach emails:** draft a cover email in a formal or friendly tone, plus a follow-up for when a company hasn't replied.
-- **Application tracker:** see who you've written to and who needs a nudge.
-- **Private by design:** your data stays in your browser (localStorage), and you can delete all of it with one click.
+- **Company directory:** about 1,100 Singapore organisations: government ministries and statutory boards, hospitals, startups, fintechs, SMEs, established companies, SGX-listed firms, biotech and semiconductor companies. Every entry comes from a public list, and the app links to that source.
+- **Browse by field:** tabs for For you, Tech, Finance, Medicine, Engineering, Government, Everything else and All, plus search by name and a filter by kind of organisation.
+- **Ranking that learns:** companies are ranked on your device from your interests, the keywords in your profile, and the companies you pick or hide. A small TensorFlow.js model is trained in the browser; if it can't load, simple rules are used instead.
+- **Profile once, reuse everywhere:** enter your education, projects, experience, skills and awards one time. The profile page nudges you when an entry is thin or a project has no numbers.
+- **Tailored one-page CVs:** for each company, your entries are reordered for what that kind of organisation reads first (startup, large company, government agency or research organisation). The most relevant projects move up, and if it runs past one page the weakest lines are cut. A "What changed" panel explains every move and lets you put anything back. Nothing is ever added that you didn't write.
+- **Outreach emails:** a draft cover email in a formal or friendly tone, built from your profile. It won't write "why this company" for you, and it flags any number that isn't in your profile and any `[blank]` left to fill.
+- **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies). It never sends anything itself, and it logs at most 10 sends a day.
+- **Application tracker:** see who you've written to, which CV version they got, and their status. A week after sending, a follow-up email is ready to copy.
+- **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click.
+
+### Extra features when opened inside Claude
+
+When the page runs as a Claude artifact, it can use Claude's AI and file-download capabilities:
+
+- Paste an existing CV and have it sorted into your profile.
+- "What's missing?" asks follow-up questions about thin entries (it never suggests facts).
+- "Smooth the wording" lightly rephrases your email; if the AI adds any number that isn't yours, its version is thrown away.
+- A help chat that only uses your profile and the selected company.
+- Download your tailored CV as a PDF.
+
+Opened as a normal web page, these are hidden and the app offers "Copy CV text" instead of the PDF download. Everything else works the same.
 
 ## Getting started
 
-It's a static site with no build step and no server.
+It's a static site with no build step, no dependencies to install and no server.
 
 ```bash
 git clone https://github.com/tahabaliwala-create/internship-finder-webapp.git
+```
+
+```bash
 cd internship-finder-webapp
+```
+
+```bash
 python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. You can also just open `index.html` in a browser.
 
+An internet connection is needed for the Google Fonts, the TensorFlow.js recommender and (inside Claude) the PDF library, which are all loaded from CDNs.
+
+## How it works
+
+The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, `#email`, `#send`, `#tracker`):
+
+1. **Profile:** your details, interests and entries.
+2. **Companies:** pick one. Government agencies link to their official internship page; for other companies you paste a contact email you found yourself (the app never guesses addresses).
+3. **CV:** review and approve the tailored version.
+4. **Email:** edit the draft until there are no blanks or stray numbers, then approve it.
+5. **Send:** download or copy the CV, open Gmail or the application page, then mark it as sent.
+6. **Tracker:** update statuses and copy follow-ups.
+
 ## Project structure
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The whole app: layout, styles and logic |
-| `companies.js` | Company data and the sources it comes from |
-| `companies2.js` | More company data |
+| `index.html` | The whole app: layout, styles and logic in one file |
+| `companies.js` | Data sources, government, startup, SME, established and SGX-listed companies |
+| `companies2.js` | A second batch: fintech directory, biotech, hospitals, SGInnovate portfolio and semiconductor companies |
+
+## Adding companies
+
+Every company must come from a public source. Add the source to `window.SOURCES`, then add rows:
+
+- In `companies.js`, one per line inside a `RAW.<sourceKey>` block: `Name|industry|type|note|applyLink(optional)`.
+- In `companies2.js`, a group object in `window.RAW2` that shares one industry, type and note: `{s:"sourceKey", i:"industry", t:"type", n:"note", v:"Name A ; Name B ; Name C"}`.
+
+Industry keys and type codes are listed in [CLAUDE.md](CLAUDE.md).
+
+Students can also add a company they found themselves from the end of the company list. Those are saved in their browser only.
 
 ## Who it's for
 

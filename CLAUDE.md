@@ -1,0 +1,72 @@
+# CLAUDE.md
+
+Guidance for working on Internship Finder, a static web app that helps Singapore secondary school and JC students find companies, tailor a one-page CV, draft an outreach email and track applications.
+
+## Stack and running
+
+- Plain HTML, CSS and vanilla JavaScript. No framework, no bundler, no `package.json`, no tests.
+- Serve locally with `python3 -m http.server 8000` and open http://localhost:8000 (or open `index.html` directly).
+- Loaded from CDNs at runtime: Google Fonts (Bricolage Grotesque, Public Sans), TensorFlow.js 4.22.0 (jsDelivr), jsPDF 2.5.1 (cdnjs, loaded only when a PDF is made).
+- The page is also designed to run as a **Claude artifact**. It checks for `window.claude.use("sample")` (AI calls) and `window.claude.use("downloads")` (saving files). When these are missing, every AI feature and the PDF download are hidden, and "Copy CV text" is shown instead. Keep both paths working.
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `index.html` | Everything: CSS in `<style>`, markup shell, and one `<script>` with all logic (~400 lines, dense one-line style) |
+| `companies.js` | `window.SOURCES`, `window.GOV_DEFAULT_LINK`, `window.RAW` (pipe-delimited rows keyed by source), `window.SX_SECTORS` |
+| `companies2.js` | Adds more `SOURCES` and `window.RAW2` (grouped names) |
+
+Script load order matters: `companies.js`, then `companies2.js`, then the inline script.
+
+## Data format
+
+**`RAW.<sourceKey>`** (template string, one row per line):
+`Name|industry|type|note|applyLink(optional)`
+
+- `RAW.sx` (SGX-listed) is special: `TradingName|sectorCode`. The sector code maps through `SX_SECTORS` to `[industry, label]`, and the type is always `X`.
+- Government rows (`G`) without an apply link get `GOV_DEFAULT_LINK` (Careers@Gov).
+
+**`RAW2`** (array of groups): `{s: sourceKey, i: industry, t: type, n: note, v: "Name ; Name ; ..."}`. Names are split on `" ; "`, trailing `Pte Ltd` / `Ltd` / `Limited` / `Inc` is stripped, and any name whose slug already exists is skipped (dedupe by `slug(name)`).
+
+**Industry keys** (`IND` in `index.html`): `tech hardware fin eng science health energy build transport marine food retail travel media edu telecom materials agri security policy community services`.
+
+**Type codes** (`TYPE`): `G` Government, `S` Startup, `M` SME, `L` Large company, `X` SGX-listed, `C` Company (used by most of `RAW2`).
+
+Current totals: 518 rows in `RAW`, 589 names in `RAW2`, about 1,107 unique organisations after dedupe. The UI shows the live count (`BASE_N`), so don't hard-code numbers in the UI.
+
+**Rule: every company must trace to a public source.** Add the source to `SOURCES` (`{t: title, u: url}`) before adding rows from it. Never invent companies, contacts or email addresses.
+
+## App architecture (`index.html`)
+
+- **Routing:** hash-based. `ROUTES = profile, companies, cv, email, send, tracker`; anything else renders `home`. Each view is a function on `V` returning an HTML string; `render()` sets `#app.innerHTML` and rebuilds the nav. There is no virtual DOM: the whole view re-renders.
+- **State:** a single object `S`, persisted to `localStorage` key `if_state_v1` via `save()`. Shape (see `blank()`): `profile`, `fb` (company id → 1 picked / -1 hidden), `custom` (user-added companies), `sel` (selected company id), `apps` (per-company CV/email state, created lazily by `app(id)`), `log` (sent applications), `filt` (field, type, query, page size). If you change the shape, keep loading old saved state working (the loader merges with `blank()`), or bump the key.
+- **Events:** delegated listeners on `document` for `input`, `change` and `click`. Buttons use `data-act="..."` handled in one `switch`; inputs use `data-bind` (profile field), `data-ent="section.id.field"` (profile entry), `data-app` (per-company app field), plus `data-redraft` / `data-rerender` flags. Most click actions fall through to `save(); render();` at the end, and the ones that `return` early must save themselves.
+- **Escaping:** all user or data text going into HTML must pass through `esc()`.
+
+### Key pieces
+
+- **Fields/tabs:** `FIELD`, `fieldOf(c)`, `inField(c, f)` group industries into Tech, Finance, Medicine, Engineering, Government and Everything else.
+- **Recommender:** `rulesScore()` gives a prior from interests and keyword hits (`KW` per industry). `trainModel()` trains a tiny TF.js net (12 relu units → sigmoid) on that prior plus feedback (`S.fb`) and sent log entries, then writes `SCORE`. `retrain()` debounces it. Falls back to rules if TF.js fails.
+- **CV tailoring:** `archOf(c)` picks an archetype from `ARCH` (`startup` for S/M, `gov` for G, `research` for the science industry, else `large`). `tailor(c)` reorders sections, sorts projects/experience by keyword relevance, drops empty entries (and awards for startups), caps at 12 items for one page, and returns `notes` and `removed` for the "What changed" panel. Per-company overrides live in `app(id).keep` / `.drop`.
+- **Email:** `draft(c)` builds subject and body from the profile and tailored CV; `ensureDraft` regenerates unless the user edited it (`A.edited`). `strayNumbers()` flags numbers not found in the profile. Approval is blocked while `[brackets]` or stray numbers remain.
+- **Send:** opens a Gmail compose URL (or the government apply link). Daily cap of 10 logged sends. `logSend` adds to `S.log`.
+- **Tracker:** statuses `Waiting, Replied, Interview, Offer, Rejected`; a follow-up (`followUp()`) is offered 7 days after sending.
+- **PDF:** `cvPDF(c)` draws the tailored CV with jsPDF on A4 and saves via `downloads.save`.
+- **AI helpers** (only when `sample` exists): `ask()`, `askJSON()`, CV paste extraction, "What's missing?", "Smooth the wording", and the help chat drawer.
+- **Unused code:** the `aiWhy` and `aiCv` click handlers and the `type` action have no buttons in any view. Wire them up or remove them deliberately; don't assume they run.
+
+## Product principles (keep these when changing behaviour)
+
+1. **Never invent facts.** CVs and emails contain only what the student wrote. AI prompts all say so explicitly, and AI output with new numbers is rejected. Keep those guardrails in any new prompt.
+2. **The student stays in control.** The app never sends email; the user approves the CV and email and presses send in their own Gmail. Contacts are pasted by the user, never guessed.
+3. **Private by default.** All data stays in `localStorage`; no backend, no analytics. "Delete my data" must wipe everything.
+4. **Plain, short copy** written for teenagers, in British/Singapore spelling ("organisation"). Avoid jargon.
+5. **Mobile works:** below 900px the layout goes single-column and a bottom nav replaces the top steps.
+
+## Conventions
+
+- Match the existing compact style: short helper names (`$`, `esc`, `co`, `app`, `P`), template-string views, `"use strict"`.
+- Colours and fonts come from CSS variables in `:root` (`--acc` is the orange accent).
+- No build step: don't add tooling or dependencies unless asked. Any new external library should be loaded lazily from a CDN like jsPDF.
+- Check changes by serving the folder and clicking through all six steps, in both a normal browser (no `window.claude`) and, if possible, a narrow mobile viewport.
