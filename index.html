@@ -448,15 +448,68 @@ function ruleObj(c,n){const a=archOf(c),W=WORK[c.ind]||indL(c.ind),K=KIND[c.ind]
     ()=>`Research looks very different from the inside, and I want to understand how a ${c.ind==="science"?"research lab":"lab in "+W} works through a problem over weeks and months. I would be glad to help with experiments or data${sk?`, especially where ${sk} is useful`:""}.`]};
   const L=T[a]||T.large;return L[(Math.floor(h*L.length)+(n||0))%L.length]();}
 const OBJ_PEND={};
+/* ---- More AI, same rules: it only rewords what the student wrote, every answer is checked, and the student accepts each change ----
+   aiRun(task, prompt, input): Claude inside Claude, else the Momen task of the same name. A task Momen doesn't have yet
+   (it answers UNSUPPORTED or nothing) is not asked again this visit (NO_TASK). newFacts(out, src) lists numbers, capitalised
+   names, tool-like words and claims in out that are not in src: any hit rejects the suggestion. Prompts must stay in step with
+   docs/momen-setup.md. */
+/* Tasks Momen didn't run are remembered for an hour (localStorage if_notask: task -> time), so pages don't keep asking */
+const NO_TASK=(()=>{try{const j=JSON.parse(localStorage.getItem("if_notask")||"{}"),o={};for(const k in j)if(Date.now()-j[k]<36e5)o[k]=1;return o;}catch(e){return {};}})();
+const noTask=t=>{NO_TASK[t]=1;try{const j=JSON.parse(localStorage.getItem("if_notask")||"{}");j[t]=Date.now();localStorage.setItem("if_notask",JSON.stringify(j));}catch(e){}};
+async function aiRun(task,prompt,inp){if(!sample&&(!momen||NO_TASK[task]))return null;const txt=JSON.stringify(inp);let r=null;
+  try{r=sample?await ask(prompt+"\n\nTEXT:\n"+txt,{modelTier:"quick"}):await momenTask(task,txt);}catch(e){r=null;}
+  if(!sample&&(!r||/^\s*unsupported/i.test(r))){noTask(task);return null;}return r;}
+const pJSON=r=>{if(typeof r!=="string")return null;try{return JSON.parse(r.trim().replace(/^```(?:json)?\s*|\s*```$/g,""));}catch(e){const m=r.match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null;}catch(_){return null;}}};
+const CLAIM=/\b(won|wins|winner|award\w*|champion\w*|first place|top \w+|led|leads|leading|managed|founded|co-founded|launched|published|patent\w*|presented|certified|qualified|national|international|record|award-winning|best)\b/gi;
+const AI_SLOP=new RegExp(OBJ_SLOP.source.replace(/\)\\b$/,"|spearhead\\w*|results-driven|go-getter|driven|detail-oriented|self-starter|proven|expert\\w*|world-class)\\b"),"i");
+const slopNew=(t,src)=>(t.match(new RegExp(AI_SLOP.source,"gi"))||[]).some(m=>!String(src).toLowerCase().includes(m.toLowerCase()));
+function newFacts(out,src){const S2=" "+String(src).toLowerCase()+" singapore singaporean english cv ai i ",bad=[];
+  for(const n of out.match(/\d[\d,.]*/g)||[])if(!S2.includes(n.replace(/[.,]$/,"")))bad.push(n);
+  out.split(/(?<=[.!?])\s+/).forEach(sn=>sn.split(/\s+/).slice(1).forEach(w=>{const x=w.replace(/^[("'“]+|[)"'”.,;:!?]+$/g,"");if(/^[A-Z]/.test(x)&&x!=="I"&&!S2.includes(x.toLowerCase()))bad.push(x);if(/[+#]|\w\.\w|\w\/\w/.test(x)&&!S2.includes(x.toLowerCase()))bad.push(x);}));
+  for(const m of out.match(CLAIM)||[])if(!S2.includes(m.toLowerCase()))bad.push(m);return [...new Set(bad)];}
+const POLISH_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV is going to, and the student's CV entries (id, section, title, detail). For each entry whose detail could read better for this kind of organisation, rewrite the detail as one or two short CV lines: start with a plain, strong verb where the student did something, put first what matters most to this kind of organisation, and cut filler.
+Keep every fact, name, number, tool and result exactly as written. Never add a fact, number, tool, skill, result, title or claim, and never make the student's part sound bigger than written (do not turn "helped" into "led"). No clichés (passionate, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy), no dashes, no first person, British spelling. Leave out entries that already read well.
+Return only JSON of the form {"<id>": "new detail"}.`;
+const STMT_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV goes to, the student's personal statement, and their interests. Rewrite the personal statement for this kind of organisation. Keep it to 2 to 4 sentences and about the same length, keep the student's own voice and every fact, and bring forward what this kind of organisation looks for (a startup or SME: initiative and range; a large company: reliability and teamwork; a government agency: service and responsibility; a research organisation: curiosity and care).
+Use only what is in the statement and the interests. Never add experience, achievements, numbers, skills or qualities the student did not mention. Never name an organisation. First person, plain words, grown-up but not corporate, British spelling. No clichés (passionate, driven, go-getter, leverage, dynamic, fast-paced, eager, keen to), no dashes, no exclamation marks. Return only the statement.`;
+const PREP_PROMPT=`TEXT is JSON: an organisation a Singapore secondary or JC student has an internship interview with (name, kind, industry, and an "about" text from a public source, possibly empty), and the student's CV entries and personal statement. Prepare them for the interview.
+Write 7 likely interview questions for this kind of organisation and industry: 2 about the student, 2 about why this kind of organisation and this line of work, 2 about specific entries on their CV, and 1 about how they would handle a situation at work. For each, "use" is the exact title of the CV entry that could help them answer (or "" if none fits), and "tip" is one short sentence on how to answer, pointing only to what they wrote. Then write 2 sensible questions the student could ask the interviewer.
+Never invent facts about the organisation beyond "about", and never invent facts, numbers or experience for the student. Plain, friendly words for a teenager, British spelling, no clichés.
+Return only JSON: {"questions":[{"q":"","use":"","tip":""}],"ask":["",""]}.`;
+const PEND={};
+async function aiPolish(c){const K=cvSt(c),k=cvKey(c),p=P();if(PEND["pol"+k])return "";PEND["pol"+k]=1;
+  const ents=["experience","projects","leadership","community","awards"].flatMap(sec=>p[sec].filter(e=>e.title.trim()&&e.detail.trim()).map(e=>({id:e.id,section:SECL[sec],title:e.title,detail:e.detail})));
+  if(!ents.length){delete PEND["pol"+k];return "Add a line under your projects or experience first.";}
+  const j=pJSON(await aiRun("polish_cv",POLISH_PROMPT,{kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),entries:ents}));delete PEND["pol"+k];
+  if(!j||typeof j!=="object")return NO_TASK.polish_cv?"This needs the polish_cv task to be set up in Momen first.":"AI couldn't suggest anything right now. Try again later.";
+  const out=[];for(const e of ents){const to=typeof j[e.id]==="string"?j[e.id].trim().replace(/\s+/g," "):"";if(!to||to===e.detail)continue;
+    if(newFacts(to,e.title+" "+e.detail).length||slopNew(to,e.detail)||/[—–]|\s-\s|!/.test(to)||to.split(" ").length>e.detail.split(" ").length*1.5+8)continue;out.push({id:e.id,title:e.title,from:e.detail,to});}
+  K.sugg=out;save();return out.length?"":"Your lines already read well for this kind of organisation. Nothing to change.";}
+async function aiStmt(c){const K=cvSt(c),k=cvKey(c),p=P(),st=(p.statement||"").trim();if(!st||PEND["st"+k]||K.stmt&&K.stmt.from===st)return;PEND["st"+k]=1;
+  const inp={kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),statement:st,interests:(p.keen||"")+" "+p.interests.map(i=>IND[i]).join(", ")};
+  let t=await aiRun("tailor_statement",STMT_PROMPT,inp);delete PEND["st"+k];if(typeof t!=="string")return;t=t.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," ");
+  const w=t.split(" ").length,w0=st.split(" ").length;
+  if(newFacts(t,JSON.stringify(inp)).length||slopNew(t,st)||/[—–!]|\s-\s/.test(t)||w<w0*.6||w>w0*1.5+10||t===st)return;
+  K.stmt={from:st,t,use:null};save();if(route()==="cv"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
+async function aiPrep(i){const l=S.log[i];if(!l)return "";const c=co(l.id),p=P();
+  const ents=["experience","projects","leadership","community","awards","education"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({section:SECL[sec],title:e.title,detail:e.detail})));
+  const org={name:l.name,kind:c?TYPE[c.type]:"",industry:c?indL(c.ind):"",about:c&&inf(c)[0]?inf(c)[0]:""},inp={organisation:org,cv:ents,statement:p.statement||""};
+  const j=pJSON(await aiRun("interview_prep",PREP_PROMPT,inp));if(!j||!Array.isArray(j.questions))return NO_TASK.interview_prep?"This needs the interview_prep task to be set up in Momen first.":"AI couldn't prepare questions right now. Try again later.";
+  const src=JSON.stringify(inp)+" "+l.name,titles=ents.map(e=>e.title);
+  const qs=j.questions.filter(x=>x&&typeof x.q==="string"&&x.q.trim()).map(x=>({q:x.q.trim(),use:titles.includes(x.use)?x.use:"",tip:typeof x.tip==="string"&&!newFacts(x.tip,src).length&&!slopNew(x.tip,src)?x.tip.trim():""})).filter(x=>!newFacts(x.q,src).length).slice(0,8);
+  const ask2=(Array.isArray(j.ask)?j.ask:[]).filter(x=>typeof x==="string"&&x.trim()&&!newFacts(x,src).length).slice(0,3);
+  if(!qs.length)return "AI's answer didn't pass our checks. Try again.";l.prep={qs,ask:ask2,at:new Date().toISOString(),open:true};save();return "";}
 const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:0);};
 async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
-  if(sample||momen&&!OBJ_PEND.noMomen){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp));if(!sample&&(!r||/^unsupported/i.test(r.trim())))OBJ_PEND.noMomen=1;/* task not set up in Momen yet: stop asking this visit */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
+  if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp));if(!sample&&(!r||/^unsupported/i.test(r.trim())))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
   K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 function tailor(c){
   const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[];
   const rel=e=>kwHits((e.title+" "+e.detail).toLowerCase(),c.ind);
   for(const k of ["statement",...a.order,"objective"]){
     let items=k==="objective"?[{id:"objective",title:"",detail:objFor(c)}]:secItems(k);
+    if(k==="statement"&&K.stmt&&K.stmt.use&&K.stmt.from===(P().statement||"").trim())items=[{id:"statement",title:"",detail:K.stmt.t}];
+    if(K.edit&&LISTS.includes(k))items=items.map(e=>K.edit[e.id]&&K.edit[e.id].from===e.detail?{...e,detail:K.edit[e.id].to}:e);/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
     if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),sorted=[...hit,...parts.filter(x=>!hit.includes(x))];
       if(sorted.join()!==parts.join()){notes.push({t:"Skills reordered.",d:hit.join(", ")+" now "+(hit.length>1?"come":"comes")+" first for "+indL(c.ind)+"."});items=[{id:"skills",title:"",detail:sorted.join(", ")}];}}
     if(RANKED.includes(k)){const before=items.map(e=>e.id).join();items=items.map((e,i)=>({e,i,r:rel(e)})).sort((x,y)=>y.r-x.r||x.i-y.i).map(x=>x.e);if(items.length>1&&items.map(e=>e.id).join()!==before)notes.push({t:"Moved up.",d:items[0].title+" is now first in "+SECL[k].toLowerCase()+". It is the closest to "+indL(c.ind)+"."});}
@@ -792,12 +845,16 @@ return `<div class="two"><aside>
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).length;t.removed.forEach(r=>gone[r.id]=1);
-if(!K.obj)genObj(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
+if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
 return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
 <div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,[p.email,p.phone].filter(Boolean).join(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
 <div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}<h2>What changed</h2>
+  ${K.stmt&&K.stmt.from===(p.statement||"").trim()&&K.stmt.use===null?`<div class="bgrp" style="margin:0 0 16px"><b>Personal statement, adjusted for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}</b><p style="margin-top:6px">${esc(K.stmt.t)}</p><p class="note" style="margin-top:4px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
+  ${K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()?`<p><b>Statement adjusted.</b> Using the AI version on this CV. <button class="link" data-act="stNo" data-id="${c.id}">Go back to mine</button></p>`:""}
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
+  ${Object.keys(K.edit||{}).filter(id=>LISTS.some(s2=>p[s2].some(e=>e.id===id&&e.detail===K.edit[id].from))).map(id=>{const e=LISTS.flatMap(s2=>p[s2]).find(x=>x.id===id);return `<p><b>Reworded.</b> ${esc(e.title)}. <button class="link" data-act="edUndo" data-k="${id}" data-id="${c.id}">Undo</button></p>`;}).join("")}
+  ${ai()?`<div style="margin:14px 0">${(K.sugg||[]).length?`<b>Suggested wording for this CV</b>${K.sugg.map((x,i)=>`<div class="bgrp" style="margin-top:10px"><p class="note">${esc(x.title)}</p><p style="margin-top:4px;text-decoration:line-through;color:var(--mute)">${esc(x.from)}</p><p style="margin-top:4px">${esc(x.to)}</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="sgUse" data-i="${i}" data-id="${c.id}">Use this</button><button class="link m" data-act="sgNo" data-i="${i}" data-id="${c.id}">Skip</button></div></div>`).join("")}<p class="note" style="margin-top:8px">Same facts, clearer wording. Changes apply to this CV only, not your profile.</p>`:`<button class="btn ghost small" data-act="polish" data-id="${c.id}">Suggest clearer wording with AI</button><span class="note" id="polMsg" style="margin-left:10px"></span>`}</div>`:""}
   ${t.removed.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${r.why}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join("")}
   <p><b>Objective.</b> ${OBJ_PEND[cvKey(c)]?"Being written for this CV…":`Written for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}${K.obj&&K.obj.by==="ai"?" by AI, from the kind of organisation, the industry and your skills only":", from the kind of organisation, the industry and your skills only"}.`} <button class="link" data-act="objNew" data-id="${c.id}">Write it another way</button></p>
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
@@ -925,7 +982,7 @@ return `<h1>${numw(L.length)} sent. ${nd?numw(nd)+(nd===1?" needs":" need")+" a 
 <table class="trk"><thead><tr><th>Company</th><th>Sent</th><th>CV they got</th><th>Status</th><th></th></tr></thead><tbody>
 ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5);return `<tr class="${d?"due":""}"><td class="nm">${esc(l.name)}</td><td>${fmtD(l.date)}</td><td>${esc(l.cv)}</td>
 <td><span class="dot ${d?"r":l.status==="Waiting"||l.status==="Rejected"?"":"g"}"></span>${d?`<b style="color:var(--acc)">Follow up today</b> · `:""}<select data-stat="${i}" aria-label="Status">${STAT.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></td>
-<td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
+<td style="text-align:right;color:var(--mute);font-weight:600">${l.status==="Interview"&&ai()?`<button class="link acc" data-act="prep" data-i="${i}">${l.prep?(l.prep.open?"Hide interview prep":"Interview prep"):"Prepare for the interview"}</button> `:""}${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>${l.status==="Interview"&&l.prep&&l.prep.open?`<tr><td colspan="5" style="background:var(--tint);padding:16px 18px"><b>Likely questions</b><ol style="margin:8px 0 0 18px">${l.prep.qs.map(q=>`<li style="margin-top:8px"><b>${esc(q.q)}</b>${q.use?`<br><span class="note">Use: ${esc(q.use)}</span>`:""}${q.tip?`<br><span class="note">${esc(q.tip)}</span>`:""}</li>`).join("")}</ol>${l.prep.ask.length?`<p style="margin-top:14px"><b>Questions you could ask them</b></p><ul style="margin:6px 0 0 18px">${l.prep.ask.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}<p class="note" style="margin-top:12px">Written by AI from your CV${l.prep&&l.name?" and what's public about "+esc(l.name):""}. Answer in your own words; never claim anything that isn't true. <button class="link" data-act="prepNew" data-i="${i}">Make new questions</button></p></td></tr>`:""}`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
 const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};const growAll=()=>document.querySelectorAll("textarea.grow").forEach(grow);window.addEventListener("resize",()=>growAll());
@@ -962,7 +1019,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gAll":{if(GM.busy)return;GM.ask=false;GM.busy=true;b.disabled=true;let k=0,err="";const ids=S.list.slice();for(const id of ids){const x=co(id);if(!x||viaForm(x))continue;const A=ensureDraft(x);if(!(cvSt(x).approved&&A.mailOk&&A.to.trim()))continue;b.textContent=`Sending ${k+1}…`;err=await gmSend(x);if(err)break;k++;await new Promise(r=>setTimeout(r,1500));}
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
-    case "wipe":try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":try{localStorage.removeItem("if_notask");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
@@ -998,6 +1055,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
     case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
+    case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
+    case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
+    case "sgNo":{const K=cvSt(co(d.id));(K.sugg||[]).splice(+d.i,1);break;}
+    case "edUndo":{const K=cvSt(co(d.id));if(K.edit)delete K.edit[d.k];K.approved=false;break;}
+    case "stUse":{const K=cvSt(co(d.id));if(K.stmt){K.stmt.use=true;K.approved=false;}break;}
+    case "stNo":{const K=cvSt(co(d.id));if(K.stmt){K.stmt.use=false;K.approved=false;}break;}
+    case "prep":{const l=S.log[+d.i];if(l&&l.prep){l.prep.open=!l.prep.open;break;}b.disabled=true;b.textContent="Preparing…";const m=await aiPrep(+d.i);if(m)toast(m);render();return;}
+    case "prepNew":{b.disabled=true;b.textContent="Preparing…";const m=await aiPrep(+d.i);if(m)toast(m);render();return;}
     case "copyFU":copy(followUp(S.log[+d.i]));return;
     case "delLog":S.log.splice(+d.i,1);break;
     case "aiClose":$("#ai").hidden=true;$("#aiBtn").hidden=!sample;return;
