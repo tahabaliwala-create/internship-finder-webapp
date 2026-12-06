@@ -296,7 +296,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",filt:{field:"you",sub:"",type:"",q:"",n:12}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",filt:{field:"you",sub:"",type:"",q:"",n:12}});
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));}catch(e){}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}}
@@ -551,6 +551,13 @@ function tailor(c){
   if(first&&first!==firstMaster)notes.unshift({t:"Reordered.",d:"The "+SECL[first].toLowerCase()+" section now comes first. "+a.why});
   return {a,secs,removed,notes,label:cvLabel(c),pages:total>PAGE_LINES?2:1};
 }
+/* Links the student added (LinkedIn, GitHub, portfolio), shortened for the CV: no https:// or www., no trailing slash */
+const LINKS=["linkedin","github","site"],LINKL={linkedin:"LinkedIn",github:"GitHub",site:"Portfolio or other link"};
+const shortUrl=u=>(u||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").replace(/[\/?#]+$/,"");
+const myLinks=()=>{const p=P();return LINKS.map(k=>shortUrl(p[k])).filter(Boolean);};
+const contact=sep=>{const p=P();return [p.email,p.phone,...myLinks()].filter(Boolean).join(sep);};
+const linkBad=(k,v)=>{v=shortUrl(v);if(!v)return "";if(/\s/.test(v)||!/\.[a-z]{2,}/i.test(v))return "This doesn't look like a link. Copy it from your browser's address bar.";
+  if(k==="linkedin"&&!/linkedin\.com\//i.test(v))return "A LinkedIn link looks like linkedin.com/in/your-name.";if(k==="github"&&!/github\.com\/[^/]+/i.test(v))return "A GitHub link looks like github.com/your-username.";return "";};
 function cvHTML(name,sub,secs,gone){
   let h=`<h3>${esc(name||"Your name")}</h3>${sub?`<p class="meta">${esc(sub)}</p>`:""}`;
   for(const s of secs){h+=`<div class="sec">${SECL[s.k]}</div>`;for(const e of s.items){const g=gone&&gone[e.id];h+=`<p class="it${g?" gone":""}">${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
@@ -617,13 +624,13 @@ function draft(c){
     `I am eager to channel this drive into a real work environment for the first time. I strongly believe that working in ${keen} offers learning experiences that formal education simply cannot, and a short internship at ${c.name} would be an invaluable start to that journey.`,
     `I have attached my resume for your consideration${p.programme.trim()?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
     friendly?"Thanks so much for reading.":"Thank you very much for your time.",
-    `${friendly?"Best regards":"Yours sincerely"},\n${p.name||"[Your name]"}${p.phone?"\n"+p.phone:""}${p.email?"\n"+p.email:""}`
+    `${friendly?"Best regards":"Yours sincerely"},\n${p.name||"[Your name]"}${p.phone?"\n"+p.phone:""}${p.email?"\n"+p.email:""}${myLinks().map(l=>"\n"+l).join("")}`
   ].join("\n\n");
   return {subject,body};
 }
 function resHelp(c){const q=encodeURIComponent(c.name.replace(/\s*\(.*?\)/g,""));return `<div class="resbox"><b>Write to a scientist, not the general inbox.</b> Research internships are usually offered by individual scientists and professors, so a general email to ${esc(c.name)} rarely gets an answer.<ol><li>Find its research groups or "People" pages (<a href="https://www.google.com/search?q=${q}+research+groups+people" target="_blank" rel="noopener">search</a>).</li><li>Pick one scientist whose work you understand, and read the summary of one recent paper or project (<a href="https://scholar.google.com/scholar?q=${q}+Singapore" target="_blank" rel="noopener">Google Scholar</a>).</li><li>Email them at the address on their own staff page, and say which work interested you and why.</li></ol>Paste their name and email here. We never guess addresses.</div>`;}
 function ensureDraft(c){const A=app(c.id);if(!A.edited){const d=draft(c);A.subject=d.subject;A.body=d.body;}return A;}
-function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.dates,p.programme,c.name,about(c)].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
+function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.linkedin,p.github,p.site,p.dates,p.programme,c.name,about(c)].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
 function followUp(l){const p=P();return `Dear ${l.toName||"Hiring Team"},\n\nI wrote on ${fmtD(l.date)} to ask about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. My resume is attached again for convenience.\n\nThank you for your time.\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`;}
 
 /* ============ pdf ============ */
@@ -649,7 +656,7 @@ async function cvPDF(c){
   const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
   const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
   d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
-  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);d.text([p.email,p.phone,p.school].filter(Boolean).join("  |  "),L,y);y+=9;
+  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);{const ls=d.splitTextToSize([p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  "),W);d.text(ls,L,y);y+=4.6*ls.length+4.4;}
   out:for(const s of t.secs){
     if(!room(14))break;
     d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(207,63,18);d.text(SECL[s.k].toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=5.5;
@@ -739,6 +746,8 @@ async function sortCV(txt){let j=null,how="rules";
   if(sample){try{j=await sample.json(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
   else if(momen){const r=await momenTask("sort_cv",txt);if(r){try{j=JSON.parse(r.replace(/^```(?:json)?\s*|\s*```$/g,""));if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}}
   if(!j)j=parseCV(txt);
+  {const p=P(),m=(re)=>(txt.match(re)||[])[0];const li=m(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i),gh=m(/(?:https?:\/\/)?github\.com\/[\w-]+(?:\/[\w.-]+)?/i);
+   if(li&&!p.linkedin.trim())p.linkedin=shortUrl(li);if(gh&&!p.github.trim())p.github=shortUrl(gh);}
   const n=mergeImport(j);retrain();save();render();
   toast(n?"Imported "+n+" item"+(n>1?"s":"")+". Check every line against your CV.":"Nothing new to add. Boxes you'd already filled were left alone.");return how;}
 async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textContent="Reading "+f.name+"…";
@@ -823,6 +832,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
 <div class="pgrid"><div>
   <div class="lab a">About you</div>
   ${f("Full name","name","As it should appear on your CV")}${f("Level","level","e.g. Secondary 4, JC1")}${f("School","school","Your school")}${f("Email","email","you@example.com")}${f("Phone","phone","Optional")}
+  <div class="field"><span class="lab">Links (optional)</span><p class="note" style="margin:2px 0 8px">Shown at the top of your CV and under your name in emails. Only add pages you are happy for an employer to see.</p>${LINKS.map(k=>{const bad=linkBad(k,p[k]);return `<input class="in" style="margin-top:6px" value="${esc(p[k])}" placeholder="${{linkedin:"LinkedIn, e.g. linkedin.com/in/your-name",github:"GitHub, e.g. github.com/your-username",site:"Portfolio, website or other link"}[k]}" data-bind="${k}" aria-label="${LINKL[k]}"><p class="hint" id="lh-${k}"${bad?"":" hidden"}>${esc(bad)}</p>`;}).join("")}</div>
   ${f("Internship dates","dates","e.g. 7 to 24 December 2026")}${f("School programme, if any","programme","Leave empty if none")}${f("Field you are keen on, in your words","keen","e.g. the tech industry")}
   <div class="field"><span class="lab">Interests (pick any)</span>${FK.map(f=>`<p class="igrp" style="--fc:${FIELD[f].c}">${FIELD[f].l}</p><div class="chips">${FIELD[f].k.map(k=>`<button class="chip${p.interests.includes(k)?" on":""}" data-act="int" data-k="${k}">${IND[k]}</button>`).join("")}</div>`).join("")}</div>
   <div class="lab a" style="margin-top:34px">Top of your CV</div>
@@ -891,7 +901,7 @@ const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).len
 if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
 return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added, two pages at most.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
-<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,[p.email,p.phone].filter(Boolean).join(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
+<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,contact(" · "),secs)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}About ${K.approved?K.snap.pages:t.pages} page${(K.approved?K.snap.pages:t.pages)>1?"s":""} as a PDF.</p></div>
 <div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}<h2>What changed</h2>
   ${K.stmt&&K.stmt.from===(p.statement||"").trim()&&K.stmt.use===null?`<div class="bgrp" style="margin:0 0 16px"><b>Personal statement, adjusted for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}</b><p style="margin-top:6px">${esc(K.stmt.t)}</p><p class="note" style="margin-top:4px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
   ${K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()?`<p><b>Statement adjusted.</b> Using the AI version on this CV. <button class="link" data-act="stNo" data-id="${c.id}">Go back to mine</button></p>`:""}
@@ -1033,7 +1043,7 @@ window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
-  if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;}
+  if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;const h=LINKS.includes(t.dataset.bind)&&$("#lh-"+t.dataset.bind);if(h){const m=linkBad(t.dataset.bind,t.value);h.textContent=m;h.hidden=!m;}}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
   else if(t.dataset.shared){S.shared=t.value;S.list.forEach(id=>{const A=app(id);if(!A.why.trim())A.mailOk=false;});save();}
@@ -1083,7 +1093,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
-    case "copyCv":{const p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(c).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
+    case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
@@ -1094,7 +1104,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
-    case "bCopy":{const x=co(d.id),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...cvSecs(x).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
+    case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
