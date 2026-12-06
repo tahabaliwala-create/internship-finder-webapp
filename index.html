@@ -39,6 +39,7 @@ input,textarea,select{font:inherit;color:inherit}
 .in:focus{border-color:var(--acc)}
 .in::placeholder{color:#B5A79F}
 textarea.in{resize:vertical;min-height:70px}
+textarea.in.grow{resize:none;min-height:0;overflow:hidden;line-height:1.45;font:inherit}
 .field{margin-top:18px}
 .field .lab{display:block;margin-bottom:2px}
 .card{background:var(--card);border:1px solid var(--rule);padding:clamp(18px,2.6vw,34px)}
@@ -149,9 +150,9 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer}
 .trk select{border:0;background:transparent;font-weight:500;cursor:pointer;padding:4px 0}
 /* profile */
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);margin-top:26px;align-items:start}
-.ent{display:grid;grid-template-columns:1fr 1.6fr 26px;gap:12px;margin-top:10px;align-items:end}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 26px;gap:12px;margin-top:10px;align-items:end}
 .ent .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:0 0 6px}
-.hint{font-size:14px;color:var(--acc);margin-top:3px}
+.hint{font-size:14px;color:var(--ink);margin-top:5px;padding:6px 10px;background:var(--tint);border-radius:8px;line-height:1.45}.hint b{color:var(--acc)}
 .secH{margin-top:30px;padding-bottom:6px;border-bottom:2px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
 /* ai */
 #aiBtn{position:fixed;right:18px;bottom:22px;z-index:30;border-radius:99px;box-shadow:0 8px 20px -8px rgba(43,27,20,.5)}
@@ -187,8 +188,8 @@ nav.bot{display:none}
   .trk tr.due{background:var(--tint);margin:0 -18px;padding:16px 18px}
   .trk td{display:block;border:0;padding:3px 0}
   .trk tr.due td:first-child{padding-left:0}
-  .ent{grid-template-columns:1fr 26px}
-  .ent input:nth-child(2){grid-column:1;grid-row:2}
+  .ent{grid-template-columns:minmax(0,1fr) 26px}
+  .ent .in:nth-child(2){grid-column:1;grid-row:2}
   .mail textarea.body{min-height:480px}
 }
 </style>
@@ -555,26 +556,54 @@ async function fileText(f){const n=f.name.toLowerCase();
 const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement)$/,"community"],[/^(projects?|personal projects|key projects)$/,"projects"],[/^(skills|technical skills|key skills|hard skills)$/,"skills"],[/^languages?( spoken)?$/,"languages"],[/^(soft skills|personal skills|interpersonal skills)$/,"soft"]];
 function headOf(l){if(l.length>45)return null;const t=l.toLowerCase().replace(/&/g," and ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();for(const [re,k] of HEADS)if(re.test(t))return k;return null;}
 const BUL=/^\s*(?:[•●▪◦‣∙·*\-–—]|\d+[.)])\s+/;
-function splitEnt(l){const m=l.match(/^(.{2,80}?)(?:\s+[-–—|]\s+|:\s+|\.\s+)(.*)$/);return m?{title:m[1].trim(),detail:m[2].trim()}:{title:l.trim(),detail:""};}
+function splitEnt(l){const re=/\s+[-–—|]\s+|:\s+|\.\s+/g;let m;while((m=re.exec(l))){const a=l.slice(0,m.index),b=l.slice(m.index+m[0].length);if(a.length<2||a.length>80)continue;
+    if((a.match(/\(/g)||[]).length>(a.match(/\)/g)||[]).length)continue;/* inside brackets, e.g. (2025 - 2026) */
+    if(/[-–—]/.test(m[0])&&/(\d{4}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)$/i.test(a)&&/^(\d{4}|present|now|current|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.test(b))continue;/* a date range */
+    if(/^subjects?$|^grades?$/i.test(a.trim()))continue;
+    return {title:a.trim(),detail:b.trim()};}
+  return {title:l.trim(),detail:""};}
 /* Rule-based sorting, used when AI is not available (or fails). Heading lines start sections; bullets or new lines start entries; wrapped lines are joined. */
 function parseCV(txt){
   const out={},buf={},top=[];LISTS.forEach(k=>out[k]=[]);let sec=null,cur=null,prev="";
-  const wrapped=()=>prev.length>=70&&!/[.!?,;]$/.test(prev);
+  const wrapped=t=>!!prev&&(/^[a-z(]/.test(t)||/[,;:&\-–]$|\b(and|or|of|the|a|an|to|in|for|with|at|on|by)$/i.test(prev));
+  const SCH=/\b(school|institution|college|academy|polytechnic|university|institute|ite|jc|high|secondary|primary|convent|international)\b/i;
   for(const raw of txt.split(/\r?\n/)){const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);
     if(h){sec=h;cur=null;prev="";continue;}
     if(!sec){top.push(l);prev=l;continue;}
+    const il=l.match(/^([A-Za-z &/]{3,40}):\s*(.+)$/);if(il&&headOf(il[1])){sec=headOf(il[1]);cur=null;prev="";const k=sec;if(TEXTS.includes(k)){(buf[k]=buf[k]||[]).push(il[2]);continue;}}/* "Languages: English, Malay" */
     const bul=BUL.test(l),t=l.replace(BUL,"");
-    if(TEXTS.includes(sec)){const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&(wrapped()||/,$/.test(prev)||/^[a-z(]/.test(t)))a[a.length-1]+=" "+t;else a.push(t);}
-    else if(cur&&!bul&&(/^[a-z(]/.test(t)||wrapped()))cur.detail=((cur.detail||"")+" "+t).trim();
-    else{cur=splitEnt(t);out[sec].push(cur);}
+    if(TEXTS.includes(sec)){const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&wrapped(t))a[a.length-1]+=" "+t;else a.push(t);}
+    else if(cur&&!bul&&wrapped(t))cur.detail=((cur.detail||"")+" "+t).trim();
+    else if(cur&&sec==="education"&&!SCH.test(t))cur.detail=((cur.detail||"")+". "+t).replace(/^\.\s*/,"").trim();/* "GCE A-Levels", "Subjects: …" belong to the school above */
+    else if(cur&&cur.head&&(bul||!cur.detail&&["experience","leadership"].includes(sec)&&!HV.test(cur.title.split(" ")[0]))&&HV.test(t.split(" ").slice(0,2).join(" ")))cur.detail=((cur.detail||"")+(cur.detail&&!/[.!?]$/.test(cur.detail)?". ":" ")+t).trim();/* bullets under a role or project line */
+    else{cur=splitEnt(t);cur.head=!bul;out[sec].push(cur);}
     prev=l;}
   const j={};TEXTS.forEach(k=>{if(buf[k])j[k]=["skills","languages","soft"].includes(k)?buf[k].map(x=>x.replace(/,$/,"")).join(", "):buf[k].join(" ");});
-  LISTS.forEach(k=>j[k]=out[k]);
+  LISTS.forEach(k=>j[k]=out[k].map(({head,...e})=>e));
   j.education.forEach(e=>{const all=(e.detail||"");const sm=all.match(/Subjects?:\s*([^.]+)/i),gm=all.match(/Grades?:\s*(.+)$/i);if(sm)e.subjects=sm[1].trim();if(gm)e.grades=gm[1].trim().replace(/\.$/,"");e.detail=all.replace(/\.?\s*Grades?:\s*.+$/i,"").replace(/\.?\s*Subjects?:\s*[^.]+/i,"").trim();});
   const whole=top.join("\n"),em=txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/),ph=txt.match(/(?:\+65[\s-]?)?[689]\d{3}[\s-]?\d{4}\b/);
   j.name=(top.find(l=>!/[@\d|]/.test(l)&&l.split(" ").length<=6)||"");if(em)j.email=em[0];if(ph)j.phone=ph[0];
   return j;}
-function mergeImport(j){let added=0;if(!j||typeof j!=="object")return 0;const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k].trim()&&!p[k].trim()){p[k]=j[k].trim();added++;}});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);added++;}});});return added;}
+/* Tidies any import before it is merged: bullets and line breaks inside a box become sentences; a date at the start of a
+   description moves into the title in brackets; a description of a few words with no action ("Silver", "Member", "20 hours")
+   joins the title; a lone action line ("Tested the sensors…") that was split off joins the entry above it. */
+const MON="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?",DT=`(?:${MON}\\s+)?(?:19|20)\\d{2}`,
+  DRANGE=new RegExp(`^\\(?(${DT}(?:\\s*(?:-|–|—|to)\\s*(?:${DT}|present|now|current|ongoing))?|${MON}\\s*(?:-|–|—|to)\\s*${MON}\\s+(?:19|20)\\d{2})\\)?\\s*[.,;:]?\\s*`,"i");
+function tidyText(t){return String(t||"").split(/\r?\n|\s+[•●▪◦‣]\s+/).map(x=>x.replace(BUL,"").replace(/\s+/g," ").trim()).filter(Boolean).map((x,i,a)=>i<a.length-1&&!/[.!?:;,]$/.test(x)?x+".":x).join(" ");}
+function tidyImport(j){if(!j||typeof j!=="object")return j;
+  ["statement","objective"].forEach(k=>{if(typeof j[k]==="string")j[k]=tidyText(j[k]);});
+  ["skills","languages","soft"].forEach(k=>{if(Array.isArray(j[k]))j[k]=j[k].join(", ");if(typeof j[k]==="string")j[k]=j[k].split(/\r?\n|[•●▪;]|,/).map(x=>x.replace(BUL,"").trim()).filter(Boolean).join(", ");});
+  LISTS.forEach(k=>{if(!Array.isArray(j[k]))return;const out=[];
+    for(const x0 of j[k]){if(!x0||typeof x0!=="object")continue;const x={...x0};x.title=tidyText(x.title).replace(/[.;,]$/,"");x.detail=tidyText(x.detail);if(!x.title&&!x.detail)continue;if(!x.title){x.title=x.detail;x.detail="";}
+      if(k!=="education"){const m=x.detail.match(DRANGE);if(m&&m[1]&&!/(19|20)\d{2}/.test(x.title)){x.title+=` (${m[1].trim()})`;x.detail=x.detail.slice(m[0].length).trim();}
+        const lead=x.detail.match(/^([A-Z][\w-]*(?: [\w-]+){0,2})\.\s+(?=[A-Z])/);if(["awards","leadership","community"].includes(k)&&lead&&!HV.test(lead[1].split(" ")[0])){x.title+=", "+lead[1];x.detail=x.detail.slice(lead[0].length);}/* "Sergeant. Trained…" */
+        const d=x.detail;if(["awards","leadership","community"].includes(k)&&d&&(words(d)<=2||words(d)<=4&&!HV.test(d.split(" ")[0]))&&!HU.test(d)&&!/[.!?]$/.test(d.replace(/\.$/,"")+"")){x.title+=", "+d.replace(/\.$/,"");x.detail="";}
+        const prev=out[out.length-1];if(k==="experience"&&prev&&!x.detail&&!HV.test(prev.title.split(" ")[0])&&HV.test(x.title.split(" ")[0])&&words(x.title)>=4&&/^[A-Z]/.test(x.title)&&prev.title){prev.detail=(prev.detail?prev.detail+(/[.!?]$/.test(prev.detail)?" ":". "):"")+x.title+(/[.!?]$/.test(x.title)?"":".");continue;}}
+      {const sn=x.detail.split(/(?<=[.!?])\s+/),keep=[];for(const q of sn){const m=q.match(/^(?:tools?|results?|impact|outcome|role|skills? used)\s*:\s*(.+?)\.?$/i);const rest=(x.title+" "+keep.join(" ")).toLowerCase();if(m&&m[1].toLowerCase().split(/\s*[,;]\s*|\s+and\s+/).every(w=>rest.includes(w.trim())))continue;keep.push(q);}x.detail=keep.join(" ");}
+      if(x.detail&&!HU.test(x.detail.split(" ")[0]))x.detail=x.detail[0].toUpperCase()+x.detail.slice(1);out.push(x);}
+    j[k]=out;});
+  return j;}
+function mergeImport(j){let added=0;if(!j||typeof j!=="object")return 0;j=tidyImport(j);const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k].trim()&&!p[k].trim()){p[k]=j[k].trim();added++;}});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);added++;}});});return added;}
 async function sortCV(txt){let j=null,how="rules";
   if(sample){try{j=await sample.json(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
   else if(momen){const r=await momenTask("sort_cv",txt);if(r){try{j=JSON.parse(r.replace(/^```(?:json)?\s*|\s*```$/g,""));if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}}
@@ -626,24 +655,27 @@ V.home=()=>`
 
 const ADDL={education:"a school",experience:"an experience",awards:"an achievement or programme",leadership:"a role or CCA",community:"community service",projects:"a project"};
 /* Profile hints: read title + detail together and name the first thing missing (link only, tools only, no action, no result) */
-const HV=/\b(buil[dt]|design|develop|creat|made|make|cod(e|ed|ing)|program|wr[io]te|writ|train|analy[sz]|research|test|led|lead|organi[sz]|ran|run|manag|teach|taught|tutor|coach|mentor|volunteer|help|plan|present|launch|publish|deploy|implement|integrat|automat|prototyp|solder|wir(e|ed|ing)|improv|reduc|increas|won|achiev|start|found(ed|er|ing)?\b|coordinat|host|edit|collect|clean|visuali[sz]|recreat|redesign|fix|debug|set up|raised|raise|serv|support|pack|distribut|cook|teach)/i,
+const HV=/\b(took part|participat|represent|assist|handl|deliver|conduct|perform|facilitat|guid|captain|buil[dt]|design|develop|creat|made|make|cod(e|ed|ing)|program|wr[io]te|writ|train|analy[sz]|research|test|led|lead|organi[sz]|ran|run|manag|teach|taught|tutor|coach|mentor|volunteer|help|plan|present|launch|publish|deploy|implement|integrat|automat|prototyp|solder|wir(e|ed|ing)|improv|reduc|increas|won|achiev|start|found(ed|er|ing)?\b|coordinat|host|edit|collect|clean|visuali[sz]|recreat|redesign|fix|debug|set up|raised|raise|serv|support|pack|distribut|cook|teach)/i,
  HR=/\d|\b(users?|downloads?|app store|play store|award|prize|won|winner|finalist|medal|presented|published|featured|deployed|launched|used by|rating|reviews?|competition|fair|exhibition|selected|accepted|shortlisted|certificate)\b/i,
  HU=/https?:\/\/|www\.|github\.com/i;
-function entHint(k,e){const t=e.title.trim(),d=e.detail.trim(),all=t+" "+d;if(!t&&!d)return "";
+/* Tips under each entry: what is missing, then a short example. Examples are patterns, never facts about the student. */
+function entHint(k,e){const t=e.title.trim(),d=e.detail.trim(),all=t+" "+d,fw=x=>x.split(" ").slice(0,2).join(" ");if(!t&&!d)return "";
   if(k==="projects"||k==="experience"){
     const dl=d.replace(/https?:\/\/\S+|www\.\S+/g,"").trim(),tools=k==="projects"&&dl&&!HV.test(dl)&&dl.split(/,|\+|&|\/|\band\b|\bwith\b/i).every(x=>words(x)<=3);
-    if(!d)return k==="projects"?"Add a line: what it does, what you built, and how it went.":"Add a line on what you did there.";
-    if(!dl&&HU.test(d))return "Keep the link, but add a line on what it does and what you built.";
-    if(tools)return `You've listed the tools (${dl.length>40?dl.slice(0,40)+"…":dl}). Now add what you built with them and how it went, e.g. "Built the …, which …".`;
-    if(!HV.test(all))return k==="projects"?"Say what you did: start with built, designed, trained, wrote…":"Say what you did there: tested, built, helped, wrote…";
-    if(k==="projects"&&!HR.test(all))return "Any result? Users, downloads, a prize, where you presented it. Only if it's true.";
-    if(k==="projects"&&!/\d/.test(all)&&/app store|play store|users?|downloads?/i.test(all))return "How many downloads or users? Only if you know.";
+    if(!d)return k==="projects"?'Add one line on what you made and what it does, e.g. "Built a Telegram bot that shows bus arrival times."':'Add one line on what you did there, e.g. "Tested robot sensors and wrote a script to log errors."';
+    if(!dl&&HU.test(d))return 'A link on its own isn\'t enough. Keep it, and add what it is and what you did, e.g. "Built my own website to show my projects."';
+    if(tools)return `You've listed the tools (${dl.length>40?dl.slice(0,40)+"…":dl}). Add what you made with them, e.g. "Built a … that …".`;
+    if(!HV.test(all))return `Start with what you did, e.g. "Built…", "Designed…", "Wrote…", "Tested…". At the moment it says what it is, not what you did.`;
+    if(k==="projects"&&!/\d/.test(all)&&/\b(users?|downloads?|people)\b/i.test(all))return 'If you know how many people used it, add the number, e.g. "Used by 120 students".';
+    if(k==="projects"&&!HR.test(all))return 'Optional: add a result if there is one, e.g. "Used by 50 classmates" or "Presented at the school science fair". Leave it out if there isn\'t one.';
     return "";}
-  if(k==="leadership"){if(!HV.test(d))return "What did you do in this role? e.g. planned the weekly sessions.";if(!/\d/.test(all)&&words(d)<8)return "How long, or how many people? Only if it's true.";return "";}
-  if(k==="community"){if(!HV.test(all))return "What did you do, and for whom?";if(!/\d/.test(all))return "How many hours, or how many people you helped? Only if it's true.";return "";}
+  if(k==="leadership"){if(!d||!HV.test(d))return 'Add one thing you did in this role, e.g. "Planned weekly training for 40 members."';if(!/\d/.test(all)&&words(d)<8)return 'Optional: add how long, or how many people, e.g. "for 2 years" or "a team of 12". Only if it\'s true.';return "";}
+  if(k==="community"){if(!HV.test(all))return 'Say what you did and who it helped, e.g. "Packed meals for elderly residents."';if(!/\d/.test(all))return 'Optional: add the hours or how many people, e.g. "20 hours" or "about 50 families". Only if you know.';return "";}
+  if(k==="awards"){if(!/(19|20)\d{2}/.test(all))return 'Add the year, and your result if there was one, e.g. "2025, Silver".';return "";}
+  if(k==="education"){if(!d&&!(e.subjects||"").trim())return 'Add your level and years, e.g. "Secondary 4, 2023 to 2026", and your subjects below.';return "";}
   return "";}
 function entRows(k,ph1,ph2){return P()[k].map(e=>{const hint=entHint(k,e);
-  return `<div class="ent"><input class="in" placeholder="${ph1}" value="${esc(e.title)}" data-ent="${k}.${e.id}.title"><input class="in" placeholder="${ph2}" value="${esc(e.detail)}" data-ent="${k}.${e.id}.detail"><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${hint?`<p class="hint">${esc(hint)}</p>`:""}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
+  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${ph1}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${ph2}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${hint?`<p class="hint"><b>Tip:</b> ${esc(hint)}</p>`:""}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
 V.profile=()=>{const p=P();const f=(l,k,ph)=>`<div class="field"><span class="lab">${l}</span><input class="in" value="${esc(p[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 const ta=(l,k,ph)=>`<div class="field"><span class="lab">${l}</span><textarea class="in" placeholder="${ph}" data-bind="${k}">${esc(p[k])}</textarea></div>`;
 const tx=(l,k,ph)=>`<div class="secH"><span class="lab a">${l}</span></div><div class="field" style="margin-top:8px"><input class="in" value="${esc(p[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
@@ -661,11 +693,11 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   ${ta("Personal statement","statement","3 to 4 sentences: who you are, what you're interested in, and what you're good at.")}
 </div><div>
   <div class="secH" style="margin-top:0"><span class="lab a">Education</span></div>${entRows("education","School","Qualification and years, e.g. A-Levels 2026 to 2027")}
-  <div class="secH"><span class="lab a">Experience</span></div>${entRows("experience","Role or programme","What you did")}
-  <div class="secH"><span class="lab a">Key achievements and programmes</span></div>${entRows("awards","Achievement or programme","Year, level or what it involved")}
+  <div class="secH"><span class="lab a">Experience</span></div>${entRows("experience","Role and place, e.g. Intern, ABC Robotics (Dec 2025)","What you did, e.g. tested sensors and wrote a script to log errors")}
+  <div class="secH"><span class="lab a">Key achievements and programmes</span></div>${entRows("awards","Achievement or programme, e.g. Singapore Maths Olympiad 2025, Bronze","Optional: what it involved")}
   <div class="secH"><span class="lab a">Leadership and CCA</span></div>${entRows("leadership","Role or CCA, e.g. Robotics Club, Vice-President","What you did, e.g. ran weekly sessions for 25 members")}
   <div class="secH"><span class="lab a">Community service</span></div>${entRows("community","Organisation or project, e.g. Willing Hearts","What you did and for how long, e.g. packed meals every Saturday for 6 months")}
-  <div class="secH"><span class="lab a">Projects</span></div>${entRows("projects","Project name","What you built, with what, and the result")}
+  <div class="secH"><span class="lab a">Projects</span></div>${entRows("projects","Project name, e.g. Bus Arrival Bot","What you built and the result, e.g. built a Telegram bot in Python, used by 300 people a month")}
   ${tx("Skills","skills","Comma separated, e.g. Python, C++, Arduino")}
   ${tx("Languages","languages","e.g. English (native), Mandarin (conversational)")}
   ${tx("Soft skills","soft","e.g. Teamwork, public speaking, time management")}
@@ -855,11 +887,12 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 <td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
-function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();}
+const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};const growAll=()=>document.querySelectorAll("textarea.grow").forEach(grow);window.addEventListener("resize",()=>growAll());
+function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
-document.addEventListener("input",e=>{const t=e.target;
+document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
@@ -868,6 +901,7 @@ document.addEventListener("input",e=>{const t=e.target;
   else if(t.id==="body"){const A=app(S.sel);A.body=t.value;A.edited=true;A.mailOk=false;save();}
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
