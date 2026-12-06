@@ -89,6 +89,14 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .co .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin:18px 0 20px;font-size:15.5px}
 .co .grid2 b{display:block;font-weight:600}
 .apply{font-weight:600;white-space:nowrap}
+.slb{margin-top:10px;font:inherit;font-size:14px;font-weight:600;background:none;border:1px solid var(--line,#cbbfb3);border-radius:999px;padding:5px 12px;cursor:pointer;color:inherit}
+.slb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.slbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;margin:0 0 16px;border:1px solid var(--line,#cbbfb3);border-radius:10px;font-size:15px}
+.bgrp,.brow{border-top:1px solid var(--line,#cbbfb3);padding:16px 0}
+.brow .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:10px}
+.brow details{margin-top:10px}.brow pre{white-space:pre-wrap;font:inherit;font-size:15px;margin-top:8px;padding:12px;border-left:3px solid var(--acc)}
+.chipok{color:var(--ok);font-weight:600}.chipbad{color:var(--acc);font-weight:600}
+@media (max-width:900px){.brow .two{grid-template-columns:1fr}}
 /* fields */
 .ftabs{display:flex;gap:10px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
 .ftabs::-webkit-scrollbar{display:none}
@@ -283,9 +291,9 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],filt:{field:"you",sub:"",type:"",q:"",n:12}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",filt:{field:"you",sub:"",type:"",q:"",n:12}});
 let S=blank();
-try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";}catch(e){}
+try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));}catch(e){}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}}
 S.custom.forEach(c=>COS.push(c));
 const P=()=>S.profile;
@@ -399,7 +407,7 @@ function draft(c){
   const body=[
     `${friendly?"Hi":"Dear"} ${A.toName.trim()||(isRes(c)?"Dr [the scientist's surname]":"Hiring Team")},`,
     `My name is ${p.name||"[Your name]"}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short ${isRes(c)?"research internship in your group at":"internship with"} ${c.name}${p.dates?" from "+p.dates:""}${p.programme.trim()?" under my school's "+p.programme.trim():""}.`,
-    A.why.trim()||(isRes(c)?"[Write two or three sentences in your own words: which of their projects or papers you read, what about it interests you, and what you hope to learn in their group.":"[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there.")+(ai()?" Or jot notes in \"Why this company\" and press \"Draft it with AI\".]":"]"),
+    A.why.trim()||(!isRes(c)&&S.shared.trim()?S.shared.trim().replace(/\{company\}/gi,c.name):"")||(isRes(c)?"[Write two or three sentences in your own words: which of their projects or papers you read, what about it interests you, and what you hope to learn in their group.":"[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there.")+(ai()?" Or jot notes in \"Why this company\" and press \"Draft it with AI\".]":"]"),
     lines.length?`I have been building a foundation in ${keen} through these projects and programmes:\n`+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
     `I am eager to channel this drive into a real work environment for the first time. I strongly believe that working in ${keen} offers learning experiences that formal education simply cannot, and a short internship at ${c.name} would be an invaluable start to that journey.`,
     `I have attached my resume for your consideration${p.programme.trim()?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
@@ -490,10 +498,10 @@ async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textConten
   if(m)m.textContent="Sorting…";await sortCV(txt);}
 
 /* ============ views ============ */
-const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)?h:"home";};
+const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"?h:"home";};
 function nav(){
   const r=route();
-  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("");
+  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Shortlist (${S.list.length})</a>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
   $("#foot").textContent=`${BASE_N} organisations on file, each from a public source. Ranked on your device from your interests and picks.`;
@@ -594,11 +602,11 @@ const aboutSrc=c=>{const t=inf(c)[2];if(!t)return "";if(t==="site")return "About
 const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
 const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
   const head=`<span class="mono" style="background:${col}">${esc(mono(c.name))}</span>`;
-  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}</div><span class="apply">Apply →</span></div>`;
+  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${S.list.includes(c.id)?"✓ Shortlisted":"+ Shortlist"}</button></div><span class="apply">Apply →</span></div>`;
   return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
   <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
   <div><b>Website</b>${webBlock(c)}</div><div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
-  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
+  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="slist" data-id="${c.id}">${S.list.includes(c.id)?"Remove from shortlist":"Add to shortlist"}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
 return `<div class="two"><aside>
   <h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
   <p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
@@ -606,7 +614,7 @@ return `<div class="two"><aside>
   <div class="field"><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></div>
   <div class="field"><span class="lab">Subcategory</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></div>
   <p class="note" style="margin-top:18px">Tap Apply on ones you like and Not for me on ones you don't. The order learns from both.</p>
-</aside><section><div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
+</aside><section>${S.list.length?`<div class="slbar"><b>${S.list.length} on your shortlist.</b><a class="btn small" href="#batch">Prepare and send them together</a><button class="link m" data-act="slTop">Add the top 10 shown</button><button class="link m" data-act="slClear">Clear</button></div>`:`<div class="slbar">Writing to several organisations? Shortlist them, then prepare their CVs and emails in one place. <button class="link m" data-act="slTop">Shortlist the top 10 shown</button></div>`}<div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
   ${show.map(row).join("")}
   ${L.length>f.n?`<p style="margin-top:22px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
   <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
@@ -669,6 +677,35 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
 </aside></div>`;};
 
+const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
+const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
+V.batch=()=>{const L=S.list.map(co).filter(Boolean);
+if(!L.length)return `<h1>Your shortlist is empty.</h1><p class="sub">On the Companies page, press "+ Shortlist" on each organisation you want to write to, or shortlist the top 10 in one go. Then prepare their CVs and emails here, together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
+if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
+const G={};L.forEach(c=>(G[cvKey(c)]=G[cvKey(c)]||[]).push(c));const keys=Object.keys(G),cvOk=keys.filter(k=>(S.cvs[k]||{}).approved).length;
+const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-n);
+const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailOk&&(viaForm(c)||A.to.trim());});
+const okN=L.filter(c=>app(c.id).mailOk).length;
+const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
+const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button>${downloads?`<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Download PDF</button>`:`<button class="btn ghost small" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
+const row=c=>{const A=ensureDraft(c),pr=mailProblems(c),id=c.id,f=viaForm(c);return `<div class="brow"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(c.name)}</b><span class="${A.mailOk?"chipok":pr.length?"chipbad":""}">${A.mailOk?"Approved ✓":pr.length?"Needs work":"Ready to approve"}</span></div>
+<p class="note">${esc(cvLabel(c))}${f?" · applies through the official form":""}</p>
+${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write to one scientist about work you read. <button class="link" data-act="bEdit" data-id="${id}">Open the full editor</button> for the steps.</p>`:""}
+<div class="two">${f?"":`<div class="field" style="margin:0"><span class="lab">Their email</span><input class="in" placeholder="Paste a contact you found" value="${esc(A.to)}" data-bapp="${id}.to" data-rerender="1"></div>`}<div class="field" style="margin:0"><span class="lab">Who you are writing to</span><input class="in" placeholder="Leave empty for Hiring Team" value="${esc(A.toName)}" data-bapp="${id}.toName" data-rerender="1"></div></div>
+<div class="field" style="margin-top:10px"><span class="lab">Why ${esc(c.name)}, in your words${S.shared.trim()&&!isRes(c)?" (optional, the shared paragraph is used if empty)":""}</span><textarea class="in" rows="2" data-bapp="${id}.why" data-rerender="1" placeholder="What you saw of their work and why it interests you">${esc(A.why)}</textarea></div>
+${pr.length?`<p class="bad" style="margin-top:6px">${esc(pr.join("; "))}.</p>`:""}
+<details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre></details>
+<div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Remove</button></div></div>`;};
+const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
+return `<h1>Send to your shortlist</h1><p class="sub">${L.length} organisations, ${keys.length} CV${keys.length>1?"s":""}. Each CV is approved once and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
+<h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
+<h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
+<div class="field" style="margin-top:12px"><span class="lab">A paragraph for any organisation you don't write one for</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I have been reading about how {company} works with young people, and I would like to see that work up close. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
+${L.filter(c=>!app(c.id).mailOk&&!mailProblems(c).length).length>1?`<p style="margin-top:12px"><button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button></p>`:""}
+${L.map(row).join("")}
+<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${n} of 10 sends logged today${left?`, ${left} left`:". That's the daily limit. Come back tomorrow"}. Each one opens on its own in Gmail so you can attach the right CV and press send yourself.</p>
+${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
+${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready for tomorrow.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
 V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got and a reminder a week later.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
 const due=l=>l.status==="Waiting"&&Date.now()-new Date(l.date)>=7*864e5,nd=L.filter(due).length;
@@ -679,13 +716,15 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 <td style="text-align:right;color:var(--mute);font-weight:600">${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>`;}).join("")}
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
-function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();$("#app").innerHTML=V[route()]();}
+function render(){if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your shortlist</a></p>`:"")+V[r]();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
 document.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;}}
+  else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
+  else if(t.dataset.shared){S.shared=t.value;S.list.forEach(id=>{const A=app(id);if(!A.why.trim())A.mailOk=false;});save();}
   else if(t.dataset.app){const A=app(S.sel);A[t.dataset.app]=t.value;if(t.dataset.app==="subject")A.edited=true;if(t.dataset.app!=="to")A.mailOk=false;if(t.dataset.redraft&&!A.edited){const d=draft(co(S.sel));A.body=d.body;const bx=$("#body");if(bx)bx.value=d.body;}save();}
   else if(t.id==="body"){const A=app(S.sel);A.body=t.value;A.edited=true;A.mailOk=false;save();}
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
@@ -721,9 +760,19 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "copyCv":{const t=tailor(c),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...t.secs.flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
-    case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash="send";return;}
+    case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
-    case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.sel="";retrain();save();location.hash="tracker";return;}
+    case "slist":{const i=S.list.indexOf(d.id);if(i<0){S.list.push(d.id);app(d.id);S.fb[d.id]=1;retrain();toast("Added to your shortlist");}else S.list.splice(i,1);break;}
+    case "slTop":{let k=0;for(const x of listed()){if(k>=10)break;if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}}retrain();toast(k?`Added ${k} to your shortlist`:"They're already on it");break;}
+    case "slClear":S.list=[];break;
+    case "bCv":S.sel=d.id;save();location.hash="cv";return;
+    case "bEdit":S.sel=d.id;save();location.hash="email";return;
+    case "bPdf":{const x=co(d.id);try{const blob=await cvPDF(x);await downloads.save({filename:`${slug(P().name||"cv")}-${slug(cvLabel(x))}.pdf`,data:blob});toast("Saved");}catch(err){if(!(err&&err.code==="declined"))toast("Could not save the PDF here. Use Copy CV text instead.");}return;}
+    case "bCopy":{const x=co(d.id),t=tailor(x),p=P();copy([p.name,[p.email,p.phone].filter(Boolean).join(" | "),...t.secs.flatMap(s=>["",SECL[s.k].toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
+    case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
+    case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
+    case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
+    case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "copyFU":copy(followUp(S.log[+d.i]));return;
     case "delLog":S.log.splice(+d.i,1);break;
     case "aiClose":$("#ai").hidden=true;$("#aiBtn").hidden=!sample;return;
