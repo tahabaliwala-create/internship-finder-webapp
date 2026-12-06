@@ -34,18 +34,22 @@ The help chat drawer stays a Claude-only feature for now.
 
 ### 2. Create the AI Agent
 
-Open **Action → AI → Agent**, click **Create**, and name it `internship_helper`.
+Open **Action → AI → Agent**, click **Create**, and name it `internship_helper`. Fill in the editor like this:
 
-- **Model:** pick a cheap, fast model from Momen's list (a "mini" or "flash" model is plenty).
-- **Inputs:** add two text inputs, `task` and `text`.
-- **Outputs:** **Plain text**. Leave streaming off.
-- **Tools / Contexts:** none.
-- **System:** paste the prompt below. Where it says `{{task}}` and `{{text}}`, insert the matching inputs (Momen inserts them as variables).
+**Model settings**
+
+- **Name:** Claude Haiku 5.5.
+- **Temperature:** leave at **1**. Claude Haiku 5.5 rejects other temperature values.
+- **Max number of rounds:** **1** (one question, one answer).
+- **Max tokens per round:** 4096.
+- **Image processing:** Simple (not used).
+
+**Inputs:** two inputs, `task` (Text) and `text` (Text).
+
+**Prompt template → System** (fixed for every request):
 
 ```
-You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. You do exactly one of three tasks, chosen by TASK below. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the three names below, reply with exactly: UNSUPPORTED
-
-TASK: {{task}}
+You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of three tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the three names below, reply with exactly: UNSUPPORTED
 
 If TASK is sort_cv:
 Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
@@ -57,12 +61,22 @@ TEXT holds the student's CV entries as JSON. For up to 5 entries that are thin, 
 
 If TASK is smooth_email:
 TEXT is an internship enquiry email. Lightly smooth the wording. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.
-
-TEXT:
-{{text}}
 ```
 
-Test it in the agent editor three times, once per task, with a small example each. Also try `task` = `write a poem` and check that it answers `UNSUPPORTED`.
+**Prompt template → User** (required). Type the labels and insert the two inputs with the **+** button where the `[ ]` placeholders are:
+
+```
+TASK: [task]
+
+TEXT:
+[text]
+```
+
+**Contexts:** none. **Tools:** none.
+
+**Outputs:** **Plain text**, with **Streaming output** turned **off**.
+
+Click **Sync changes**, then test with **Start conversation** in Debug & preview: once for each task with a small example, and once with `task` = `write a poem`, which should answer `UNSUPPORTED`.
 
 ### 3. Wrap the agent in an Actionflow
 
