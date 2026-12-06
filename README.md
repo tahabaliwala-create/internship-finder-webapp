@@ -9,9 +9,9 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **Company directory:** about 1,100 Singapore organisations: government ministries and statutory boards, hospitals, startups, fintechs, SMEs, established companies, SGX-listed firms, biotech and semiconductor companies. Every entry comes from a public list, and the app links to that source.
 - **Browse by field:** tabs for For you, Tech, Finance, Medicine, Engineering, Government, Everything else and All, plus search by name and a filter by kind of organisation.
 - **Ranking that learns:** companies are ranked on your device from your interests, the keywords in your profile, and the companies you pick or hide. A small TensorFlow.js model is trained in the browser; if it can't load, simple rules are used instead.
-- **Profile once, reuse everywhere:** enter your education, projects, experience, skills and awards one time. The profile page nudges you when an entry is thin or a project has no numbers.
-- **Tailored one-page CVs:** for each company, your entries are reordered for what that kind of organisation reads first (startup, large company, government agency or research organisation). The most relevant projects move up, and if it runs past one page the weakest lines are cut. A "What changed" panel explains every move and lets you put anything back. Nothing is ever added that you didn't write.
-- **Outreach emails:** a draft cover email in a formal or friendly tone, built from your profile. It won't write "why this company" for you, and it flags any number that isn't in your profile and any `[blank]` left to fill.
+- **Profile once, reuse everywhere:** enter everything one time: personal statement, work experience objective, education (with subject combination and optional grades), experience, key achievements and programmes, leadership and CCA, projects, skills, languages and soft skills. The profile page nudges you when an entry is thin or a project has no numbers.
+- **CVs tailored by kind of organisation and industry:** there is one CV per pair, such as "Startup CV, tech & software" or "Government agency CV, finance & fintech", shared by every company that fits it. Approve it once and it's reused. Sections are ordered for what that kind of organisation reads first (startup or SME, large company, government agency or research organisation), and the projects, experience, leadership, achievements and skills closest to the industry move up. CVs run to two pages at most; if one runs longer, the weakest lines are cut. A "What changed" panel explains every move and lets you put anything back. Nothing is ever added that you didn't write.
+- **Outreach emails, per company:** the email is the only part written for one specific company. It's a draft in a formal or friendly tone, built from your profile. It won't write "why this company" for you, and it flags any number that isn't in your profile and any `[blank]` left to fill.
 - **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies). It never sends anything itself, and it logs at most 10 sends a day.
 - **Application tracker:** see who you've written to, which CV version they got, and their status. A week after sending, a follow-up email is ready to copy.
 - **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click.
@@ -54,7 +54,7 @@ The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, 
 
 1. **Profile:** your details, interests and entries.
 2. **Companies:** pick one. Government agencies link to their official internship page; for other companies you paste a contact email you found yourself (the app never guesses addresses).
-3. **CV:** review and approve the tailored version.
+3. **CV:** review and approve the version for that kind of organisation and industry (skipped if you already approved it for a similar company).
 4. **Email:** edit the draft until there are no blanks or stray numbers, then approve it.
 5. **Send:** download or copy the CV, open Gmail or the application page, then mark it as sent.
 6. **Tracker:** update statuses and copy follow-ups.
