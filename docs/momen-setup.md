@@ -10,18 +10,19 @@ The app keeps working without this: the CV import falls back to built-in rules a
 Student's browser (GitHub Pages)  ->  Momen Actionflow  ->  AI Agent (model of your choice)
 ```
 
-- The website only sends the text for one job ("sort this CV") and gets text back.
+- The website only sends which job to do (for example `sort_cv`) and the text to work on, and gets text back.
 - The AI instructions, including "never invent facts", live inside Momen, so nobody can strip them out or use your backend as a free chatbot.
 - **Never put the Admin Bearer Token in the website or this repository.** The site calls Momen as an anonymous visitor that may run only these Actionflows.
 
-There are three jobs. The fourth (help chat) is optional.
+Your plan allows one AI Agent, so a single agent does all three jobs. The website sends a `task` saying which job, plus the `text` to work on. The agent refuses anything else.
 
-| Agent and Actionflow name | Used by | Input `text` contains | Returns |
+| `task` | Used by | `text` contains | Returns |
 | --- | --- | --- | --- |
 | `sort_cv` | Profile, "Already have a CV?" import | The CV's plain text | JSON (as text) |
 | `whats_missing` | Profile, "What's missing?" | The student's entries as JSON | Plain text questions |
 | `smooth_email` | Email, "Smooth the wording" | The email body | The reworded email |
-| `help_chat` (optional) | The "Need help?" drawer | Profile, selected company and question | A short answer |
+
+The help chat drawer stays a Claude-only feature for now.
 
 ## Steps
 
@@ -31,86 +32,71 @@ There are three jobs. The fourth (help chat) is optional.
 2. Click **Start a blank project** (don't let the AI builder generate one; we need exact names).
 3. Name it `internship-finder`.
 
-### 2. Create the AI Agents
+### 2. Create the AI Agent
 
-Open **Action → AI → Agent** and click **Create** for each agent below. For every agent:
+Open **Action → AI → Agent**, click **Create**, and name it `internship_helper`.
 
 - **Model:** pick a cheap, fast model from Momen's list (a "mini" or "flash" model is plenty).
-- **Inputs:** add one text input called `text`.
+- **Inputs:** add two text inputs, `task` and `text`.
 - **Outputs:** **Plain text**. Leave streaming off.
 - **Tools / Contexts:** none.
-- **System:** paste the prompt below, then insert the `text` input where it says `{{text}}`.
-
-#### `sort_cv`
+- **System:** paste the prompt below. Where it says `{{task}}` and `{{text}}`, insert the matching inputs (Momen inserts them as variables).
 
 ```
-Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
+You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. You do exactly one of three tasks, chosen by TASK below. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the three names below, reply with exactly: UNSUPPORTED
+
+TASK: {{task}}
+
+If TASK is sort_cv:
+Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
 Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}
 Return only the JSON, with no code fences and no other text.
 
-CV:
+If TASK is whats_missing:
+TEXT holds the student's CV entries as JSON. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.
+
+If TASK is smooth_email:
+TEXT is an internship enquiry email. Lightly smooth the wording. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.
+
+TEXT:
 {{text}}
 ```
 
-#### `whats_missing`
+Test it in the agent editor three times, once per task, with a small example each. Also try `task` = `write a poem` and check that it answers `UNSUPPORTED`.
 
-```
-You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.
+### 3. Wrap the agent in an Actionflow
 
-{{text}}
-```
+The website calls an Actionflow (each Actionflow gets its own API).
 
-#### `smooth_email`
-
-```
-Lightly smooth the wording of this internship enquiry email from a Singapore student. Keep the same paragraphs, order, greeting, sign-off, names, dates and every fact and number. Do not add any new fact, claim, skill, number or compliment. Do not make it longer. Return only the email body.
-
-{{text}}
-```
-
-#### `help_chat` (optional)
-
-```
-You are the helper inside Internship Finder, an app for Singapore secondary and JC students applying for internships. Use only the student's profile and the company details given below as facts. Never invent experience, skills, numbers, contacts, email addresses or facts about a company. If asked for something you don't have, say so and tell the student where to check. Keep answers short and plain.
-
-{{text}}
-```
-
-Use the **test / run** option in the agent editor to try each one with a small example before moving on.
-
-### 3. Wrap each agent in an Actionflow
-
-The website calls Actionflows (each Actionflow gets its own API). For each agent:
-
-1. Create an Actionflow with the **same name** as the agent (`sort_cv`, and so on).
-2. **Input:** one text parameter, `text`.
-3. Add an **AI Agent** node that runs the matching agent, passing the Actionflow's `text` into the agent's `text` input.
+1. Create an Actionflow named `ai_task`.
+2. **Inputs:** two text parameters, `task` and `text`.
+3. Add an **AI Agent** node that runs `internship_helper`, passing `task` and `text` through.
 4. **Output:** one text parameter, `result`, set to the agent's output.
 5. Execution mode: try **synchronous** first, so the answer comes straight back. If Momen requires **async** for AI nodes, use async and tell Claude, because the website then has to wait for the result differently.
-6. Run the Actionflow once from the editor to check that `result` comes back.
+6. Run it once from the editor to check that `result` comes back.
 
 ### 4. Let anonymous visitors run only these Actionflows
 
 Find the permissions settings for roles (look for **Permissions** or **Roles**, and the **anonymous** / not-logged-in role).
 
-- Allow the anonymous role to **run** `sort_cv`, `whats_missing`, `smooth_email` (and `help_chat` if you made it).
+- Allow the anonymous role to **run** the `ai_task` Actionflow.
 - Give it **nothing else**: no table read or write, no other Actionflows.
 
 If you set a usage or rate limit anywhere in Momen, do it now. Your $130 balance is what pays for the AI calls.
 
-If you can't find a way to let anonymous visitors run an Actionflow, stop here and tell Claude what you see. The fallback is a login, which we'd rather avoid for students.
+If you can't find a way to let anonymous visitors run the Actionflow, stop here and tell Claude what you see. The fallback is a login, which we'd rather avoid for students.
 
 ### 5. Deploy and collect the details
 
 1. Deploy or publish the backend (the button in the top bar).
 2. Open the **Developer access** panel in the top bar and copy the **GraphQL endpoint** URL.
-3. Each Actionflow gets its own API. Find the name of the GraphQL mutation for each one (the Actionflow's API or docs view, or the schema explorer if there is one).
+3. Find the name of the GraphQL mutation for `ai_task` (the Actionflow's API or docs view, or the schema explorer if there is one).
 
 **Send Claude these. They're safe to share:**
 
 - The GraphQL endpoint URL.
-- The mutation names for the Actionflows, and a sample request and response for one of them if Momen shows one.
-- Whether the Actionflows are sync or async.
+- The mutation name for `ai_task`, and a sample request and response if Momen shows one.
+- Whether `ai_task` runs sync or async.
 - How an anonymous visitor gets a token, if Momen requires one.
 
 **Don't send:** the Admin Bearer Token, your password or any other secret.
