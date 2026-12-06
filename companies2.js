@@ -13,7 +13,7 @@ window.RAW2=[
 {s:"fd",i:"fintech",t:"C",n:"Wealth technology. In the Singapore fintech directory.",v:"AlgoMerchant ; Alpineyards Technologies ; Aprimerose ; Aquariux Fintech ; Arta Finance ; AutoWealth ; BetaSmartz ; BondbloX ; Bondlinc ; Canopy ; CapBridge ; Covalent Capital ; dollarDEX ; Eigencat"},
 {s:"fd",i:"fintech",t:"C",n:"Insurance technology. In the Singapore fintech directory.",v:"AMTD PolicyPal ; Ancileo ; BetterTradeOff ; CXA Group ; Entsia ; getArrange ; Gigacover ; IXT ; Peak3 ; Planner Bee"},
 {s:"fd",i:"insurance",t:"C",n:"Insurance technology. In the Singapore fintech directory.",v:"Income Insurance Singapore ; InsuranceGuru.com.sg ; Oona Insurance"},
-{s:"fd",i:"fintech",t:"C",n:"Regulatory technology. In the Singapore fintech directory.",v:"ADVANCE.AI ; Airome ; Artius Global ; BlueMeg ; Centenal ; Chekk ; Cynopsis ; Deep Identity ; Elliptic ; Emlo Technologies"},
+{s:"fd",i:"fintech",t:"C",n:"Regulatory technology. In the Singapore fintech directory.",v:"ADVANCE.AI ; Airome ; Artius Global ; BlueMeg ; Centenal ; Chekk ; Cynopsis ; Deep Identity ; Emlo Technologies"},
 {s:"fd",i:"ai",t:"C",n:"Data and AI for finance. In the Singapore fintech directory.",v:"3forge ; AIZEN ; APIX Platform ; BlueFire AI ; Commodities Intelligence Centre ; Credolab ; Criat ; Dyna.AI ; EACIIT ; ESGpedia ; Fencore ; FinbotsAI ; Fineksi ; Finquest ; GreenArc Capital"},
 {s:"fd",i:"tech",t:"C",n:"Digital banking software. In the Singapore fintech directory.",v:"audax ; Bank-Genie ; Brankas ; Moneythor"},
 {s:"fd",i:"fintech",t:"C",n:"Personal finance. In the Singapore fintech directory.",v:"DirectAsia ; FinancialRuler ; Finty ; GoalsMapper ; iCompareLoan ; InterestGuru.sg ; Moneyline ; MoneyOwl ; MoneySmart ; Seedly ; SingSaver ; VaultBox"},
