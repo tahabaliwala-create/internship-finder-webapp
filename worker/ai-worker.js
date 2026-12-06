@@ -24,16 +24,27 @@ export default {
     if (!TASKS.includes(task)) return json({ result: "UNSUPPORTED" }, 200, cors);
     if (!text.trim() || text.length > 24000) return json({ error: "text missing or too long" }, 413, cors);
     const messages = [{ role: "system", content: SYSTEM }, { role: "user", content: `TASK: ${task}\n\nTEXT:\n${text}` }];
+    // Fallback chain: each Groq model has its own free limits, then each Workers AI model, then OpenRouter's free models (if a key is set).
+    // A provider that is busy, over its limit or down is skipped and the next one is tried.
+    const list = (v, d) => (v || d).split(",").map(x => x.trim()).filter(Boolean);
+    const chat = async (url, key, model, extra) => {
+      const r = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(extra || {}) }, body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 2048 }) });
+      if (!r.ok) return null; const j = await r.json(); return j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || null;
+    };
     let out = null;
-    if (env.GROQ_API_KEY) {
-      try {
-        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: env.GROQ_MODEL || "llama-3.3-70b-versatile", messages, temperature: 0.4, max_tokens: 2048 }) });
-        if (r.ok) { const j = await r.json(); out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || null; }
-      } catch (e) { out = null; }
+    if (env.GROQ_API_KEY) for (const m of list(env.GROQ_MODELS, "llama-3.3-70b-versatile,openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.1-8b-instant")) {
+      try { out = await chat("https://api.groq.com/openai/v1/chat/completions", env.GROQ_API_KEY, m); } catch (e) { out = null; }
+      if (out) break;
     }
-    if (!out && env.AI) {
-      try { const r = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages, max_tokens: 2048 }); out = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || null; } catch (e) { out = null; }
+    if (!out && env.AI) for (const m of list(env.CF_MODELS, "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-3.1-8b-instruct")) {
+      try { const r = await env.AI.run(m, { messages, max_tokens: 2048 }); out = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || null; } catch (e) { out = null; }
+      if (out) break;
     }
+    if (!out && env.OPENROUTER_API_KEY) for (const m of list(env.OPENROUTER_MODELS, "meta-llama/llama-3.3-70b-instruct:free")) {
+      try { out = await chat("https://openrouter.ai/api/v1/chat/completions", env.OPENROUTER_API_KEY, m, { "X-Title": "Internship Finder" }); } catch (e) { out = null; }
+      if (out) break;
+    }
+    if (out) out = out.replace(/<think>[\s\S]*?<\/think>/g, "");
     if (!out) return json({ error: "AI unavailable" }, 503, cors);
     return json({ result: String(out).trim() }, 200, cors);
   }

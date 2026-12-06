@@ -27,7 +27,7 @@ Momen's free plan has a one-off allowance of AI points, so the public site's AI 
 
 ## Optional settings
 
-- `GROQ_MODEL` (default `llama-3.3-70b-versatile`) and `CF_MODEL` (default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`): change if a model is retired; check the current lists on Groq's and Cloudflare's model pages.
+- **Fallback chain:** the Worker tries each model in turn and moves on when one is busy, over its free limit or down: `GROQ_MODELS` (default `llama-3.3-70b-versatile,openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.1-8b-instant`; each Groq model has its own limits), then `CF_MODELS` (default `@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-3.1-8b-instruct`), then OpenRouter's free models if `OPENROUTER_API_KEY` is set (`OPENROUTER_MODELS`, default `meta-llama/llama-3.3-70b-instruct:free`), then the page falls back to Momen. Comma-separated; edit if a model is retired (check Groq's, Cloudflare's and OpenRouter's model lists). Use one account per provider: several accounts to get round limits breaks their terms.
 - A **Rate Limiting** binding named `RL` limits requests per visitor.
 
 ## Free limits (check the providers' pages; they change)
