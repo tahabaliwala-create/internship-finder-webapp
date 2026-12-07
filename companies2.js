@@ -23,7 +23,7 @@ window.RAW2=[
 {s:"bq",i:"healthtech",t:"S",n:"Biotech, pharmaceutical or life sciences company in Singapore.",v:"Aevice Health"},
 {s:"bq",i:"pro",t:"M",n:"Biotech, pharmaceutical or life sciences company in Singapore.",v:"Clearstate Health"},
 {s:"fd",i:"ai",t:"M",n:"Data and AI for finance. In the Singapore fintech directory.",v:"BlueFire AI"},
-{s:"fd",i:"ai",t:"S",n:"Data and AI for finance. In the Singapore fintech directory.",v:"3forge ; AIZEN ; APIX Platform ; Commodities Intelligence Centre ; Credolab ; Criat ; Dyna.AI ; EACIIT ; ESGpedia ; Fencore ; FinbotsAI ; Fineksi ; GreenArc Capital"},
+{s:"fd",i:"ai",t:"S",n:"Data and AI for finance. In the Singapore fintech directory.",v:"3forge ; AIZEN ; Credolab ; Criat ; Dyna.AI ; ESGpedia ; Fencore ; FinbotsAI ; Fineksi ; GreenArc Capital"},
 {s:"fd",i:"crypto",t:"S",n:"Regulated digital-asset services. In the Singapore fintech directory.",v:"Crypto.com"},
 {s:"fd",i:"fintech",t:"M",n:"Insurance technology. In the Singapore fintech directory.",v:"Ancileo ; BetterTradeOff"},
 {s:"fd",i:"fintech",t:"M",n:"Lending. In the Singapore fintech directory.",v:"Lendingpot"},
@@ -41,9 +41,9 @@ window.RAW2=[
 {s:"fd",i:"insurance",t:"M",n:"Personal finance. In the Singapore fintech directory.",v:"Insurance Market"},
 {s:"fd",i:"insurance",t:"S",n:"Insurance technology. In the Singapore fintech directory.",v:"Income Insurance Singapore ; InsuranceGuru.com.sg ; Oona Insurance"},
 {s:"fd",i:"tech",t:"M",n:"Digital banking software. In the Singapore fintech directory.",v:"Moneythor"},
-{s:"fd",i:"tech",t:"S",n:"Digital banking software. In the Singapore fintech directory.",v:"audax ; Bank-Genie ; Brankas"},
+{s:"fd",i:"tech",t:"S",n:"Digital banking software. In the Singapore fintech directory.",v:"audax ; Brankas"},
 {s:"pc",i:"biotech",t:"M",n:"Biotech or pharmaceutical company with a Singapore base.",v:"ACM Biolabs ; AIM Biotech ; AITbiotech ; Atlantis Bioscience ; Austrianova Singapore ; Axil Scientific ; BioCair ; Carcell Biopharma ; CellResearch Corporation ; Cryoviva Singapore ; Engine Biosciences ; Esco Aster ; Evive Biotech ; Experimental Drug Development Centre ; Fego Biotech ; Halim Biotech ; Hummingbird Bioscience ; i-DNA Biotechnology ; INEX Innovate ; Innokeys ; Insectta ; Invitrocue ; JN Medsys ; Kino Biotech ; LambdaGen Therapeutics ; Lion TCR ; Lynk Biotechnologies ; Lucence ; Moleac ; Prestige Biopharma ; Sciencewerke ; SciGen ; Senescence Life Sciences ; Speco ; TurtleTree ; Biofourmis"},
-{s:"pc",i:"biotech",t:"S",n:"Biotech or pharmaceutical company with a Singapore base.",v:"Acoerela ; Albatroz Therapeutics ; Allozymes ; AR BioTech ; AUM Biosciences ; Auristone ; Axcynsis Therapeutics ; Biosyngen ; BluMaiden Biosciences ; Celligenics ; CellVec ; Cerecin ; CytoMed Therapeutics ; DotBio ; Gero ; Hilleman Laboratories Singapore ; Holos Life Sciences ; ImmunoScape ; JAGUAHR Therapeutics ; Juniper Biologics ; NalaGenetics ; Nuevocor ; OK Biotech ; Peptobiotics ; Probioscience Technologies ; Protenga ; SCG Cell Therapy ; Straits Biotech ; Teora ; Thrixen ; Westcom Bio-Tech ; X-ZELL Biotech ; Zero2.5 Biotech"},
+{s:"pc",i:"biotech",t:"S",n:"Biotech or pharmaceutical company with a Singapore base.",v:"Acoerela ; Albatroz Therapeutics ; Allozymes ; AR BioTech ; AUM Biosciences ; Auristone ; Axcynsis Therapeutics ; Biosyngen ; BluMaiden Biosciences ; Celligenics ; CellVec ; Cerecin ; CytoMed Therapeutics ; DotBio ; Gero ; Hilleman Laboratories Singapore ; Holos Life Sciences ; ImmunoScape ; JAGUAHR Therapeutics ; Juniper Biologics ; NalaGenetics ; Nuevocor ; OK Biotech ; Peptobiotics ; Probioscience Technologies ; Protenga ; SCG Cell Therapy ; Straits Biotech ; Thrixen ; Westcom Bio-Tech ; X-ZELL Biotech ; Zero2.5 Biotech"},
 {s:"sg",i:"cyber",t:"S",n:"Deep-tech startup backed by SGInnovate.",v:"pQCee"},
 {s:"sg",i:"healthtech",t:"S",n:"Deep-tech startup backed by SGInnovate.",v:"Kinexcs"},
 {s:"ss",i:"ai",t:"S",n:"Software or computing company. Member of the Singapore Semiconductor Industry Association.",v:"Muun AI"},
@@ -58,6 +58,5 @@ window.RAW2=[
 {s:"ss",i:"semi",t:"S",n:"Engineering or equipment company. Member of the Singapore Semiconductor Industry Association.",v:"Clarity E&C ; Applied Angstrom Technology ; AQSolotl ; Gyromatic Innovation ; I-Tronics ; Advanced Substrate Technologies ; Agile Reliability Technology ; Adhera ; Innowave Tech ; IntellMate Technology ; Cleantech Services ; Alpha X Technology ; Accelerated Materials ; AccuPredict Services ; Advanced Packaging Interlink Holding ; Silith Technology ; Ronna Systems ; SimHub ; UHP Gas-Sys Technology ; Zerro Power Systems ; TAG Industrial ; Singafluid Systems ; RiDM ; SFX Corporation ; Shengjian Technology ; Mi Material"},
 {s:"ss",i:"semi",t:"S",n:"Semiconductor or electronics company. Member of the Singapore Semiconductor Industry Association.",v:"Curve Semiconductors ; Vistaline Semiconductors ; Stellarchip Technologies ; CHIPX ; Sunyu Photonics ; Siliconexus ; AnalogueSmith ; Ultra-wireless ; VisionPower Semiconductor Manufacturing Company"},
 {s:"ss",i:"tech",t:"M",n:"Software or computing company. Member of the Singapore Semiconductor Industry Association.",v:"CAD-IT Consultants"},
-{s:"ss",i:"tech",t:"S",n:"Engineering or equipment company. Member of the Singapore Semiconductor Industry Association.",v:"Axcron Technology"},
 {s:"ss",i:"tech",t:"S",n:"Software or computing company. Member of the Singapore Semiconductor Industry Association.",v:"Aruvee Intelligence ; CADVision Systems"}
 ];
