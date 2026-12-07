@@ -17,7 +17,7 @@ window.RAW2=[
 {s:"sg",i:"biotech",t:"S",n:"Health or biotech startup backed by SGInnovate.",v:"N&E Innovations ; Brano Therapeutics ; WhiteCoat ; Amai Proteins"},
 {s:"sf",i:"tech",t:"S",n:"Deep-tech startup named in SGInnovate's portfolio.",v:"AID:Tech ; Horizon Quantum Computing ; SensorFlow ; SEPPURE"},
 {s:"sf",i:"ai",t:"S",n:"Deep-tech startup named in SGInnovate's portfolio.",v:"Movel AI"},
-{s:"sf",i:"healthtech",t:"S",n:"Health-tech startup named in SGInnovate's portfolio.",v:"NDR Medical ; See-Mode Technologies"},
+{s:"sf",i:"healthtech",t:"S",n:"Health-tech startup named in SGInnovate's portfolio.",v:"See-Mode Technologies"},
 {s:"bq",i:"biotech",t:"M",n:"Biotech, pharmaceutical or life sciences company in Singapore.",v:"Credo Diagnostics Biomedical ; HistoIndex ; Micropoint Technologies ; NSG BioLabs ; RWDC Industries"},
 {s:"bq",i:"biotech",t:"S",n:"Biotech, pharmaceutical or life sciences company in Singapore.",v:"Imagene Labs ; SDT Molecular"},
 {s:"bq",i:"healthtech",t:"S",n:"Biotech, pharmaceutical or life sciences company in Singapore.",v:"Aevice Health"},
