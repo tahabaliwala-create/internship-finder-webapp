@@ -68,7 +68,6 @@ Science Centre Board (SCB)|science|G|Statutory board
 Sentosa Development Corporation (SDC)|travel|G|Statutory board
 Singapore Examinations and Assessment Board (SEAB)|edu|G|Statutory board
 Singapore Food Agency (SFA)|food|G|Statutory board
-Singapore Labour Foundation (SLF)|community|G|Statutory board
 Singapore Land Authority (SLA)|build|G|Statutory board under the Ministry of Law
 Singapore Polytechnic (SP)|edu|G|Statutory board
 Singapore Tourism Board (STB)|travel|G|Statutory board
@@ -113,24 +112,23 @@ Singapore University of Social Sciences (SUSS)|edu|L|Publicly funded autonomous 
 University of the Arts Singapore (UAS)|culture|L|Publicly funded arts university formed by NAFA and LASALLE`;
 
 /* ---------- Finance firms from Wikipedia categories ---------- */
-RAW.wf = `Asiaciti Trust|invest|C|Trust and corporate services firm
-CapBridge|fintech|C|Private capital platform
-DollarDEX|fintech|C|Online investment platform
-PhillipCapital|ibank|C|Financial services group with broking, wealth and asset management
-Seavi Advent|invest|C|Private equity firm
-Helicap|fintech|C|Private credit investment firm
-Antler|invest|C|Early-stage venture capital firm
-Business Angel Network of Southeast Asia|invest|C|Angel investor network
-CBC Group|invest|C|Healthcare-focused investment firm
-Clermont Group|invest|C|Investment group
-Golden Gate Ventures|invest|C|Venture capital firm
-Granite Asia|invest|C|Venture capital and growth investment firm
-Dymon Asia|invest|C|Alternative asset management firm
-Everstone Capital Asia|invest|C|Private equity firm
-Quadria Capital|invest|C|Healthcare-focused private equity firm
-Quantedge|invest|C|Hedge fund firm
-Bank of Singapore|fin|C|Private bank
-Trust Bank|fintech|C|Digital bank`;
+RAW.wf = `CapBridge|fintech|M|Private capital platform
+DollarDEX|fintech|S|Online investment platform
+PhillipCapital|ibank|M|Financial services group with broking, wealth and asset management
+Seavi Advent|invest|M|Private equity firm
+Helicap|fintech|S|Private credit investment firm
+Antler|invest|M|Early-stage venture capital firm
+Business Angel Network of Southeast Asia|invest|N|Angel investor network
+CBC Group|invest|M|Healthcare-focused investment firm
+Clermont Group|invest|M|Investment group
+Golden Gate Ventures|invest|M|Venture capital firm
+Granite Asia|invest|L|Venture capital and growth investment firm
+Dymon Asia|invest|M|Alternative asset management firm
+Everstone Capital Asia|invest|M|Private equity firm
+Quadria Capital|invest|M|Healthcare-focused private equity firm
+Quantedge|invest|M|Hedge fund firm
+Bank of Singapore|fin|L|Private bank
+Trust Bank|fintech|L|Digital bank`;
 
 /* ---------- Startups ---------- */
 RAW.li = `Aspire|fin|S|All-in-one finance platform for businesses
@@ -181,7 +179,6 @@ RAW.fd = `360F|fintech|S|Personal finance
 6Estates|ai|S|Data and AI for finance
 Abnk|fintech|S|Lending
 Accredit|fintech|S|Lending
-Acme Technology|fintech|S|Digital banking solutions
 AGDelta|fintech|S|Wealthtech
 Agiliux|fintech|S|Insurtech
 Agrud Technologies|ai|S|Data and AI for finance
@@ -200,8 +197,7 @@ Akribis Systems|eng|M|Enterprise 50 internationalisation award, 2019
 Ademco (Far East)|security|M|Enterprise 50 enterprise transformation award, 2019
 Marunda|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
 Junma Services|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
-Tri Star Industries|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
-Oilfield Services and Supplies|energy|M|Family business supplying oil and gas operations, past Enterprise 50 winner`;
+Tri Star Industries|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector`;
 
 RAW.ee = `Evo Commerce|retail|S|Emerging Enterprise Award winner 2025
 Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
@@ -216,12 +212,11 @@ ABR Holdings|food|L|Food retail properties
 Aetos Security Management|security|L|Security services
 Aftershock PC|hardware|M|Personal computers, laptops, gaming systems
 Agoda|travel|L|Travel agency
-Akira|hardware|M|Televisions, home appliances
 Awfully Chocolate|food|M|Confectionery
 Ayam Brand|food|M|Prepared foods
 Eu Yan Sang|health|L|Traditional Chinese medicine retailer
 Far East Orchard|travel|L|Hotels, part of Far East Organization
-Far East Organization|build|L|Property development
+Far East Organization|property|L|Property development
 FilmTack|materials|M|Glass tinting
 Fraser and Neave|food|L|Food and beverages
 Frasers Property|property|L|Property development
@@ -238,11 +233,9 @@ Jean Yip Group|retail|M|Beauty salon chain
 Jurong Port|maritime|L|Port operator
 Keppel Corporation|eng|L|Financial, infrastructure, property
 Killiney Kopitiam|food|M|Café chain
-Koka|food|M|Prepared foods
 Kopitiam|food|L|Food courts
 Koufu|food|L|Food court chain
 Lazada|tech|L|E-commerce platform
-LKF Medical|health|M|Producer of Axe Brand Universal Oil
 M1 Limited|telecom|L|Telecom
 Marshall Cavendish|media|L|Books
 Mediacorp|media|L|Diversified media
@@ -340,7 +333,7 @@ APAC Realty|RE
 Asia Enterprises|MR
 Asia Vets|HS
 Asiatic|IG
-ASL Marine|IG
+ASL Marine|IG|marine
 Aspial Corp|CP
 Aspial Lifestyle|RT
 Atlantic Nav|EF|maritime
@@ -410,7 +403,6 @@ Goodland|RE
 GP Industries|IG
 Grand Banks|CP
 Grand Venture|IG
-GS Hldg|IC
 GSS Energy|IG
 GuocoLand|RE
 Hafary|CP
@@ -427,7 +419,7 @@ Hong Fok|RE
 Hong Leong Asia|AU
 Hong Leong Fin|BK
 Hor Kew|IC
-Hosen|FR
+Hosen|FR|trading
 Hotel Grand|CS
 Hotel Royal|CS
 HPL|CS
@@ -448,20 +440,18 @@ IX Biopharma|PH
 Jadason|TE
 Japan Foods|CS
 Jardine C&C|CG
-Jason Marine|TE
+Jason Marine|TE|marine
 JB Foods|FB
 JEP|IC
 Jubilee|IG
 Jumbo|CS
 Katrina|CS
-Keong Hong|IC
+Keong Hong|IC|build
 Khong Guan|FB
 Kim Heng|EF
 Kimly|CS
 KingsmenCreative|IC
 Koda|CP
-Koh Bros|IC
-Koh Eco|IC
 KOP|CS
 Kori|IC
 Koyo Intl|IC
@@ -473,11 +463,11 @@ Lincotrade|RT
 Livingstone|HS
 Low Keng Huat|IC
 LS 2 Holdings|IC
-Lum Chang|IC
-MarcoPolo Marine|TR
+Lum Chang|IC|build
+MarcoPolo Marine|TR|marine
 Mary Chia|PP
 Matex Intl|CH
-Medinex|IC
+Medinex|IC|pro
 MegaChem|CH
 Memiontec Hldgs|IC
 Mencast|IC
@@ -489,7 +479,7 @@ MM2 Asia|CS
 MoneyMax Fin|RT
 Mooreast|MR
 MTQ|EF
-Multi-Chem|TE
+Multi-Chem|TE|cyber
 Mun Siong Engg|IC
 Nam Lee Metal|CP
 Nanofilm|CH
@@ -542,7 +532,7 @@ SLB Dev|RE
 Soilbuild Const|IC
 Soon Lian|MR
 Soup Holdings|CS
-ST Group Food|CS
+ST Group Food|CS|food
 Stamford Land|CS
 Stamford Tyres|AU|auto
 Straco|CS
@@ -571,12 +561,11 @@ Union Steel|MR
 UOB Kay Hian|BK|ibank
 UOI|IN|insurance
 UOL|RE
-V2Y Corp|IN|insurance
 ValueMax|RT
 Venture|TE
 Vibrant Group|TR
 VICOM Ltd|IC|auto
-Vividthree|CS
+Vividthree|CS|media
 Wee Hur|IC
 Wing Tai|RE
 Wong Fong Ind|IG
@@ -601,7 +590,6 @@ SHS|IC
 Vicplas Intl|HS
 ASTI|TE
 Santak|IG
-Progen|IC
 Asian Micro|UT
 GKE|TR
 Pavillon|CS
