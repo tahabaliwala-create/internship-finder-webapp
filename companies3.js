@@ -390,5 +390,10 @@ window.RAW2=(window.RAW2||[]).concat([
 {s:"wkc",i:"telecom",t:"M",n:"Listed on Wikipedia under \"Telecommunications companies of Singapore\".",v:"ICELL Network ; Iconz ; INo Mobile ; Rewind Networks ; ViewQwest"},
 {s:"wkc",i:"telecom",t:"S",n:"Listed on Wikipedia under \"Telecommunications companies of Singapore\".",v:"Circles.Life ; Simba Telecom"},
 {s:"wkc",i:"vet",t:"M",n:"Listed on Wikipedia under \"Charities based in Singapore\".",v:"Guide Dogs Singapore"},
-{s:"wkc",i:"vet",t:"N",n:"Listed on Wikipedia under \"Charities based in Singapore\".",v:"Animal Concerns Research and Education Society ; Society for the Prevention of Cruelty to Animals Singapore"}
+{s:"wkc",i:"vet",t:"N",n:"Listed on Wikipedia under \"Charities based in Singapore\".",v:"Animal Concerns Research and Education Society ; Society for the Prevention of Cruelty to Animals Singapore"},
+{s:"acra",i:"eng",t:"M",n:"Mechanical & manufacturing, on ACRA's public register of live companies.",v:"1-solutioning ; Blue Maxx Laser ; Jade Offshore ; Chemcity Engrg ; Tech-Link Storage Engineering ; BK Consulting Engineers ; Schroder Hydraulics ; Sunview Engineering ; Yifong Precision ; Ichi Seiki"},
+{s:"acra",i:"hardware",t:"M",n:"Electrical & electronic, on ACRA's public register of live companies.",v:"Apollo Seiko ; APM Global ; Power Systech ; U Connections ; SL Pro Group ; Elecspec ; AZ e-lite ; HWT Engineering Services ; NDI Automation"},
+{s:"acra",i:"hardware",t:"S",n:"Electrical & electronic, on ACRA's public register of live companies.",v:"ESN Technology ; Power T & D ; Wien Technologies ; Kotori Audio LLP"},
+{s:"acra",i:"materials",t:"M",n:"Chemical & materials, on ACRA's public register of live companies.",v:"Combind Supplies ; Chong Seng Plastics ; Plaspulp Union ; Asia Group Chemical ; AA Forklift Tyres ; Zheng FA Trading ; SPM Refinery"},
+{s:"acra",i:"services",t:"M",n:"Facilities & industrial services, on ACRA's public register of live companies.",v:"Krystal Maintenance ; Auntie Cleaner ; Affi8 Resources ; ProServ Pest ; Hygieneman Services ; Applicare ; Develco Landscape ; A-flick ; Sunshine Horticulture ; Precision Pest ; Termite Specialist ; Bingo Pest ; Arborleaf ; Plantwerkz ; Getz Cleanz"}
 ]);
