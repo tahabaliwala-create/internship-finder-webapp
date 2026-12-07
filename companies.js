@@ -291,6 +291,7 @@ SPH Media Trust|media|L|Publisher
 ST Engineering|aero|L|Aerospace, defence, electronics and shipbuilding
 StarHub|telecom|L|Telecom
 Surbana Jurong|build|L|Real estate engineering consultancy
+Systems on Silicon Manufacturing|semi|L|Semiconductor manufacturing
 Tangs|retail|L|Department stores
 Tee Yih Jia|food|M|Food production
 Temasek Holdings|invest|L|State-owned holding company
@@ -440,6 +441,7 @@ Intraco|IC|trading
 IPS Securex|TE
 ISDN|IG
 ISEC|HS
+Isetan|RT
 ISOTeam|IC
 iWOW Tech|TE
 IX Biopharma|PH
@@ -524,6 +526,7 @@ RE&S Hldg|CS
 Reclaims Global|IC|enviro
 Rex Intl|EF
 Sakae|CS
+SamuderaShipping|TR|maritime
 Sanli Env|IC|enviro
 Secura|IC
 Serial System|IG
