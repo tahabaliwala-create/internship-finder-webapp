@@ -199,8 +199,7 @@ Marunda|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
 Junma Services|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector
 Tri Star Industries|marine|M|Enterprise 50 winner 2025, marine and offshore energy sector`;
 
-RAW.ee = `Evo Commerce|retail|S|Emerging Enterprise Award winner 2025
-Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
+RAW.ee = `Mesh Bio|health|S|Emerging Enterprise Award winner 2025`;
 
 RAW.cy = `Toku|ai|M|AI-powered customer experience platform, listed on Catalist in 2026
 The Assembly Place|property|M|Real estate operating company, listed on Catalist in 2026
@@ -236,7 +235,6 @@ Killiney Kopitiam|food|M|Café chain
 Kopitiam|food|L|Food courts
 Koufu|food|L|Food court chain
 Lazada|tech|L|E-commerce platform
-M1 Limited|telecom|L|Telecom
 Marshall Cavendish|media|L|Books
 Mediacorp|media|L|Diversified media
 MindChamps|early|L|Education group
@@ -572,7 +570,6 @@ Wong Fong Ind|IG
 XMH|IG
 Y Ventures|SW
 YKGI|CS
-Yongnam|IC
 Tai Sin Electric|IG
 AsiaMedic|HS
 Fuji Offset|IG
