@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Internship Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@300;400;500;600&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FFFBF7;--ink:#2B1B14;--mute:#7B6B63;--acc:#CF3F12;--rule:#E3D9D2;--tint:#F5EBE6;--ok:#2F7D5B;--card:#fff}
+:root{color-scheme:dark;--bg:#0C0C0C;--frame:#121212;--card:#1A1A1A;--s3:#232323;--ink:#ECECEA;--mute:#ADADAA;--quiet:#959592;--acc:#E0B46C;--accbg:#25200F;--acct:#E9D3A8;--onacc:#17120C;--rule:#2A2A2A;--line:#2A2A2A;--tint:#1E1E1E;--ok:#9CC5A1;--warn:#E3A07F;--warnbg:#2A1D17;--serif:"Instrument Serif",Georgia,serif;--sans:"Geist",system-ui,sans-serif;--text:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Public Sans",system-ui,sans-serif;padding-bottom:40px}
-h1,h2,h3,.brand,.big{font-family:"Roboto Mono",monospace;font-weight:700;letter-spacing:-.02em;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.55 var(--sans);padding-bottom:40px}
+h1,h2,h3,.brand,.big{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(32px,5vw,44px);line-height:1.05}
 h2{font-size:clamp(22px,3vw,27px);line-height:1.15}
 h3{font-size:19px}
@@ -25,24 +25,24 @@ nav.steps{display:flex;gap:28px}
 #acct{display:none}
 @media(max-width:1180px){nav.steps{gap:18px}header.top{gap:12px}}
 .acct{display:flex;gap:12px;align-items:center;font-size:14px;white-space:nowrap}.acct:empty{display:none}.acct .who{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.gdmod{position:fixed;inset:0;background:rgba(43,27,20,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.gdmod .card{max-width:470px;width:100%;box-shadow:0 20px 50px -20px rgba(43,27,20,.6)}
-.gdbar{border:1px solid var(--acc);padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}
+.gdmod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.gdmod .card{max-width:470px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.gdbar{border:1px solid #4A4030;background:var(--accbg);color:var(--acct);border-radius:12px;padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}
 nav.steps a{text-decoration:none;color:var(--mute);font-size:16px;padding-bottom:5px;border-bottom:3px solid transparent;white-space:nowrap}
 nav.steps a.on{color:var(--ink);font-weight:600;border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:8px}
-.lab{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.lab{font-size:13.5px;color:var(--quiet);font-weight:400}
 .lab.a{color:var(--acc)}
-.btn{display:inline-block;border:1px solid var(--acc);background:var(--acc);color:#fff;font:600 17px "Public Sans",sans-serif;padding:13px 24px;border-radius:3px;cursor:pointer;text-decoration:none;text-align:center}
-.btn.ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn{display:inline-block;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);font:500 16px var(--sans);padding:13px 22px;border-radius:10px;cursor:pointer;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#3A3A3A;font-weight:400}
 .btn.small{font-size:15px;padding:9px 16px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .link{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .link.m{color:var(--mute)}
 .link.acc{color:var(--acc);font-weight:600;text-decoration:none}
 input,textarea,select{font:inherit;color:inherit}
-.in{width:100%;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:7px 0;outline:none;border-radius:0}
+.in{width:100%;border:0;border-bottom:1px solid #444;background:transparent;padding:7px 0;outline:none;border-radius:0}
 .in:focus{border-color:var(--acc)}
-.in::placeholder{color:#B5A79F}
+.in::placeholder{color:#7C7C79}
 textarea.in{resize:vertical;min-height:70px}
 textarea.in.grow{resize:none;min-height:0;overflow:hidden;line-height:1.45;font:inherit}
 .field{margin-top:18px}
@@ -50,32 +50,32 @@ textarea.in.grow{resize:none;min-height:0;overflow:hidden;line-height:1.45;font:
 .card{background:var(--card);border:1px solid var(--rule);padding:clamp(18px,2.6vw,34px)}
 .card.dark{border-color:var(--ink)}
 .note{font-size:15px;color:var(--mute)}
-.warn{color:var(--acc)}
+.warn{color:var(--warn)}
 .ok{color:var(--ok)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{border:1px solid var(--rule);background:#fff;border-radius:99px;padding:6px 13px;font-size:15px;cursor:pointer;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.chip span{color:var(--mute);font-size:13px}.chip.on span{color:#fff;opacity:.8}
+.chip{border:1px solid var(--rule);background:transparent;border-radius:99px;padding:6px 13px;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.chip span{color:var(--mute);font-size:13px}.chip.on span{color:var(--bg);opacity:.75}
 .subs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
-.igrp{font:700 13px "Roboto Mono",monospace;color:var(--fc);margin-top:14px}
-.resbox{border-left:3px solid var(--acc);padding:10px 14px;background:#fff;margin-top:10px;font-size:15px}.resbox ol{margin:6px 0 0 18px}
-hr.k{border:0;border-top:3px solid var(--ink);margin:0}
+.igrp{font:400 19px var(--serif);color:color-mix(in srgb,var(--fc) 45%,#fff);margin-top:14px}
+.resbox{border-left:3px solid var(--acc);padding:10px 14px;background:var(--card);margin-top:10px;font-size:15px}.resbox ol{margin:6px 0 0 18px}
+hr.k{border:0;border-top:1px solid #3A3A3A;margin:0}
 
 /* home */
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(24px,5vw,80px);align-items:start}
 .hero h1{font-size:clamp(36px,5.6vw,68px);line-height:1.02}
-.hero .tag{color:var(--acc);font-family:"Roboto Mono",monospace;font-weight:700;font-size:clamp(22px,2.6vw,30px);margin-top:14px;letter-spacing:-.01em}
+.hero .tag{color:var(--acc);font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.6vw,30px);margin-top:14px;letter-spacing:-.01em}
 .hero .lede{font-size:clamp(18px,1.7vw,21px);max-width:600px;margin-top:22px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);margin-top:44px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #3A3A3A;margin-top:44px}
 .stats>div{padding:14px 18px 0 0}
 .stats>div+div{border-left:2px solid var(--rule);padding-left:20px}
 .stats .big{font-size:clamp(26px,3.2vw,42px);line-height:1.1;white-space:nowrap}
 .stats p{font-size:15px;max-width:230px;margin-top:4px}
-.cv{background:#fff;border:1px solid var(--rule);padding:clamp(20px,2.6vw,36px);font-size:15px;box-shadow:0 18px 30px -22px rgba(43,27,20,.35)}
+.cv{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:clamp(20px,2.6vw,36px);font:400 15px/1.55 var(--text);box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
 .cv.dark{border-color:var(--ink);box-shadow:none}
-.cv h3{font-size:21px}
-.cv .sec{margin-top:16px;padding-bottom:5px;border-bottom:2px solid var(--rule);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.cv h3{font-size:28px}
+.cv .sec{margin-top:16px;padding-bottom:5px;border-bottom:1px solid var(--rule);font:500 12.5px var(--sans);color:var(--mute)}
 .cv .it{margin-top:7px;line-height:1.45;white-space:pre-line}
 .cv .it b{font-weight:600}
 .cv .gone{text-decoration:line-through;color:var(--mute)}
@@ -86,7 +86,7 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 
 /* companies */
 .two{display:grid;grid-template-columns:minmax(240px,330px) 1fr;gap:clamp(24px,4.5vw,64px);align-items:start}
-.co{border-bottom:2px solid var(--rule);padding:22px 0 24px}
+.co{border-bottom:1px solid var(--rule);padding:22px 0 24px}
 .co.sel{background:var(--tint);margin:0 -24px;padding:26px 24px 28px;border-bottom-color:var(--rule)}
 .co .hd{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
 .co h2{font-size:clamp(21px,2.4vw,27px)}
@@ -99,35 +99,35 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .co .grid2 b{display:block;font-weight:600}
 .apply{font-weight:600;white-space:nowrap}
 .slb{margin-top:10px;font:inherit;font-size:14px;font-weight:600;background:none;border:1px solid var(--line,#cbbfb3);border-radius:999px;padding:5px 12px;cursor:pointer;color:inherit}
-.slb.on{background:var(--acc);border-color:var(--acc);color:#fff}
-button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:6px;background:#fff;border:2px solid var(--rule)}button.mono.on{background:var(--acc)!important}button.mono.on::after{display:none}button.mono.on{font-size:26px}
+.slb.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:6px;background:var(--frame);border:2px solid #3A3A3A}button.mono.on{background:var(--acc)!important;color:var(--onacc)!important}button.mono.on::after{display:none}button.mono.on{font-size:26px}
 .cvsec{margin-top:30px}.cvsec h2{display:flex;align-items:center;gap:10px}.cvsec h2 i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .slbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;margin:0 0 16px;border:1px solid var(--line,#cbbfb3);border-radius:10px;font-size:15px}
 .bgrp,.brow{border-top:1px solid var(--line,#cbbfb3);padding:16px 0}
 .brow .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:10px}
 .brow details{margin-top:10px}.brow pre{white-space:pre-wrap;font:inherit;font-size:15px;margin-top:8px;padding:12px;border-left:3px solid var(--acc)}
-.chipok{color:var(--ok);font-weight:600}.chipbad{color:var(--acc);font-weight:600}
+.chipok{color:var(--ok);font-weight:500}.chipbad{color:var(--warn);font-weight:500}
 @media (max-width:900px){.brow .two{grid-template-columns:1fr}}
 /* fields */
 .ftabs{display:flex;gap:10px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
 .ftabs::-webkit-scrollbar{display:none}
-.ftab{flex:0 0 auto;border:2px solid var(--rule);background:#fff;border-radius:12px;padding:10px 16px 9px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-width:98px}
-.ftab b{display:block;font:700 17px "Roboto Mono",monospace}
+.ftab{flex:0 0 auto;border:1px solid var(--rule);background:transparent;border-radius:12px;padding:10px 16px 9px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-width:98px}
+.ftab b{display:block;font:400 20px var(--serif)}
 .ftab span{font-size:13px;color:var(--mute)}
 .ftab:hover{border-color:var(--fc)}
-.ftab.on{border-color:var(--fc);background:var(--fc);color:#fff}
-.ftab.on span{color:#fff;opacity:.85}
+.ftab.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.ftab.on span{color:var(--bg);opacity:.75}
 .co{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start}
 .co.pick{cursor:pointer}
 .co.pick:hover h2{color:var(--acc)}
 .co .inn{min-width:0}
 .two>*{min-width:0}
-.mono{width:52px;height:52px;border-radius:13px;color:#fff;display:grid;place-items:center;font:700 18px "Roboto Mono",monospace;letter-spacing:0}
+.mono{width:52px;height:52px;border-radius:13px;background:var(--s3);color:color-mix(in srgb,var(--fc,#ADADAA) 45%,#fff);display:grid;place-items:center;font:400 22px var(--serif);letter-spacing:0}
 .endbox{padding:26px 0}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
 .tile{border:0;border-radius:16px;padding:22px 20px 18px;color:#fff;background:var(--fc);text-align:left;cursor:pointer;font:inherit;transition:transform .15s}
 .tile:hover{transform:translateY(-3px)}
-.tile b{display:block;font:700 clamp(22px,2.4vw,30px) "Roboto Mono",monospace;letter-spacing:-.02em}
+.tile b{display:block;font:400 clamp(26px,2.8vw,36px) var(--serif);letter-spacing:-.02em}
 .tile span{display:block;margin-top:26px;font-size:15px;opacity:.92}
 .prog{height:4px;background:var(--rule);border-radius:9px;margin:-12px 0 28px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
@@ -137,9 +137,9 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer}
 .chg p{margin-top:12px}
 /* email */
 .mail{display:grid;grid-template-columns:1fr minmax(260px,360px);gap:clamp(24px,4.5vw,60px);align-items:start;margin-top:26px}
-.mail .hdr{border-bottom:2px solid var(--rule);padding-bottom:14px;margin-bottom:14px;font-size:15.5px}
+.mail .hdr{border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;font-size:15.5px}
 .mail .hdr b{font-weight:600}
-.mail textarea.body{width:100%;border:0;outline:0;background:transparent;min-height:560px;resize:vertical;line-height:1.55;font-size:16.5px}
+.mail textarea.body{width:100%;border:0;outline:0;background:transparent;min-height:560px;resize:vertical;line-height:1.7;font:400 17px/1.7 var(--text);color:#E6E6E3}
 .tones{display:flex;gap:22px;margin-top:10px}
 .tones button{background:none;border:0;border-bottom:3px solid transparent;padding:0 0 4px;font:inherit;cursor:pointer;color:var(--ink)}
 .tones button.on{font-weight:600;border-color:var(--acc)}
@@ -148,30 +148,30 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer}
 .checks p.bad:before{content:"!";font-weight:700}
 /* tracker */
 .trk{width:100%;border-collapse:collapse;margin-top:30px}
-.trk th{text-align:left;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:0 12px 12px 0;border-bottom:3px solid var(--ink)}
-.trk td{padding:20px 12px 20px 0;border-bottom:2px solid var(--rule);vertical-align:middle}
+.trk th{text-align:left;font-size:13px;color:var(--quiet);font-weight:400;padding:0 12px 12px 0;border-bottom:1px solid #3A3A3A}
+.trk td{padding:20px 12px 20px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
 .trk tr.due td{background:var(--tint)}
 .trk tr.due td:first-child{padding-left:14px}
-.trk .nm{font-family:"Roboto Mono",monospace;font-weight:700;font-size:22px;letter-spacing:-.01em}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#B8A79D}
-.dot.g{background:var(--ok)}.dot.r{background:var(--acc)}
+.trk .nm{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.01em}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#6B6B68}
+.dot.g{background:var(--ok)}.dot.r{background:var(--warn)}
 .trk select{border:0;background:transparent;font-weight:500;cursor:pointer;padding:4px 0}
 /* profile */
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);margin-top:26px;align-items:start}
 .ent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 26px;gap:12px;margin-top:10px;align-items:end}
 .ent .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:0 0 6px}
-.hint{font-size:14px;color:var(--ink);margin-top:5px;padding:6px 10px;background:var(--tint);border-radius:8px;line-height:1.45}.hint b{color:var(--acc)}
-.secH{margin-top:30px;padding-bottom:6px;border-bottom:2px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
+.hint{font-size:14px;color:var(--acct);margin-top:6px;padding:8px 12px;background:var(--accbg);border-radius:10px;line-height:1.45}.hint b{color:var(--acc)}
+.secH{margin-top:30px;padding-bottom:6px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
 /* ai */
-#aiBtn{position:fixed;right:18px;bottom:22px;z-index:30;border-radius:99px;box-shadow:0 8px 20px -8px rgba(43,27,20,.5)}
-#ai{position:fixed;right:18px;bottom:22px;width:min(400px,calc(100vw - 36px));max-height:min(560px,calc(100vh - 110px));background:#fff;border:1px solid var(--ink);z-index:40;display:flex;flex-direction:column}
-#ai .h{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:2px solid var(--rule);font-weight:600}
+#aiBtn{position:fixed;right:18px;bottom:22px;z-index:30;border-radius:99px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+#ai{position:fixed;right:18px;bottom:22px;width:min(400px,calc(100vw - 36px));max-height:min(560px,calc(100vh - 110px));background:var(--card);border:1px solid #3A3A3A;border-radius:14px;overflow:hidden;z-index:40;display:flex;flex-direction:column}
+#ai .h{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule);font-weight:600}
 #ai .msgs{overflow:auto;padding:14px 16px;flex:1;font-size:15.5px}
 #ai .msgs p{margin-bottom:12px;white-space:pre-wrap}
 #ai .msgs p.u{color:var(--mute)}
-#ai form{display:flex;gap:8px;padding:10px 16px 14px;border-top:2px solid var(--rule)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:3px;font-size:15px;z-index:60}
-footer.f{margin-top:70px;padding-top:16px;border-top:2px solid var(--rule);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#ai form{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--rule)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;z-index:60}
+footer.f{margin-top:70px;padding-top:16px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 nav.bot{display:none}
 @media(max-width:900px){
   .hero,.two,.three,.mail,.pgrid{grid-template-columns:1fr}
@@ -179,9 +179,9 @@ nav.bot{display:none}
   #acct{display:flex}#acct:empty{display:none}
   .acct .who{max-width:140px}
   header.top{padding:18px 0 22px}
-  nav.bot{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);z-index:20}
+  nav.bot{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:rgba(12,12,12,.96);border-top:1px solid var(--rule);z-index:20}
   nav.bot a{text-decoration:none;text-align:center;padding:8px 0 10px;font-size:11.5px;color:var(--mute);border-top:3px solid transparent;margin-top:-2px}
-  nav.bot a b{display:block;font:700 17px "Roboto Mono",monospace;color:inherit}
+  nav.bot a b{display:block;font:400 20px var(--serif);color:inherit}
   nav.bot a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
   body{padding-bottom:96px}
   #aiBtn,#ai{bottom:78px}
@@ -192,15 +192,158 @@ nav.bot{display:none}
   .co{grid-template-columns:44px 1fr;gap:4px 14px}
   .co .apply{display:none}
   .mono{width:44px;height:44px;font-size:16px;border-radius:11px}
-  .stats>div+div{border-left:0;border-top:2px solid var(--rule);padding-left:0;margin-top:14px}
+  .stats>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0;margin-top:14px}
   .trk thead{display:none}
-  .trk tr{display:block;border-bottom:2px solid var(--rule);padding:16px 0}
+  .trk tr{display:block;border-bottom:1px solid var(--rule);padding:16px 0}
   .trk tr.due{background:var(--tint);margin:0 -18px;padding:16px 18px}
   .trk td{display:block;border:0;padding:3px 0}
   .trk tr.due td:first-child{padding-left:0}
   .ent{grid-template-columns:minmax(0,1fr) 26px}
   .ent .in:nth-child(2){grid-column:1;grid-row:2}
   .mail textarea.body{min-height:480px}
+}
+
+/* ===== Graphite layout: left sidebar on desktop, framed page ===== */
+footer.f{border-top:1px solid var(--rule)}
+.co.sel{border-radius:12px}
+.card{border-radius:14px}
+.prog{background:var(--s3)}
+select.in option{background:var(--card);color:var(--ink)}
+h1{font-size:clamp(36px,4.4vw,54px);line-height:1.04}
+h2{font-size:clamp(24px,2.6vw,32px)}
+.trk tr.due td{background:var(--warnbg)}
+.trk tr.due td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.checks p:before{color:var(--ok)}
+.checks p.bad:before{color:var(--warn)}
+.tones button.on{border-color:var(--acc);color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(min-width:901px){
+  body.app{padding-bottom:0}
+  body.app header.top{position:fixed;left:0;top:0;bottom:0;width:240px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:28px 16px;gap:0;z-index:25;overflow-y:auto}
+  body.app .brand{font-size:26px;padding:0 10px 26px;white-space:nowrap}
+  body.app nav.steps{flex-direction:column;gap:2px;flex:1}
+  body.app nav.steps a{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:8px;border:0;font-size:15.5px;color:var(--mute)}
+  body.app nav.steps a i{font-style:normal;font-size:12.5px;width:16px;color:var(--quiet)}
+  body.app nav.steps a.on{background:var(--card);color:var(--ink);font-weight:400}
+  body.app nav.steps a.on i{color:var(--acc)}
+  body.app nav.steps .sep{height:1px;background:var(--rule);margin:10px}
+  body.app nav.steps .acct{margin-top:auto;flex-direction:column;align-items:flex-start;white-space:normal;padding:10px;gap:8px}
+  body.app .wrap{max-width:none;margin:10px 10px 10px 250px;min-height:calc(100vh - 20px);background:radial-gradient(ellipse 900px 650px at 28% 0%,#171717 0%,var(--frame) 70%);border:1px solid #222;border-radius:16px;padding:44px clamp(24px,3.6vw,56px) 28px}
+  body.app .prog{display:none}
+  body.app footer.f{margin-top:60px}
+}
+body.home{padding-bottom:0}
+body.home .wrap{max-width:none;padding:0}
+body.home header.top{position:absolute;left:0;right:0;top:0;z-index:6;padding:26px clamp(20px,6.6vw,96px)}
+body.home .brand{font-size:26px}
+body.home nav.steps{align-items:center}
+body.home nav.steps a{border:0;color:var(--mute);font-size:15.5px}
+body.home nav.steps a.on{color:var(--ink);font-weight:400}
+body.home nav.steps a.btn{color:var(--onacc);padding:10px 18px}
+body.home footer.f,body.home .prog{display:none}
+
+/* ===== Landing page (scroll story) ===== */
+.lp section{position:relative;overflow:hidden;padding:0 clamp(20px,6.6vw,96px)}
+.lp .scr{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.lp h2{font-size:clamp(38px,5.2vw,74px);line-height:1.02;letter-spacing:-.6px;max-width:1000px}
+.lp .lede{color:var(--mute);font-size:clamp(16px,1.3vw,18px);line-height:1.6;max-width:600px;margin-top:20px}
+.lp .note{color:var(--quiet)}
+.lp-hero{height:100vh;min-height:640px;padding:0!important}
+.lp-hero .sky,.lp-final .sky{position:absolute;inset:0}
+.lp-hero .sky svg,.lp-final .sky svg{width:100%;height:100%;display:block}
+.lp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,12,.94) 0%,rgba(12,12,12,.6) 40%,rgba(12,12,12,0) 64%);z-index:1;pointer-events:none}
+.lp-hero .copy{position:relative;z-index:2;padding:clamp(120px,17vh,170px) clamp(20px,6.6vw,96px) 0;max-width:980px}
+.lp-hero h1{font-size:clamp(46px,6.4vw,88px);line-height:.99;letter-spacing:-1.2px}
+.lp-hero .row{margin-top:30px}
+.lp-hero .hint2{position:absolute;z-index:2;bottom:26px;left:clamp(20px,6.6vw,96px);color:var(--mute);font-size:13.5px}
+.lp .btn.ghost{background:rgba(12,12,12,.45)}
+.lp-prob .three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px);margin-top:56px;max-width:1150px;border-top:1px solid var(--rule);padding-top:26px}
+.lp-prob .three b{display:block;font-weight:500;font-size:17px;margin-bottom:8px}
+.lp-prob .three p{color:var(--mute);line-height:1.6}
+.lp-prob h2 span{color:var(--quiet)}
+.lp-how{height:360vh;background:var(--frame);overflow:visible!important}
+.lp-how .pin{position:sticky;top:0;height:100vh;padding-right:44px;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:clamp(30px,5vw,72px);align-items:center}
+.lp-how h2{font-size:clamp(36px,4vw,54px);margin-bottom:28px}
+.lp-step{padding:16px 0 16px 22px;border-left:2px solid var(--rule);color:var(--quiet);cursor:pointer}
+.lp-step b{display:block;font-weight:400;font-size:18px;color:var(--mute)}
+.lp-step p{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s,margin .4s;line-height:1.55}
+.lp-step.on{border-color:var(--acc)}.lp-step.on b{color:var(--ink)}.lp-step.on p{max-height:120px;opacity:1;margin-top:6px}
+.lp-stage{position:relative;height:min(450px,62vh)}
+.lp-pane{position:absolute;inset:0;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;pointer-events:none}
+.lp-pane.on{opacity:1;transform:none;pointer-events:auto}
+.mock{height:100%;background:var(--card);border:1px solid #333;border-radius:16px;box-shadow:0 50px 120px -40px rgba(0,0,0,.8);padding:clamp(22px,3vw,36px);overflow:hidden}
+.mock .t{font-family:var(--serif);font-size:clamp(26px,2.6vw,34px);line-height:1.1}
+.mock .m{color:var(--quiet);font-size:13.5px}
+.mock .box{margin-top:18px;background:var(--s3);border-radius:12px;padding:16px;line-height:1.6;box-shadow:0 0 0 1px #4A4030}
+.mock .r{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:12px}
+.mock .r.s{background:var(--s3)}
+.mock .r i{width:38px;height:38px;border-radius:10px;background:var(--frame);display:grid;place-items:center;font:400 17px var(--serif);font-style:normal;color:var(--mute);flex:none}
+.mock .r div{flex:1}.mock .r b{font-weight:500}.mock .r p{color:var(--mute);font-size:13.5px}
+.mock .r span{font-size:13px;color:var(--quiet)}.mock .r.s span{color:var(--acc)}
+.mock .paper{font:400 14.5px/1.55 var(--text);margin-top:14px}
+.mock .paper h5{font:500 12px var(--sans);color:var(--mute);margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--rule)}
+.mock .up{border-left:2px solid var(--acc);padding-left:10px;margin-left:-12px}
+.mock .mailb{font:400 16px/1.65 var(--text);margin-top:14px}
+.mock .mailb p{margin-bottom:10px}
+.lp-dots{position:absolute;right:clamp(14px,2.4vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+.lp-dots i{width:6px;height:6px;border-radius:3px;background:#3A3A3A;transition:height .3s,background .3s}.lp-dots i.on{background:var(--acc);height:22px}
+.lp-facts .two2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);margin-top:44px}
+.lp-facts .head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.lp-facts .head p{color:var(--mute);max-width:400px;line-height:1.6}
+.lp .cv .for{font:400 14px var(--sans);color:var(--acc);margin-bottom:12px}
+.lp .cv .up{border-left:2px solid var(--acc);padding-left:10px;margin-left:-12px;transition:transform .7s}
+.lp .cv .tag2{float:right;font:400 12.5px var(--sans);color:var(--quiet)}
+.lp-prom{background:var(--frame)}
+.lp-prom .g{display:grid;grid-template-columns:1fr minmax(320px,560px);gap:clamp(30px,5.5vw,80px);align-items:center}
+.lp-prom .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.6vw,40px);margin-top:44px;padding-top:24px;border-top:1px solid var(--rule)}
+.lp-prom .nums div{color:var(--quiet);font-size:14px;max-width:190px;line-height:1.5}
+.lp-prom .nums b{display:block;font:400 40px/1.05 var(--serif);color:var(--ink);margin-bottom:4px}
+.lp-mail{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:30px 34px;font:400 17px/1.7 var(--text);box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
+.lp-mail .to{font:400 13.5px var(--sans);color:var(--quiet);border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:16px}
+.lp-mail p{margin-bottom:12px}
+.lp-mail .mine{color:var(--acct);font-style:italic;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0% 1.5px no-repeat;transition:background-size 1.2s .4s}
+.lp-mail.lpin .mine{background-size:100% 1.5px}
+.lp-mail .tg{font:400 13px var(--sans);color:var(--acc);margin-top:6px}
+.lp-orgs .grid9{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border-top:1px solid var(--rule)}
+.lp-orgs .grid9 button{background:none;border:0;border-bottom:1px solid var(--rule);color:inherit;font:inherit;text-align:left;padding:22px 20px 20px 0;cursor:pointer;display:flex;gap:16px;align-items:baseline}
+.lp-orgs .grid9 b{font:400 clamp(34px,3.6vw,50px)/1 var(--serif);min-width:2.6ch}
+.lp-orgs .grid9 span{color:var(--mute)}
+.lp-orgs .grid9 button:hover span{color:var(--acc)}
+.lp-final{height:100vh;min-height:620px;padding:0!important;text-align:center}
+.lp-final::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,12,.92) 0%,rgba(12,12,12,.4) 55%,rgba(12,12,12,.1) 100%);z-index:1;pointer-events:none}
+.lp-final .copy{position:relative;z-index:2;padding-top:clamp(110px,19vh,180px)}
+.lp-final h2{margin:0 auto;font-size:clamp(42px,5.8vw,84px)}
+.lp-final .lede{margin:20px auto 30px}
+.lp-final .ft{position:absolute;z-index:2;bottom:24px;left:clamp(20px,6.6vw,96px);right:clamp(20px,6.6vw,96px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--quiet);font-size:13.5px;text-align:left}
+.lp .w{opacity:0;animation:lpw .6s ease forwards;animation-delay:var(--d)}
+@keyframes lpw{to{opacity:var(--o)}}
+.lp-final .w{animation:none;opacity:.12;transition:opacity .8s var(--d)}
+.lp-final.lpin .w{opacity:var(--o)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.lpin{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .lp .w,.lp-final .w{animation:none;transition:none;opacity:var(--o)}
+  .reveal{opacity:1;transform:none;transition:none}
+  .lp-pane,.lp-step p,.lp-mail .mine{transition:none}
+  .lp-mail .mine{background-size:100% 1.5px}
+}
+@media(max-width:900px){
+  body.home header.top{padding:18px 18px}
+  body.home nav.steps{display:flex;gap:14px}
+  body.home nav.steps a:not(.btn){display:none}
+  .lp-prob .three,.lp-facts .two2,.lp-prom .g{grid-template-columns:1fr}
+  .lp .scr{min-height:0;padding-top:80px;padding-bottom:80px}
+  .lp-how{height:auto}
+  .lp-how .pin{position:static;height:auto;grid-template-columns:1fr;padding:80px 0}
+  .lp-stage{height:auto}
+  .lp-pane{position:static;opacity:1;transform:none;margin-top:16px}
+  .lp-pane:not(.on){display:none}
+  .lp-dots{display:none}
+  .lp-orgs .grid9{grid-template-columns:1fr 1fr}
+  .lp-hero .copy{padding-top:110px}
+  .lp-mail{padding:22px}
+  .lp-hero::after{background:linear-gradient(180deg,rgba(12,12,12,.95) 0%,rgba(12,12,12,.85) 62%,rgba(12,12,12,.2) 100%)}
+  .lp .cv .tag2{display:none}
 }
 </style>
 </head>
@@ -886,40 +1029,63 @@ async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textConten
 const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"||h==="cvs"?h:"home";};
 function nav(){
   const r=route();
-  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" data-act="startGo" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"")+(gdOn()?`<span class="acct">${gdAcct(1)}</span>`:"");
+  document.body.className=r==="home"?"home":"app";
+  $("#steps").innerHTML=r==="home"?`<a href="#home" data-act="lpHow">How it works</a><a href="#tracker">Tracker</a><a class="btn small" data-act="startGo" href="#profile">Start</a>`:`<a href="#home"><i>⌂</i>Home</a><span class="sep"></span>`+ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><i>${i+1}</i>${RL[k]}</a>`).join("")+(S.list.length||savedCVs().length?`<span class="sep"></span>`:"")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}"><i>✓</i>Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}"><i>▤</i>My CVs (${savedCVs().length})</a>`:"")+(gdOn()?`<span class="acct">${gdAcct(1)}</span>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
   $("#acct").innerHTML=gdAcct();
   $("#foot").textContent=`${BASE_N} organisations on file, each from a public source. Ranked on your device from your interests and picks.`;
 }
 const V={};
-V.home=()=>`
-<section class="hero">
-  <div>
-    <h1>Your first internship, start to finish.</h1>
-    <p class="tag">Find the companies. Tailor the CV. Send the email. Track the replies.</p>
-    <p class="lede">Write down what you've actually done, once. Pick from real Singapore companies and agencies, ranked for you. For each kind of company and industry we build a CV of up to two pages in the order they care about, and for each company we draft an email in your words. You read it, change it, press send, and we remind you when to follow up.</p>
-    <div class="row" style="margin-top:30px;gap:24px"><a class="btn" href="#profile" data-act="startGo">Make my first CV</a><a class="link" href="#companies" style="font-weight:600">Browse all ${BASE_N.toLocaleString()}</a></div>${gdHome()}
-    <div class="stats">
-      <div><div class="big">${BASE_N.toLocaleString()}</div><p>Singapore companies, hospitals and agencies, each from a public list.</p></div>
-      <div><div class="big">2 pages</div><p>At most, per CV. We cut the weakest line, not the font size.</p></div>
-      <div><div class="big">${S.log.length} sent</div><p>Nothing goes out until you press send.</p></div>
-    </div>
-  </div>
-  <div>
-    <div class="cv">
-      <h3>Example Student</h3><p class="meta">Startup CV, tech &amp; software</p>
-      <div class="sec">Personal statement</div><p class="it">JC1 student who builds small robots and apps, keen to see how a tech team ships a real product.</p>
-      <div class="sec">Projects</div><p class="it"><b>Plant Watering Bot.</b> Arduino robot that waters plants. Kept 12 plants alive.</p><p class="it"><b>Stock Screener.</b> Python script that screens stocks by P/E. Used by 20 classmates.</p>
-      <div class="sec">Skills</div><p class="it">Python, C++, Arduino, Excel</p>
-      <div class="sec">Education</div><p class="it">Sample Junior College, A-Levels 2026 to 2027</p>
-      <div class="sec">Leadership and CCA</div><p class="it"><b>Robotics Club, Vice-President.</b> Ran weekly sessions for 25 members.</p>
-    </div>
-    <p class="note" style="margin-top:14px">Every tech startup gets this version. The same facts for a bank would start with education instead. Example data.</p>
-  </div>
-</section>
-<section style="margin-top:56px"><h2>Or start with a field.</h2>
-<div class="tiles">${["tech","fin","med","eng"].map(k=>`<button class="tile" style="--fc:${FIELD[k].c}" data-act="goField" data-k="${k}"><b>${FIELD[k].l}</b><span>${COS.filter(c=>inField(c,k)).length} places to write to →</span></button>`).join("")}</div></section>${gdStart()}`;
+/* Landing page: a scroll story. Skyline is an original drawing made in code (no photo). */
+function sky(night){let z=night?11:7;const R=()=>{z=(z*16807)%2147483647;return z/2147483647;};const W=1440,H=900,hz=800,lit=night?.6:.22,o=[];let k=0;
+  const win=(x,top,bw,p,cls)=>{for(let y=top+10;y<hz-8;y+=11)for(let x2=x+5;x2<x+bw-5;x2+=8)if(R()<p){const op=[.5,.65,.85][Math.floor(R()*3)];o.push(`<rect class="w" style="--o:${op};--d:${(R()*(night?1.4:2.6)).toFixed(2)}s" x="${x2}" y="${y}" width="3.2" height="5" fill="#E0B46C"/>`);k++;}};
+  const tw=(x,top,bw,fill,p,cr)=>{o.push(`<rect x="${x}" y="${top}" width="${bw}" height="${hz-top}" fill="${fill}"/>`);if(cr===1)o.push(`<polygon points="${x},${top} ${x+bw},${top} ${x+bw},${top-28}" fill="${fill}"/>`);if(cr===2)o.push(`<rect x="${x+bw/2-1.5}" y="${top-46}" width="3" height="46" fill="${fill}"/>`);if(cr===3)o.push(`<rect x="${x+bw*.2}" y="${top-24}" width="${bw*.6}" height="24" fill="${fill}"/>`);win(x,top,bw,p);};
+  o.push(`<defs><linearGradient id="sk${night?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C0C0C"/><stop offset=".62" stop-color="#121212"/><stop offset="1" stop-color="${night?"#151311":"#1E1A14"}"/></linearGradient><radialGradient id="sn${night?1:0}" cx=".62" cy="1" r=".55"><stop offset="0" stop-color="#E0B46C" stop-opacity=".2"/><stop offset="1" stop-color="#E0B46C" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${hz}" fill="url(#sk${night?1:0})"/><rect width="${W}" height="${hz}" fill="url(#sn${night?1:0})"/>`);
+  for(let x=-20;x<W;){const bw=40+Math.floor(R()*50),t=hz-90-Math.floor(R()*140);tw(x,t,bw,"#171717",lit*.35,R()<.3?3:0);x+=bw-6+Math.floor(R()*10);}
+  for(let x=520,i=0;i<14;i++){const bw=42+Math.floor(R()*36),h=i>3&&i<11?260+Math.floor(R()*170):170+Math.floor(R()*130);tw(x,hz-h,bw,"#1D1D1D",lit,Math.floor(R()*4));x+=bw+4+Math.floor(R()*10);}
+  for(let x=0;x<500;){const bw=50+Math.floor(R()*60),h=70+Math.floor(R()*100);tw(x,hz-h,bw,"#161616",lit*.6,0);x+=bw+2+Math.floor(R()*8);}
+  const bx=240,by=hz-250;for(let j=0;j<3;j++){const tx=bx+j*70;o.push(`<polygon points="${tx},${hz} ${tx+8},${by} ${tx+40},${by} ${tx+48},${hz}" fill="#1C1C1C"/>`);win(tx+6,by,36,lit*.8);}
+  o.push(`<path d="M${bx-14},${by-2} L${bx+200},${by-2} Q${bx+232},${by-4} ${bx+236},${by+6} L${bx-14},${by+8} Z" fill="#202020"/><rect y="${hz}" width="${W}" height="${H-hz}" fill="#100F0D"/><rect y="${hz}" width="${W}" height="1" fill="#2A2A2A"/>`);
+  for(let i=0;i<120;i++)o.push(`<rect x="${Math.floor(R()*W)}" y="${hz+6+Math.floor(R()*(H-hz-12))}" width="${6+Math.floor(R()*24)}" height="1.4" fill="#E0B46C" opacity="${[.07,.11,.16][Math.floor(R()*3)]}"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${o.join("")}</svg>`;}
+const SKY={};const skyOf=n=>SKY[n]||(SKY[n]=sky(n));
+const LPSTEPS=[["Tell us what you've done","Answer a few questions or import the CV you already have. We only use what you write."],["Pick organisations that fit","Ranked for you on your device from your interests and entries, with the reason for each."],["Get a CV for each kind","Same facts, reordered for that kind of organisation and industry, on one or two pages. You approve it."],["Write, send, follow up","A short draft in your words, sent from your own Gmail. We remind you when to follow up."]];
+const lpPane=i=>[`<div class="mock"><p class="m">Profile, question 2 of 9</p><p class="t" style="margin-top:10px">Tell us about something you built or made.</p><div class="box">I made a robot with an Arduino that waters the plants in my room. It has kept 12 plants alive.</div><p class="m" style="margin-top:14px">Example answer.</p></div>`,
+`<div class="mock"><p class="t">Organisations worth writing to</p><p class="m" style="margin:6px 0 14px">Ranked from your interests in robotics and finance. Example data.</p>${[["Lion City Robotics","Warehouse picking robots","Strong fit",1],["Merlion Pay","Payments for freelancers","Good fit"],["GreenGrain Trading","Rice and pulses trading","Good fit"],["Tropic Data Labs","Satellite data for farms","Fair fit"]].map(r=>`<div class="r${r[3]?" s":""}"><i>${r[0].split(" ").map(w=>w[0]).slice(0,2).join("")}</i><div><b>${r[0]}</b><p>${r[1]}</p></div><span>${r[2]}</span></div>`).join("")}</div>`,
+`<div class="mock"><p class="m">Startup CV, robotics</p><div class="paper"><p class="t">Example Student</p><h5>Projects</h5><p class="up">Plant Watering Bot. Arduino robot that waters plants. Kept 12 plants alive.</p><p>Stock Screener. Python script that screens stocks by P/E.</p><h5>Skills</h5><p>Python, C++, Arduino, Excel</p><h5>Education</h5><p>Sample Junior College, A-Levels 2026 to 2027</p></div></div>`,
+`<div class="mock"><p class="m">To internships@lioncityrobotics.example.com</p><div class="mailb"><p>Hi,</p><p>I'm drawn to Lion City Robotics because I like that a small team ships real robots.</p><p>My most relevant project is Plant Watering Bot, an Arduino robot that has kept 12 plants alive.</p></div><div class="row" style="margin-top:8px"><span class="btn small">Open in Gmail</span><span class="note">Example data.</span></div></div>`][i];
+V.home=()=>`<div class="lp">
+<section class="lp-hero"><div class="sky">${skyOf(0)}</div>
+ <div class="copy"><h1>Your first internship starts with one good email.</h1>
+  <p class="lede">Find Singapore organisations that fit you, get a CV shaped for each kind of organisation, and send a short email in your own words.</p>
+  <div class="row" style="gap:12px"><a class="btn" href="#profile" data-act="startGo">Make my first CV</a><a class="btn ghost" href="#home" data-act="lpHow">See how it works</a><a class="link m" href="#companies" style="margin-left:8px">Browse all ${BASE_N.toLocaleString()}</a></div>${gdHome()}</div>
+ <p class="hint2">Scroll to see how it works</p></section>
+<section class="lp-prob scr"><h2 class="reveal">Job sites are built for graduates. <span>You need a different way in.</span></h2>
+ <div class="three reveal"><div><b>Ask, don't wait</b><p>You don't need a posted role to ask. A student who writes in with something real to show can start a conversation.</p></div><div><b>Your projects count</b><p>A robot, a script, a tutoring job. In the right order, they show an organisation why you'd fit.</p></div><div><b>One good email beats fifty</b><p>A short, specific note to the right person gets read. A copy-pasted one doesn't.</p></div></div></section>
+<section class="lp-how" id="lp-how"><div class="pin">
+ <div><h2>How it works</h2>${LPSTEPS.map((x,i)=>`<div class="lp-step${i?"":" on"}" data-i="${i}"><b>${i+1}. ${x[0]}</b><p>${x[1]}</p></div>`).join("")}</div>
+ <div class="lp-stage">${LPSTEPS.map((x,i)=>`<div class="lp-pane${i?"":" on"}" data-i="${i}">${lpPane(i)}</div>`).join("")}</div>
+ <div class="lp-dots">${LPSTEPS.map((x,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div></section>
+<section class="lp-facts scr"><div class="head reveal"><h2 style="max-width:760px;font-size:clamp(36px,4.4vw,62px)">Same facts. A different order for each kind of organisation.</h2><p>One student's CV, shaped two ways. Nothing is added. Entries are only reordered, and the weakest are cut to keep it to one or two pages.</p></div>
+ <div class="two2 reveal"><div class="cv"><p class="for">For a robotics startup</p><h3>Example Student</h3><div class="sec">Projects</div><p class="it up">Plant Watering Bot. Arduino robot that waters plants. Kept 12 plants alive.<span class="tag2">moved to the top</span></p><p class="it">Stock Screener. Python script that screens stocks by P/E.</p><div class="sec">Skills</div><p class="it">Python, C++, Arduino, Excel</p><div class="sec">Education</div><p class="it">Sample Junior College, A-Levels 2026 to 2027</p></div>
+ <div class="cv"><p class="for">For a bank</p><h3>Example Student</h3><div class="sec">Education</div><p class="it up">Sample Junior College, A-Levels 2026 to 2027<span class="tag2">moved to the top</span></p><div class="sec">Projects</div><p class="it">Stock Screener. Python script that screens stocks by P/E. Used by 20 classmates.</p><p class="it">Plant Watering Bot. Arduino robot that waters plants.</p><div class="sec">Skills</div><p class="it">Excel, Python, C++</p></div></div><p class="note" style="margin-top:14px">Example data.</p></section>
+<section class="lp-prom scr"><div class="g"><div class="reveal"><h2 style="font-size:clamp(38px,4.6vw,66px)">We never invent your experience.</h2><p class="lede">Every fact in your CV and email comes from what you told us. You can write why you chose an organisation yourself, and you check everything before you send.</p>
+ <div class="nums"><div><b>2 pages</b>At most, per CV. We cut the weakest line, not the font size.</div><div><b>Your words</b>Read and change every draft before you approve it.</div><div><b>${S.log.length} sent</b>Nothing goes out until you press send.</div></div></div>
+ <div class="lp-mail reveal"><div class="to">To internships@lioncityrobotics.example.com</div><p>Hi,</p><p>I'm Example Student, studying A-Levels at Sample Junior College. I'm drawn to Lion City Robotics because <span class="mine">I like that a small team ships real robots</span>.</p><p>My most relevant project is Plant Watering Bot, an Arduino robot that has kept 12 plants alive.</p><p class="tg">The underlined line is the student's own. Example data.</p></div></div></section>
+<section class="lp-orgs scr"><h2 class="reveal">${BASE_N.toLocaleString()} Singapore organisations, each from a public list.</h2><p class="lede reveal">Startups, SMEs, hospitals, law firms, charities and government agencies. We don't make up organisations or guess email addresses. Pick a field to start.</p>
+ <div class="grid9 reveal">${[...FK,"gov"].map(k=>`<button data-act="goField" data-k="${k}"><b>${COS.filter(c=>inField(c,k)).length.toLocaleString()}</b><span>${FIELD[k].l} →</span></button>`).join("")}</div></section>
+<section class="lp-final"><div class="sky">${skyOf(1)}</div><div class="copy"><h2>Write your first one tonight.</h2><p class="lede">Tell us what you've done once. Your first CV and email draft are ready right after.</p><a class="btn" href="#profile" data-act="startGo">Make my first CV</a></div>
+ <div class="ft"><span>${BASE_N.toLocaleString()} organisations on file, each from a public source. Ranked on your device.</span><span>Nothing leaves this page until you press a button.</span></div></section>
+</div>${gdStart()}`;
+/* Scroll effects for the landing page: reveal on view, pinned "How it works", gentle skyline parallax. All off with reduced motion. */
+let LPIO=null;const LPRM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function lpStep(i){document.querySelectorAll(".lp-step,.lp-pane,.lp-dots i").forEach(el=>{const j=el.dataset.i!==undefined?+el.dataset.i:[...el.parentNode.children].indexOf(el);el.classList.toggle("on",j===i);});}
+function lpScroll(){if(route()!=="home")return;const h=$("#lp-how");if(h&&innerWidth>900){const r=h.getBoundingClientRect(),p=Math.min(.999,Math.max(0,-r.top/(r.height-innerHeight)));const i=Math.floor(p*LPSTEPS.length);if(i!==lpScroll.i){lpScroll.i=i;lpStep(i);}}
+  if(!LPRM()){const sk=document.querySelector(".lp-hero .sky");if(sk&&scrollY<innerHeight*1.2)sk.style.transform=`translateY(${scrollY*.22}px)`;}}
+function lpFX(){lpScroll.i=0;if(LPIO)LPIO.disconnect();const els=document.querySelectorAll(".lp .reveal,.lp-final,.lp-mail");if(!("IntersectionObserver" in window)||LPRM()){els.forEach(e=>e.classList.add("lpin"));return;}
+  LPIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("lpin");LPIO.unobserve(e.target);}}),{threshold:.2});els.forEach(e=>LPIO.observe(e));lpScroll();}
+window.addEventListener("scroll",lpScroll,{passive:true});
 
 const ADDL={education:"a school",experience:"an experience",awards:"an achievement or programme",leadership:"a role or CCA",community:"community service",projects:"a project"};
 /* Profile hints: read title + detail together and name the first thing missing (link only, tools only, no action, no result) */
@@ -1061,7 +1227,7 @@ const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
 const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
 const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
-  const on=S.list.includes(c.id),head=`<button class="mono${on?" on":""}" style="background:${col}" data-act="slist" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Unselect":"Select"} ${esc(c.name)}" title="${on?"Selected. Tap to unselect":"Tap to select"}">${on?"✓":esc(mono(c.name))}</button>`;
+  const on=S.list.includes(c.id),head=`<button class="mono${on?" on":""}" style="--fc:${col}" data-act="slist" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Unselect":"Select"} ${esc(c.name)}" title="${on?"Selected. Tap to unselect":"Tap to select"}">${on?"✓":esc(mono(c.name))}</button>`;
   if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${on?"✓ Selected":"+ Select"}</button></div><span class="apply">Apply →</span></div>`;
   return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
   <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
@@ -1298,7 +1464,7 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
   if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
-function render(){const hs=hSave();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);}
+function render(){const hs=hSave();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="home")lpFX();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -1333,6 +1499,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
+    case "lpHow":{e.preventDefault();const h=$("#lp-how");if(!h){location.hash="home";return;}h.scrollIntoView({behavior:LPRM()?"auto":"smooth"});return;}
     case "startGo":e.preventDefault();if(!gdOn()||gdLive()){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
     case "startIn":if(GD.busy)return;await gdSignIn();if(gdLive()){GD_START=false;location.hash="#profile";}else render();return;
     case "startSkip":GD_START=false;GD.err="";location.hash="#profile";return;
