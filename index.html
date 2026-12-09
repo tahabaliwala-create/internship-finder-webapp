@@ -82,6 +82,15 @@ hr.k{border:0;border-top:3px solid var(--ink);margin:0}
 .cv .mk{display:inline-block;min-width:16px;margin-right:4px;color:var(--acc);font-weight:700;font-size:13px}
 .rmv{margin:4px 0 0 18px;padding:0}.rmv li{margin-top:3px}
 .looks p{margin-top:6px;line-height:1.45}.looks .ok{color:var(--ink)}.looks .no{color:var(--ink)}.looks .no .note{display:block;margin-left:16px}
+.imrow{display:grid;grid-template-columns:1fr 200px 26px;gap:10px;align-items:center;margin-top:8px;font-size:14px}.imrow select{padding:4px 0}
+@media(max-width:600px){.imrow{grid-template-columns:1fr 26px}.imrow select{grid-column:1;grid-row:2}}
+.rrow{margin-top:4px}.rate{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--rule)}.rate.r-strong{color:#2F7D5B;border-color:#2F7D5B}.rate.r-ok{color:#A8690F;border-color:#A8690F}.rate.r-weak{color:#B93A68;border-color:#B93A68}
+.cv .dt{float:right;margin-left:12px;color:var(--mute);font-size:13px}
+.cv.st-classic{font-family:Georgia,"Times New Roman",Times,serif}.cv.st-classic h3,.cv.st-classic .meta{text-align:center;font-family:Georgia,"Times New Roman",Times,serif}
+.cv.st-classic .sec{color:#1e1e1e;letter-spacing:.14em;border-bottom:1px solid #1e1e1e}
+.cv.st-modern .sec{color:var(--cvacc)}
+.cv.st-creative h3{font-size:26px}.cv.st-creative .sec{color:var(--cvacc);border-bottom:0;border-left:4px solid var(--cvacc);padding:1px 0 1px 9px}
+.cv.st-warm .sec{color:var(--cvacc);border-bottom:0;background:color-mix(in srgb,var(--cvacc) 12%,#fff);padding:4px 8px;margin-left:-8px;margin-right:-8px}.cv.st-warm .it{line-height:1.55}
 .cv .meta{color:var(--mute);margin-top:3px}
 
 /* companies */
@@ -159,7 +168,7 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer}
 /* profile */
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);margin-top:26px;align-items:start}
 .ent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 26px;gap:12px;margin-top:10px;align-items:end}
-.ent .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:0 0 6px}
+.imrow .x,.ent .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:0 0 6px}
 .hint{font-size:14px;color:var(--ink);margin-top:5px;padding:6px 10px;background:var(--tint);border-radius:8px;line-height:1.45}.hint b{color:var(--acc)}
 .secH{margin-top:30px;padding-bottom:6px;border-bottom:2px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
 /* ai */
@@ -321,7 +330,7 @@ const cvKey=c=>archOf(c)+":"+c.ind;
 const cvSt=c=>{const k=cvKey(c);return S.cvs[k]||(S.cvs[k]={keep:{},drop:{},approved:false});};
 /* An approved CV is saved as it was (K.snap) and reused as is, even after later profile edits, until the student updates it. */
 const cvSig=secs=>JSON.stringify(secs.map(s=>[s.k,s.items.map(e=>[e.title,e.detail])]));
-const cvSnap=c=>{const K=cvSt(c),t=tailor(c);K.snap={secs:t.secs,pages:t.pages,at:new Date().toISOString(),ex:c.id};};
+const cvSnap=c=>{const K=cvSt(c),t=tailor(c);K.snap={secs:t.secs,pages:t.pages,at:new Date().toISOString(),ex:c.id,v:2};};/* v:2 = built with the layouts by field (Dec 2026) */
 const cvSecs=c=>{const K=cvSt(c);return K.approved&&K.snap?K.snap.secs:tailor(c).secs;};
 const cvChanged=c=>{const K=cvSt(c);return !!(K.approved&&K.snap&&cvSig(K.snap.secs)!==cvSig(tailor(c).secs));};
 const cvEx=k=>{const K=S.cvs[k]||{};return co(K.snap&&K.snap.ex)||[...S.list,...S.log.map(l=>l.id),S.sel].map(co).find(c=>c&&cvKey(c)===k)||COS.find(c=>cvKey(c)===k);};
@@ -487,46 +496,94 @@ function newFacts(out,src){const S2=" "+String(src).toLowerCase()+" singapore si
   for(const n of out.match(/\d[\d,.]*/g)||[])if(!S2.includes(n.replace(/[.,]$/,"")))bad.push(n);
   out.split(/(?<=[.!?])\s+/).forEach(sn=>sn.split(/\s+/).slice(1).forEach(w=>{const x=w.replace(/^[("'“]+|[)"'”.,;:!?]+$/g,"");if(/^[A-Z]/.test(x)&&x!=="I"&&!S2.includes(x.toLowerCase()))bad.push(x);if(/[+#]|\w\.\w|\w\/\w/.test(x)&&!S2.includes(x.toLowerCase()))bad.push(x);}));
   for(const m of out.match(CLAIM)||[])if(!S2.includes(m.toLowerCase()))bad.push(m);return [...new Set(bad)];}
-const POLISH_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV is going to, and the student's CV entries (id, section, title, detail). For each entry whose detail could read better for this kind of organisation, rewrite the detail as one or two short CV lines: start with a plain, strong verb where the student did something, put first what matters most to this kind of organisation, and cut filler.
+const POLISH_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV is going to, what employers in this field value ("values", possibly empty), and the student's CV entries (id, section, title, detail). For each entry whose detail could read better for this kind of organisation, rewrite the detail as one or two short CV lines: start with a plain, strong verb where the student did something, put first what matters most to this kind of organisation and field (using "values" only to choose what to put first, never to add anything), and cut filler.
 Keep every fact, name, number, tool and result exactly as written. Never add a fact, number, tool, skill, result, title or claim, and never make the student's part sound bigger than written (do not turn "helped" into "led"). No clichés (passionate, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy), no dashes, no first person, British spelling. Leave out entries that already read well.
 Return only JSON of the form {"<id>": "new detail"}.`;
-const STMT_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV goes to, the student's personal statement, and their interests. Rewrite the personal statement for this kind of organisation. Keep it to 3 to 5 sentences, about the same length and never more than 120 words, keep the student's own voice and every fact, keep the usual order (who they are, what they have done, what they can offer, what they want from an internship), and bring forward what this kind of organisation looks for (a startup or SME: initiative and range; a large company: reliability and teamwork; a government agency: service and responsibility; a research organisation: curiosity and care).
+const STMT_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV goes to, the student's personal statement, and their interests. Rewrite the personal statement for this kind of organisation. Keep it to 3 to 5 sentences, about the same length and never more than 120 words, keep the student's own voice and every fact, keep the usual order (who they are, what they have done, what they can offer, what they want from an internship), and bring forward what this kind of organisation looks for (a startup or SME: initiative and range; a large company: reliability and teamwork; a government agency: service and responsibility; a research organisation: curiosity and care) and what this field values ("values", possibly empty), but only where the student's own statement already shows it.
 Use only what is in the statement and the interests. Never add experience, achievements, numbers, skills or qualities the student did not mention. Never name an organisation. First person, plain words, grown-up but not corporate, British spelling. No clichés (passionate, driven, go-getter, leverage, dynamic, fast-paced, eager, keen to), no dashes, no exclamation marks. Return only the statement.`;
 const PREP_PROMPT=`TEXT is JSON: an organisation a Singapore secondary or JC student has an internship interview with (name, kind, industry, and an "about" text from a public source, possibly empty), and the student's CV entries and personal statement. Prepare them for the interview.
 Write 7 likely interview questions for this kind of organisation and industry: 2 about the student, 2 about why this kind of organisation and this line of work, 2 about specific entries on their CV, and 1 about how they would handle a situation at work. For each, "use" is the exact title of the CV entry that could help them answer (or "" if none fits), and "tip" is one short sentence on how to answer, pointing only to what they wrote. Then write 2 sensible questions the student could ask the interviewer.
 Never invent facts about the organisation beyond "about", and never invent facts, numbers or experience for the student. Plain, friendly words for a teenager, British spelling, no clichés.
 Return only JSON: {"questions":[{"q":"","use":"","tip":""}],"ask":["",""]}.`;
-const COACH_PROMPT=`TEXT is JSON: a Singapore secondary or JC student's CV entries (id, section, title, detail) and their personal statement. Act as a careful CV coach.
-For each entry that could be stronger, return:
-"tip": one short, specific question or suggestion for this entry only, asking for something only the student knows (for example what they researched, what the award recognised, what they built in the hours given, how many people it reached, what they personally did). Never repeat the same tip for two entries. Never suggest values or answers.
+const COACH_PROMPT=`TEXT is JSON: a Singapore secondary or JC student's CV entries (id, section, title, detail), their personal statement, their level, and the fields they are aiming at ("aiming_at", possibly empty). Act as a careful CV coach who knows what employers in those fields look for.
+For every entry return:
+"rating": "strong" (says clearly what the student did, with enough detail, and shows a result, a responsibility or how long), "ok" (clear but missing one of those) or "weak" (vague, very short, or does not say what the student did).
+"why": one short sentence explaining the rating, pointing to the words in the entry.
+"tip": for "ok" and "weak" entries, one specific question or suggestion for this entry only, asking for something only the student knows; say briefly why it matters for the fields they are aiming at when that helps. What a good entry has: experience, what they did, for whom and for how long; projects, what they made, with what, and what happened; leadership and CCA, what they were responsible for and for how many people; community service, who they helped, how and how often; achievements and programmes, what it recognised, at what level and when. Good tip: "What did you check when you tested the sensors, and what did you find?" Bad tip: "Add more detail." Never give generic tips (add more detail, quantify your impact, use action verbs). Never repeat a tip. Never suggest values or answers. Leave "tip" empty for strong entries.
 "title" and "detail": the same entry, tidied. The title names the programme, role or project cleanly, with the organiser or year in brackets if they are given. The detail reads as one or two CV lines starting with a plain verb. Use only words and facts already in the entry. Never add a fact, number, result, tool, skill or claim, and never make the student's part sound bigger. Leave "title" or "detail" empty if it is already good.
-Leave out entries that are already strong. Also return "statement": {"tip": ""} with one specific tip for the personal statement, or an empty tip if it is good.
-Plain words, British spelling, no clichés, no dashes. Return only JSON: {"<id>": {"tip": "", "title": "", "detail": ""}, "statement": {"tip": ""}}.`;
-async function aiCoach(){const p=P(),ents=["experience","projects","awards","leadership","community"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({id:e.id,section:SECL[sec],title:e.title,detail:e.detail})));
-  if(!ents.length)return {msg:"Add a few entries first, then I can check them."};
-  const j=pJSON(await aiRun("coach_cv",COACH_PROMPT,{entries:ents,statement:p.statement||""}));if(!j||typeof j!=="object")return {fail:true};
-  S.coach={};let n=0;for(const e of ents){const x=j[e.id];if(!x||typeof x!=="object")continue;const src=e.title+" "+e.detail,cl=v=>typeof v==="string"?v.trim().replace(/\s+/g," "):"";
-    let tip=cl(x.tip),ti=cl(x.title),de=cl(x.detail);
-    if(tip&&((tip.match(/\d+/g)||[]).some(d=>!src.includes(d))||slopNew(tip,src)))tip="";
+Also return "statement": {"rating": "", "tip": ""} for the personal statement, with an empty tip if it is good.
+Plain words, British spelling, no clichés, no dashes. Return only JSON: {"<id>": {"rating": "", "why": "", "tip": "", "title": "", "detail": ""}, "statement": {"rating": "", "tip": ""}}.`;
+const REVIEW_PROMPT=`TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV is going to ("kind", "industry", "work"), what employers in this field value ("values"), a checklist of what this kind of organisation looks for with whether the CV already shows it ("checklist"), and the CV as tailored for them: personal statement, education, skills and entries (section, title, detail). Review the CV as a careful careers adviser who knows this field.
+Return:
+"summary": one or two sentences on how well the CV fits this kind of organisation and industry, and the single most useful thing to work on.
+"strong": up to 3 entries that fit this field best, each {"entry": the exact title as given, "why": one short sentence on why it matters to this kind of organisation, pointing to what the entry says}.
+"improve": up to 4 entries that could fit this field better, each {"entry": the exact title, "tip": one specific question or suggestion that asks the student for something only they know and that this field cares about, for example for finance "How much money did you look after as treasurer, and how did you keep track of it?", for tech "Which tools did you use, and who used what you built?"}.
+"missing": up to 3 short suggestions for things this field looks for that the CV does not show yet, each saying what kind of entry to add if the student has done it, never suggesting they did it.
+Rules: use only TEXT. Never state or suggest a fact, number, result, tool or achievement the student did not write; tips ask, they never answer. Never name an organisation. No generic tips (add more detail, quantify your impact, use action verbs); every tip names something concrete for that entry. Never give the same tip twice. Plain words for a teenager, second person, British spelling, no clichés, no dashes, no exclamation marks.
+Return only JSON: {"summary":"","strong":[{"entry":"","why":""}],"improve":[{"entry":"","tip":""}],"missing":[""]}.`;
+/* Every AI tip is checked: no numbers or names that aren't in the input, no clichés or dashes, not a generic tip, not a near copy of one already shown */
+const GENTIP=/\b(add (more|some|further) (details?|information|context)|quantify (your|the) (impact|results?|achievements?)|use (strong(er)? |more )?action verbs|be more specific|elaborate (more|further|on (this|it))|make (it|this) (stand out|more impactful)|highlight your (skills|achievements|strengths))\b/i;
+function tipClean(t,src,used){t=typeof t==="string"?t.trim().replace(/\s+/g," ").replace(/^["“]+|["”]+$/g,""):"";if(!t||words(t)>45)return "";const low=" "+String(src).toLowerCase()+" singapore cv ai ";
+  if((t.match(/\d[\d,.]*/g)||[]).some(n=>!low.includes(n.replace(/[.,]$/,""))))return "";
+  if(slopNew(t,src)||/[—–!]|\s-\s/.test(t)||GENTIP.test(t)&&words(t)<14)return "";
+  for(const sn of t.split(/(?<=[.!?])\s+/))for(const w of sn.split(/\s+/).slice(1)){const x=w.replace(/^[("'“‘]+|[)"'”’.,;:!?]+$/g,"");if(/^[A-Z]/.test(x)&&x!=="I"&&!low.includes(x.toLowerCase()))return "";}
+  if((used||[]).some(u=>jacc(u,t)>=.6))return "";return t;}
+const aimingAt=()=>{const p=P(),a=p.interests.map(i=>IND[i]).filter(Boolean);Object.entries(AFF||{}).filter(([k,v])=>v>=.5&&IND[k]&&!p.interests.includes(k)).sort((x,y)=>y[1]-x[1]).slice(0,3).forEach(([k])=>a.push(IND[k]));return [...new Set(a)].slice(0,6);};
+const RATE=["strong","ok","weak"],RATEL={strong:"Strong",ok:"Could be stronger",weak:"Needs work"};
+async function aiCoach(){const p=P(),ents=["experience","projects","awards","leadership","community"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({id:e.id,k:sec,section:SECL[sec],title:e.title,detail:e.detail})));
+  if(!ents.length)return {msg:"Add a few entries first, then I can check them."};const aim=aimingAt();
+  const j=pJSON(await aiRun("coach_cv",COACH_PROMPT,{level:p.level||"",aiming_at:aim,entries:ents.map(({k,...e})=>e),statement:p.statement||""}));if(!j||typeof j!=="object")return {fail:true};
+  S.coach={};let n=0;const used=[],cnt={strong:0,ok:0,weak:0};for(const e of ents){const x=j[e.id];if(!x||typeof x!=="object")continue;const src=e.title+" "+e.detail,cl=v=>typeof v==="string"?v.trim().replace(/\s+/g," "):"";
+    let ti=cl(x.title),de=cl(x.detail),rt=cl(x.rating).toLowerCase();if(!RATE.includes(rt))rt="";
+    const rule=entHint(e.k,e),tip=tipClean(x.tip,src+" "+aim.join(" "),[...used,...(rule?[rule]:[])]),why=tipClean(x.why,src,[]);if(tip)used.push(tip);
     const okW=v=>v&&!newFacts(v,src).length&&!slopNew(v,src)&&!/[—–!]|\s-\s/.test(v)&&v.split(" ").length<=src.split(" ").length*1.5+8;
-    if(!okW(ti)||ti===e.title)ti="";if(!okW(de)||de===e.detail)de="";
-    if(tip||ti||de){S.coach[e.id]={from:e.title+"\u0001"+e.detail,tip,title:ti,detail:de};n++;}}
-  save();const st=j.statement&&typeof j.statement.tip==="string"?j.statement.tip.trim():"";
-  return {n,st:st&&!(st.match(/\d+/g)||[]).some(d=>!(p.statement||"").includes(d))?st:""};}
+    if(!okW(ti)||ti===e.title)ti="";if(!okW(de)||de===e.detail)de="";if(rt)cnt[rt]++;
+    if(tip||ti||de||rt){S.coach[e.id]={from:e.title+"\u0001"+e.detail,tip,title:ti,detail:de,rating:rt,why};if(tip||ti||de)n++;}}
+  save();const st=j.statement&&typeof j.statement.tip==="string"?tipClean(j.statement.tip,p.statement||"",used):"";
+  return {n,cnt,st};}
+/* Rule rating for every entry on the profile, shown as a small badge; the AI coach's rating replaces it while the entry is unchanged */
+function ruleRate(k,e){const t=(e.title||"").trim(),d=(e.detail||"").replace(/https?:\/\/\S+|www\.\S+/g,"").trim(),all=t+" "+d;if(!t||k==="education")return "";
+  if(k==="awards")return words(all)<3?"weak":/\b(19|20)\d\d\b/.test(all)&&(words(d)>=4||HR.test(all))?"strong":"ok";
+  if(k==="leadership"&&!d)return ROLE(e)==="member"?"ok":"weak";
+  if(!d||words(d)<4||!actOf(d))return "weak";return proofOf(e)&&words(d)>=8?"strong":"ok";}
+const rateOf=(k,e)=>{const x=coachOf(e);return x&&x.rating?{r:x.rating,ai:1,why:x.why}:{r:ruleRate(k,e)};};
+const rateHTML=(k,e)=>{const R2=rateOf(k,e);return `<span class="rate r-${R2.r||"none"}" id="rt-${e.id}"${R2.r?"":" hidden"} title="${esc(R2.why||(R2.r?"How clear and specific this entry is":""))}">${R2.r?RATEL[R2.r]+(R2.ai?" · AI":""):""}</span>`;};
+/* AI review of one tailored CV for its kind of organisation and industry (task review_cv). Runs when pressed, once per CV key; kept while the CV is unchanged */
+async function aiReview(c){const K=cvSt(c),t=tailor(c),k=cvKey(c),p=P();if(PEND["rv"+k])return "";PEND["rv"+k]=1;
+  const ents=t.secs.filter(x=>RANKED.includes(x.k)).flatMap(x=>x.items.map(e=>({section:x.l||SECL[x.k],title:e.title,detail:e.detail})));
+  if(!ents.length){delete PEND["rv"+k];return "Add a project, some experience or an achievement to your profile first.";}
+  const em=emphOf(c),stS=t.secs.find(x=>x.k==="statement");
+  const inp={kind:ARCH[archOf(c)].label,industry:indL(c.ind),work:WORK[c.ind]||indL(c.ind),values:em?em.t:"",checklist:looksFor(c).map(x=>({point:x.l,on_cv:!!x.by})),statement:stS?stS.items[0].detail:"",education:p.education.filter(e=>e.title.trim()).map(e=>[e.title,e.detail,e.subjects].filter(Boolean).join(". ")).join("; "),skills:p.skills||"",entries:ents};
+  const j=pJSON(await aiRun("review_cv",REVIEW_PROMPT,inp));delete PEND["rv"+k];
+  if(!j||typeof j!=="object")return NO_TASK.review_cv?"The review needs the review_cv task to be set up on the AI backend first.":"AI couldn't review it right now. Try again later.";
+  const src=JSON.stringify(inp),used=[],ok=x=>{const v=tipClean(x,src,used);if(v)used.push(v);return v;},T=new Map(ents.map(e=>[e.title.trim().toLowerCase(),e.title])),ent=x=>T.get(String(x||"").trim().toLowerCase().replace(/^["“]+|["”.]+$/g,"")),arr=v=>Array.isArray(v)?v:[];
+  const strong=[],improve=[],missing=[];
+  for(const x of arr(j.strong)){const e=x&&ent(x.entry),w=e&&ok(x.why);if(w&&strong.length<3&&!strong.some(y=>y.entry===e))strong.push({entry:e,why:w});}
+  for(const x of arr(j.improve)){const e=x&&ent(x.entry),w=e&&ok(x.tip);if(w&&improve.length<4&&!improve.some(y=>y.entry===e))improve.push({entry:e,tip:w});}
+  for(const x of arr(j.missing)){const w=ok(typeof x==="string"?x:x&&x.tip);if(w&&missing.length<3)missing.push(w);}
+  const summary=ok(j.summary);if(!summary&&!strong.length&&!improve.length&&!missing.length)return "The review didn't pass our checks for made-up facts. Try again.";
+  K.rev={sig:String(hsh(cvSig(t.secs))),summary,strong,improve,missing};save();return "";}
+function revBox(c,t){const K=cvSt(c),R2=K.rev,fresh=R2&&R2.sig===String(hsh(cvSig(t.secs))),who=esc(t.a.label.replace(/y$/,"ie"))+"s in "+indL(c.ind);
+  if(!fresh)return `<div class="bgrp" style="margin:0 0 18px"><b>Review for ${who}</b><p class="note" style="margin-top:4px">${R2?"Your CV has changed since the last review.":"AI reads this CV the way an adviser in this field would: what fits, what to strengthen, what's missing. It only asks questions; it never adds anything."}</p><div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="review" data-id="${c.id}">${R2?"Check again":"Check this CV with AI"}</button><span class="note" id="revMsg"></span></div></div>`;
+  return `<div class="bgrp looks" style="margin:0 0 18px"><b>Reviewed for ${who}</b>${R2.summary?`<p style="margin-top:6px">${esc(R2.summary)}</p>`:""}
+  ${R2.strong.map(x=>`<p class="ok">✓ <i>${esc(x.entry)}</i>: ${esc(x.why)}</p>`).join("")}
+  ${R2.improve.map(x=>`<p class="no">○ <i>${esc(x.entry)}</i><span class="note"> ${esc(x.tip)}</span></p>`).join("")}
+  ${R2.missing.length?`<p style="margin-top:8px"><b style="font-size:13px">Not on your CV yet</b></p>${R2.missing.map(x=>`<p class="note" style="margin-top:4px">+ ${esc(x)}</p>`).join("")}`:""}
+  <p class="note" style="margin-top:6px">AI advice, checked for made-up facts. Add things in <a href="#profile">your profile</a> only if they're true. <button class="link m" data-act="review" data-id="${c.id}">Check again</button></p></div>`;}
 const PEND={};
 async function aiPolish(c){const K=cvSt(c),k=cvKey(c),p=P();if(PEND["pol"+k])return "";PEND["pol"+k]=1;
   const ents=["experience","projects","leadership","community","awards"].flatMap(sec=>p[sec].filter(e=>e.title.trim()&&e.detail.trim()).map(e=>({id:e.id,section:SECL[sec],title:e.title,detail:e.detail})));
   if(!ents.length){delete PEND["pol"+k];return "Add a line under your projects or experience first.";}
-  const j=pJSON(await aiRun("polish_cv",POLISH_PROMPT,{kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),entries:ents}));delete PEND["pol"+k];
+  const j=pJSON(await aiRun("polish_cv",POLISH_PROMPT,{kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),values:(emphOf(c)||{}).t||"",entries:ents}));delete PEND["pol"+k];
   if(!j||typeof j!=="object")return NO_TASK.polish_cv?"This needs the polish_cv task to be set up in Momen first.":"AI couldn't suggest anything right now. Try again later.";
   const out=[];for(const e of ents){const to=typeof j[e.id]==="string"?j[e.id].trim().replace(/\s+/g," "):"";if(!to||to===e.detail)continue;
     if(newFacts(to,e.title+" "+e.detail).length||slopNew(to,e.detail)||/[—–]|\s-\s|!/.test(to)||to.split(" ").length>e.detail.split(" ").length*1.5+8)continue;out.push({id:e.id,title:e.title,from:e.detail,to});}
   K.sugg=out;save();return out.length?"":"Your lines already read well for this kind of organisation. Nothing to change.";}
 async function aiStmt(c){const K=cvSt(c),k=cvKey(c),p=P(),st=(p.statement||"").trim();if(!st||PEND["st"+k]||K.stmt&&K.stmt.from===st)return;PEND["st"+k]=1;
-  const inp={kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),statement:st,interests:(p.keen||"")+" "+p.interests.map(i=>IND[i]).join(", ")};
+  const inp={kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),values:(emphOf(c)||{}).t||"",statement:st,interests:(p.keen||"")+" "+p.interests.map(i=>IND[i]).join(", ")};
   let t=await aiRun("tailor_statement",STMT_PROMPT,inp);delete PEND["st"+k];if(typeof t!=="string")return;t=t.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," ");
   const w=t.split(" ").length,w0=st.split(" ").length;
-  if(newFacts(t,JSON.stringify(inp)).length||slopNew(t,st)||/[—–!]|\s-\s/.test(t)||w<w0*.6||w>w0*1.5+10||t===st)return;
+  if(newFacts(t,JSON.stringify({...inp,values:""})).length||slopNew(t,st)||/[—–!]|\s-\s/.test(t)||w<w0*.6||w>w0*1.5+10||t===st)return;
   K.stmt={from:st,t,use:null};save();if(route()==="cv"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 async function aiPrep(i){const l=S.log[i];if(!l)return "";const c=co(l.id),p=P();
   const ents=["experience","projects","leadership","community","awards","education"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({section:SECL[sec],title:e.title,detail:e.detail})));
@@ -564,9 +621,24 @@ function mmW(t,bold,pt){pt=pt||10.5;const key=(bold?"b":"n")+t;let w=MW.get(key)
   if(MCTX){MCTX.font=(bold?"bold ":"")+"100px Helvetica, Arial, sans-serif";w=MCTX.measureText(t).width/100*25.4/72;}else w=t.length*.5*25.4/72;if(MW.size>20000)MW.clear();MW.set(key,w);}return w*pt;}
 function wrapN(text,first,rest,bold,pt){const ws=(text||"").split(/\s+/).filter(Boolean);if(!ws.length)return 0;let n=1,cap=first,cur=0;const sp=mmW(" ",bold,pt);
   for(const w of ws){const ww=mmW(w,bold,pt);if(cur&&cur+sp+ww>cap){n++;cap=rest;cur=ww;}else cur+=(cur?sp:0)+ww;}return n;}
-const pdfHead=()=>{const p=P();return [p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  ");};
-function cvPages(secs){const W=170,BOT=284;let y=31+4.6*Math.max(1,wrapN(pdfHead(),W,W,false,10))+4.4,page=1;const room=h=>{if(y+h>BOT){page++;y=22;}};
-  for(const s of secs){room(14);y+=7.3;for(const e of s.items){const head=e.title?e.title+(e.detail?". ":""):"",hw=head?mmW(head,true):0,n=e.detail?wrapN(e.detail,W-hw,W):1,more=Math.max(0,n-1);room(5+more*5);y+=5+more*5+.4;}y+=4;}
+/* CV look by main category (fieldOf): classic for finance, law and government, modern for tech, engineering, science and business,
+   creative for arts, design and sport, warm for education and society. The plain PDF ignores it. Page fitting is measured with the plain
+   (Helvetica) widths and the larger of the two line heights, so a CV that fits in its own look also fits as a plain PDF. */
+const CVST={classic:{n:"Classic",font:"times",head:"rule",centre:1,nameSz:20,lh:5,why:"the usual look for finance, law and government: serif type, black and white, name centred"},
+  modern:{n:"Modern",font:"helvetica",head:"rule",nameSz:20,lh:4.9,why:"clean and compact, with this field's colour on the headings"},
+  creative:{n:"Creative",font:"helvetica",head:"bar",nameSz:24,lh:5,linkFirst:1,why:"a bolder name and headings, with your portfolio or site link first"},
+  warm:{n:"Warm",font:"helvetica",head:"band",nameSz:20,lh:5.2,why:"softer headings on a tinted band, with a little more room between lines"}};
+const STF={fin:"classic",law:"classic",gov:"classic",tech:"modern",eng:"modern",med:"modern",biz:"modern",arts:"creative",soc:"warm"};
+const PLAIN_ST={k:"plain",font:"helvetica",head:"plain",nameSz:20,lh:5,acc:"#000000"};
+const SUBST={fintech:"modern",crypto:"modern",sport:"modern"};/* fintech and crypto read like tech; sport isn't a portfolio field */
+const cvStyle=c=>{const f=fieldOf(c),k=(f!=="gov"&&SUBST[c.ind])||STF[f]||"modern";return {...CVST[k],k,f,acc:k==="classic"?"#1E1E1E":(FIELD[f]||FIELD.biz).c,skillsUp:f==="tech"||f==="eng"||c.ind==="fintech"||c.ind==="crypto"};};
+const pdfHead=st=>{const p=P(),L=myLinks();return (st&&st.linkFirst?[...L,p.email,p.phone,p.school]:[p.email,p.phone,p.school,...L]).filter(Boolean).join("  |  ");};
+/* A date in brackets at the end of a title ("Intern, ABC (Jun 2025)") is set right-aligned on the title line */
+const TDATE=/\s*\(([^()]{0,28}\b(?:19|20)\d\d\b[^()]{0,16}|[^()]{0,20}\b(?:present|now|current|ongoing))\)\s*$/i;
+function entLay(e,mw){let t=e.title||"",dt="";const m=t.match(TDATE);if(m&&m.index>2){dt=m[1].trim();t=t.slice(0,m.index).trim();}
+  const head=t?t+(e.detail?". ":""):"",hw=head?mw(head,true)+.7:0,dw=dt?mw(dt,false,10)+3:0;if(dt&&hw+dw>150)return {head:e.title?e.title+(e.detail?". ":""):"",dt:"",hw:e.title?mw(e.title+(e.detail?". ":""),true):0,dw:0};return {head,dt,hw,dw};}
+function cvPages(secs,st){const W=170,BOT=284,lh=Math.max(5,st&&st.lh||5),top=31+Math.max(0,(st&&st.nameSz||20)-20)*.4;let y=top+4.6*Math.max(1,wrapN(pdfHead(st),W,W,false,10))+4.4,page=1;const room=h=>{if(y+h>BOT){page++;y=22;}};
+  for(const s of secs){room(14);y+=st&&st.head==="band"?7.6:7.3;for(const e of s.items){const L=entLay(e,mmW),n=e.detail?wrapN(e.detail,W-L.hw-L.dw,W):1,more=Math.max(0,n-1);room(lh+more*lh);y+=lh+more*lh+.4;}y+=4;}
   return page;}
 /* 5. Subjects that fit the field come first */
 const SUBJ={tech:/comput|math|physic|infocomm|electronic|design (and|&) tech/i,eng:/physic|math|chem|comput|design (and|&) tech|electronic/i,med:/bio|chem|math|physic|psych|science/i,fin:/econ|math|account|principles of accounts|business/i,law:/literature|history|english|general paper|knowledge (and|&) inquiry|geograph|econ/i,biz:/econ|business|account|principles of accounts|math|geograph/i,arts:/\bart|music|literature|drama|theatre|design|media|food (and|&) consumer/i,soc:/geograph|history|social studies|literature|econ|general paper|english|chinese|malay|tamil/i};
@@ -575,12 +647,26 @@ function subjFor(sub,c){const parts=(sub||"").split(/\s*[,;]\s*/).filter(Boolean
 const GENERIC=/^(microsoft (word|office|powerpoint)|ms (word|office|powerpoint)|word|powerpoint|google (docs|slides|workspace|suite)|typing|internet|email)$/i;
 /* 6. Section names that fit the field */
 function secTitle(k,c){const f=subField(c.ind);if(k==="projects"&&(f==="tech"||f==="eng"))return "Technical projects";if(k==="projects"&&f==="arts")return "Creative projects";
-  if(k==="community"&&(f==="soc"||["charity","community","eldercare"].includes(c.ind)))return "Volunteering";return SECL[k];}
+  if(k==="community"&&(f==="soc"||["charity","community","eldercare"].includes(c.ind)))return "Volunteering";if(k==="skills"&&(f==="tech"||f==="eng"))return "Technical skills";return SECL[k];}
+/* What employers in each main category value most: a small ranking lift in tailor(), and context for the AI review, polish and statement */
+const EMPH={tech:{t:"what you built, the tools you used and what happened",re:/\b(buil[dt]|app|website|cod(e|ed|ing)|program\w*|python|java\w*|tested|debug\w*|data|deploy\w*|users?)\b/i},
+  eng:{t:"what you designed, built or tested, the tools you used, and care with safety and accuracy",re:/\b(design\w*|buil[dt]|prototyp\w*|tested|measur\w*|cad|arduino|solder\w*|circuits?|sensors?|models?)\b/i},
+  med:{t:"care for people, accuracy, and any science or lab work",re:/\b(patients?|elderly|care|lab|experiment\w*|research\w*|biology|chemistry|first aid|hospital|clinic)\b/i},
+  fin:{t:"accuracy with numbers, reliability, and anything involving money, budgets or analysis",re:/\b(budget\w*|accounts?|treasurer|sales|money|funds?|excel|analys\w*|calculat\w*|financ\w*|invest\w*|economics|spreadsheets?)\b/i},
+  law:{t:"clear writing, arguing a case, reading closely and being trusted with responsibility",re:/\b(debat\w*|mun|model un|moot|essays?|writ\w*|argu\w*|research\w*|mock trial|law|legal|public speaking)\b/i},
+  biz:{t:"dealing with customers, organising things, and any sales, marketing or numbers",re:/\b(customers?|sales|sold|market\w*|organi[sz]\w*|events?|social media|promot\w*|retail|business|budget\w*)\b/i},
+  arts:{t:"a body of creative work, range, and where it was shown or used",re:/\b(portfolio|exhibit\w*|perform\w*|design\w*|film\w*|video|photo\w*|art|music|showcase\w*|published|screened|syf)\b/i},
+  soc:{t:"working with people, patience, reliability and service over time",re:/\b(tutor\w*|teach\w*|children|volunteer\w*|community|mentor\w*|befriend\w*|elderly|residents|weekly|every week)\b/i},
+  gov:{t:"service to others, responsibility, a steady study record and interest in public issues",re:/\b(volunteer\w*|community|led|in charge|council\w*|prefect|debat\w*|policy|public|civic)\b/i}};
+const emphOf=c=>EMPH[fieldOf(c)]||EMPH[subField(c.ind)]||null;
+const dupKey=t=>String(t||"").toLowerCase().replace(TDATE,"").replace(/[^a-z0-9]+/g," ").trim();
+const jacc=(a,b)=>{const A=new Set(String(a).toLowerCase().match(/[a-z0-9]+/g)||[]),B=new Set(String(b).toLowerCase().match(/[a-z0-9]+/g)||[]);if(!A.size||!B.size)return 0;let n=0;for(const x of A)if(B.has(x))n++;return n/(A.size+B.size-n);};
 const PROTECT=["statement","objective","education"];
 function tailor(c){
-  const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[],SC={},marks={},p=P();
-  const score=e=>{const t=e.title+" "+e.detail;return kwHits(t.toLowerCase(),c.ind)+4*semRel(t,c.ind)+(proofOf(e)?.8:0)-(thinOf(e)?.6:0);};
-  for(const k of ["statement",...a.order,"objective"]){
+  const a=ARCH[archOf(c)],K=cvSt(c),removed=[],notes=[],secs=[],SC={},marks={},p=P(),st=cvStyle(c),em=emphOf(c),seen=new Map();
+  const score=e=>{const t=e.title+" "+e.detail;return kwHits(t.toLowerCase(),c.ind)+4*semRel(t,c.ind)+(proofOf(e)?.8:0)-(thinOf(e)?.6:0)+(em&&em.re.test(t)?.5:0);};
+  const order=st.skillsUp&&secItems("skills").length?["skills",...a.order.filter(k=>k!=="skills")]:a.order;
+  for(const k of ["statement",...order,"objective"]){
     let items=k==="objective"?[{id:"objective",title:"",detail:withAvail(objFor(c))}]:secItems(k);
     if(k==="statement"&&K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()){items=[{id:"statement",title:"",detail:K.stmt.t}];marks.statement="rw";}
     if(K.edit&&LISTS.includes(k))items=items.map(e=>{if(K.edit[e.id]&&K.edit[e.id].from===e.detail){marks[e.id]="rw";return {...e,detail:K.edit[e.id].to};}return e;});/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
@@ -602,6 +688,7 @@ function tailor(c){
       let why="";
       if(K.drop[e.id])why="you removed it";
       else if(!K.keep[e.id]&&(k==="projects"||k==="experience")&&!e.detail.trim())why="you hadn't filled it in";
+      else if(!K.keep[e.id]&&RANKED.includes(k)){const nt=dupKey(e.title),o=nt&&seen.get(nt);if(o&&(!e.detail.trim()||!o.detail.trim()||jacc(o.detail,e.detail)>=.6))why="it appears twice on your profile";else if(nt&&!o)seen.set(nt,e);}
       if(why)removed.push({id:e.id,k,title:e.title,why});else keep.push(e);
     }
     if(keep.length)secs.push({k,l:secTitle(k,c),items:keep});
@@ -609,16 +696,17 @@ function tailor(c){
   /* 3. Fit: one full page when the strong entries fill it, two pages at most otherwise. The weakest go first: thin, no result, far from the field */
   const cands=ss=>{const out=[];ss.forEach((sec,si)=>{if(PROTECT.includes(sec.k))return;sec.items.forEach((e,j)=>{if(j<1||K.keep[e.id])return;const sc=SC[e.id]!==undefined?SC[e.id]:.5;out.push({si,id:e.id,e,k:sec.k,w:sc-si*.05,weak:sec.k!=="experience"&&(thinOf(e)||(sc<.5&&!proofOf(e)))});});});return out.sort((x,y)=>x.w-y.w);};
   const without=(ss,ids)=>ss.map(sec=>({...sec,items:sec.items.filter(e=>!ids.has(e.id))})).filter(sec=>sec.items.length);
-  let final=secs,pages=cvPages(secs),cut=[],why="";
-  if(pages>1){const weak=Object.values(K.keep).some(Boolean)?[]:cands(secs).filter(x=>x.weak),ids=new Set();let ok=false;/* once they put something back, they have chosen two pages */for(const x of weak){ids.add(x.id);if(cvPages(without(secs,ids))===1){ok=true;break;}}
+  const pg=ss=>cvPages(ss,st);let final=secs,pages=pg(secs),cut=[],why="";
+  if(pages>1){const weak=Object.values(K.keep).some(Boolean)?[]:cands(secs).filter(x=>x.weak),ids=new Set();let ok=false;/* once they put something back, they have chosen two pages */for(const x of weak){ids.add(x.id);if(pg(without(secs,ids))===1){ok=true;break;}}
     if(ok){cut=weak.filter(x=>ids.has(x.id));why="left off so your strongest entries fill one page";}
-    else if(pages>2){const all=cands(secs),ids2=new Set();for(const x of all){ids2.add(x.id);if(cvPages(without(secs,ids2))<=2)break;}cut=all.filter(x=>ids2.has(x.id));why="cut to keep it to two pages";}}
-  if(cut.length){const ids=new Set(cut.map(x=>x.id));final=without(secs,ids);pages=cvPages(final);cut.forEach(x=>removed.push({id:x.id,k:x.k,title:x.e.title,why}));
+    else if(pages>2){const all=cands(secs),ids2=new Set();for(const x of all){ids2.add(x.id);if(pg(without(secs,ids2))<=2)break;}cut=all.filter(x=>ids2.has(x.id));why="cut to keep it to two pages";}}
+  if(cut.length){const ids=new Set(cut.map(x=>x.id));final=without(secs,ids);pages=pg(final);cut.forEach(x=>removed.push({id:x.id,k:x.k,title:x.e.title,why}));
     if(pages===1)notes.push({t:"One page.",d:"Your strongest entries fill one page, so "+cut.length+" weaker "+(cut.length>1?"ones were":"one was")+" left off. Put any back below if you'd rather go to two pages."});}
   const core=x=>x!=="statement"&&x!=="objective",first=(final.find(s=>core(s.k))||{}).k,firstMaster=SECS.filter(core).find(k=>secItems(k).length);
-  if(first&&first!==firstMaster)notes.unshift({t:"Reordered.",d:"The "+SECL[first].toLowerCase()+" section now comes first. "+a.why});
+  if(first&&first!==firstMaster)notes.unshift({t:"Reordered.",d:"The "+SECL[first].toLowerCase()+" section now comes first. "+(first==="skills"&&order!==a.order?"Employers in "+indL(c.ind)+" look for the tools you can use first.":a.why)});
+  else if(order!==a.order&&a.order.indexOf("skills")>1)notes.push({t:"Skills moved up.",d:"Employers in "+indL(c.ind)+" look for the tools you can use first, so your skills now come straight after your statement."});
   const renamed=final.filter(x=>x.l!==SECL[x.k]);if(renamed.length)notes.push({t:"Section names.",d:renamed.map(x=>SECL[x.k]+" is called "+x.l).join(", ")+" on this CV."});
-  return {a,secs:final,removed,notes,marks,label:cvLabel(c),pages};
+  return {a,secs:final,removed,notes,marks,label:cvLabel(c),pages,st};
 }
 /* 4. What this kind of organisation looks for: each point names the student's own entry, or says what to add. Rules only, never new facts */
 const LOOKS={
@@ -667,10 +755,10 @@ const myLinks=()=>{const p=P();return LINKS.map(k=>shortUrl(p[k])).filter(Boolea
 const contact=sep=>{const p=P();return [p.email,p.phone,...myLinks()].filter(Boolean).join(sep);};
 const linkBad=(k,v)=>{v=shortUrl(v);if(!v)return "";if(/\s/.test(v)||!/\.[a-z]{2,}/i.test(v))return "This doesn't look like a link. Copy it from your browser's address bar.";
   if(k==="linkedin"&&!/linkedin\.com\//i.test(v))return "A LinkedIn link looks like linkedin.com/in/your-name.";if(k==="github"&&!/github\.com\/[^/]+/i.test(v))return "A GitHub link looks like github.com/your-username.";return "";};
-function cvHTML(name,sub,secs,gone,marks){
-  let h=`<h3>${esc(name||"Your name")}</h3>${sub?`<p class="meta">${esc(sub)}</p>`:""}`;
+function cvHTML(name,sub,secs,gone,marks,st){
+  let h=`<h3>${esc(name||"Your name")}</h3>${sub?`<p class="meta">${esc(sub)}</p>`:""}`;const dt=e=>{const m=st&&(e.title||"").match(TDATE);return m&&m.index>2?{t:e.title.slice(0,m.index).trim(),d:m[1].trim()}:{t:e.title,d:""};};
   const MK={up:["↑","moved up"],rw:["✎","reworded for this CV"],ord:["⇅","reordered for this field"]};
-  for(const s of secs){h+=`<div class="sec">${esc(s.l||SECL[s.k])}</div>`;for(const e of s.items){const g=gone&&gone[e.id],m=marks&&MK[marks[e.id]];h+=`<p class="it${g?" gone":""}">${m?`<span class="mk" title="${m[1]}" aria-label="${m[1]}">${m[0]}</span>`:""}${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
+  for(const s of secs){h+=`<div class="sec">${esc(s.l||SECL[s.k])}</div>`;for(const e of s.items){const g=gone&&gone[e.id],m=marks&&MK[marks[e.id]];const D=dt(e);h+=`<p class="it${g?" gone":""}">${D.d?`<span class="dt">${esc(D.d)}</span>`:""}${m?`<span class="mk" title="${m[1]}" aria-label="${m[1]}">${m[0]}</span>`:""}${D.t?`<b>${esc(D.t)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
   return h;
 }
 function masterSecs(){return SECS.filter(k=>k!=="objective").map(k=>({k,items:secItems(k)})).filter(s=>s.items.length);}
@@ -775,22 +863,29 @@ async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",fo
   return d.output("blob");}
 async function cvPDF(c,plain){
   const jsPDF=await jsPdfLib();
-  const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
+  const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),st=plain?PLAIN_ST:cvStyle(c),F=st.font,secs=cvSecs(c),L=20,W=170,BOT=284,lh=st.lh||5;let y=24,page=1;
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),acc=rgb(st.acc),tint=acc.map(v=>Math.round(v*.12+255*.88));
   const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
-  d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
-  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);if(plain)d.setTextColor(30);{const ls=d.splitTextToSize(pdfHead(),W);d.text(ls,L,y);y+=4.6*ls.length+4.4;}
-  out:for(const s of t.secs){
+  const mw=(t,bold,pt)=>{d.setFont(F,bold?"bold":"normal");d.setFontSize(pt||10.5);const w=d.getTextWidth(t);d.setFontSize(10.5);return w;};
+  d.setFont(F,"bold");d.setFontSize(st.nameSz);d.setTextColor(plain||st.k==="classic"?0:30);if(st.centre)d.text(p.name||"",105,y,{align:"center"});else d.text(p.name||"",L,y);y+=7+Math.max(0,st.nameSz-20)*.4;
+  d.setFont(F,"normal");d.setFontSize(10);d.setTextColor(plain?30:110);{const ls=d.splitTextToSize(pdfHead(st),W);if(st.centre)d.text(ls,105,y,{align:"center"});else d.text(ls,L,y);y+=4.6*ls.length+4.4;}
+  out:for(const s of secs){
     if(!room(14))break;
-    d.setFont("helvetica","bold");d.setFontSize(9);if(plain){d.setTextColor(0);d.text(SECL[s.k].toUpperCase(),L,y);y+=7.3;}else{d.setTextColor(207,63,18);d.text((s.l||SECL[s.k]).toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=5.5;}
+    const h=(plain?SECL[s.k]:(s.l||SECL[s.k])).toUpperCase();d.setFont(F,"bold");d.setFontSize(9);
+    if(st.head==="plain"){d.setTextColor(0);d.text(h,L,y);y+=7.3;}
+    else if(st.head==="rule"){d.setTextColor(...acc);if(st.k==="classic"){d.setCharSpace(.5);d.text(h,L,y);d.setCharSpace(0);}else d.text(h,L,y);y+=1.8;if(st.k==="classic"){d.setDrawColor(0);d.setLineWidth(.3);}else{d.setDrawColor(200);d.setLineWidth(.2);}d.line(L,y,L+W,y);y+=5.5;}
+    else if(st.head==="bar"){d.setFillColor(...acc);d.rect(L,y-3.3,1.6,4.3,"F");d.setTextColor(...acc);d.setFontSize(10);d.text(h,L+4,y);y+=7.3;}
+    else{d.setFillColor(...tint);d.rect(L-2,y-3.7,W+4,5.4,"F");d.setTextColor(...acc);d.text(h,L,y);y+=7.6;}
     d.setTextColor(30);d.setFontSize(10.5);
     for(const e of s.items){
-      const head=e.title?e.title+(e.detail?". ":""):"";
-      d.setFont("helvetica","bold");const w=head?d.getTextWidth(head):0;d.setFont("helvetica","normal");
-      const first=e.detail?d.splitTextToSize(e.detail,W-w):[""],firstLine=first[0]||"",more=e.detail.length>firstLine.length?d.splitTextToSize(e.detail.slice(firstLine.length).trim(),W):[];
-      if(!room(5+more.length*5))break out;
-      if(head){d.setFont("helvetica","bold");d.text(head.trim(),L,y);d.setFont("helvetica","normal");}
-      if(firstLine)d.text(firstLine,L+w,y);y+=5;
-      if(more.length){d.text(more,L,y);y+=more.length*5;}
+      const X=entLay(e,mw),head=X.head,w=X.hw;d.setFont(F,"normal");d.setFontSize(10.5);
+      const first=e.detail?d.splitTextToSize(e.detail,W-w-X.dw):[""],firstLine=first[0]||"",more=e.detail.length>firstLine.length?d.splitTextToSize(e.detail.slice(firstLine.length).trim(),W):[];
+      if(!room(lh+more.length*lh))break out;
+      if(head){d.setFont(F,"bold");d.text(head.trim(),L,y);d.setFont(F,"normal");}
+      if(firstLine)d.text(firstLine,L+w,y);
+      if(X.dt){d.setFontSize(10);d.setTextColor(plain?30:100);d.text(X.dt,L+W,y,{align:"right"});d.setTextColor(30);d.setFontSize(10.5);}
+      y+=lh;
+      if(more.length){d.text(more,L,y,{lineHeightFactor:lh/(10.5*25.4/72)});y+=more.length*lh;}
       y+=.4;
     }
     y+=4;
@@ -808,12 +903,14 @@ async function fileText(f){const n=f.name.toLowerCase();
     for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();let line="",y0=null,xEnd=0;
       for(const it of tc.items){if(!it.str&&!it.hasEOL)continue;const x=it.transform[4],y=it.transform[5];
         if(y0!==null&&Math.abs(y-y0)>2){out.push(line);line="";}
+        else if(!it.str.trim()){y0=y;continue;}/* pdf.js fills gaps with wide blank items; measure gaps without them */
+        else if(line&&x-xEnd>8&&RDATE.test(it.str.trim())){line+="\t"+it.str.trim();y0=y;xEnd=x+(it.width||0);continue;}/* a date set apart on the right */
         else if(line&&x-xEnd>1&&!line.endsWith(" ")&&!it.str.startsWith(" "))line+=" ";
         line+=it.str;y0=y;xEnd=x+(it.width||0);}
       if(line)out.push(line);}
     return out.join("\n");}
   throw new Error("type");}
-const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement)$/,"community"],[/^(projects?|personal projects|key projects)$/,"projects"],[/^(skills|technical skills|key skills|hard skills)$/,"skills"],[/^languages?( spoken)?$/,"languages"],[/^(soft skills|personal skills|interpersonal skills)$/,"soft"]];
+const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience|internship experience|work and internship experience|work attachments?|job shadowing|working experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours|certifications?|certificates|competitions|achievements and programmes|enrichment programmes|programmes and courses|courses|awards and certificates|scholarships?)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership|leadership experience|leadership positions|extra curricular activities|extracurricular activities|co curricular activities and leadership|ccas and leadership|leadership and co curricular activities)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement|volunteering experience|community service and volunteering|service learning|volunteer activities)$/,"community"],[/^(projects?|personal projects|key projects|research|research projects|academic projects|school projects|projects and research)$/,"projects"],[/^(skills|technical skills|key skills|hard skills|tools|computer skills|it skills|technical skills and tools)$/,"skills"],[/^(languages?( spoken)?|language proficiency|language skills)$/,"languages"],[/^(soft skills|personal skills|interpersonal skills|personal qualities|qualities|strengths)$/,"soft"]];
 function headOf(l){if(l.length>45)return null;const t=l.toLowerCase().replace(/&/g," and ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();for(const [re,k] of HEADS)if(re.test(t))return k;return null;}
 const BUL=/^\s*(?:[•●▪◦‣∙·*\-–—]|\d+[.)])\s+/;
 function splitEnt(l){const re=/\s+[-–—|]\s+|:\s+|\.\s+/g;let m;while((m=re.exec(l))){const a=l.slice(0,m.index),b=l.slice(m.index+m[0].length);if(a.length<2||a.length>80)continue;
@@ -822,27 +919,31 @@ function splitEnt(l){const re=/\s+[-–—|]\s+|:\s+|\.\s+/g;let m;while((m=re.e
     if(/^subjects?$|^grades?$/i.test(a.trim()))continue;
     return {title:a.trim(),detail:b.trim()};}
   return {title:l.trim(),detail:""};}
+/* "Intern, ABC Robotics  Jun 2025 – Jul 2025" (a date set to the right in the file) → "Intern, ABC Robotics (Jun 2025 – Jul 2025)" */
+function trailDate(l){const m=l.match(new RegExp(`^(.{3,}?)\\s*[,|]?\\s+(${DT}(?:\\s*(?:-|–|—|to)\\s*(?:${DT}|present|now|current|ongoing))?)$`,"i"));return m&&!/\(\s*$/.test(m[1])&&!/\b(in|of|at|on|since|during|from|by|for|the)$/i.test(m[1])?m[1].replace(/[,|]\s*$/,"")+" ("+m[2]+")":l;}
 /* Rule-based sorting, used when AI is not available (or fails). Heading lines start sections; bullets or new lines start entries; wrapped lines are joined. */
+const RDATE={test:t=>new RegExp(`^\\(?${DT}(?:\\s*(?:-|–|—|to)\\s*(?:${DT}|present|now|current|ongoing))?\\)?$`,"i").test(t)};
 function parseCV(txt){
   const out={},buf={},top=[];LISTS.forEach(k=>out[k]=[]);let sec=null,cur=null,prev="";
-  const wrapped=t=>!!prev&&(/^[a-z(]/.test(t)||/[,;:&\-–]$|\b(and|or|of|the|a|an|to|in|for|with|at|on|by)$/i.test(prev));
+  const wrapped=t=>!!prev&&(/^[a-z(]/.test(t)||/[,;:&\-–]$|\b(and|or|of|the|a|an|to|in|for|with|at|on|by|H[123])$/i.test(prev)||/subjects?:[^.]*$/i.test(prev)&&/,/.test(t)&&words(t)<=8);
   const SCH=/\b(school|institution|college|academy|polytechnic|university|institute|ite|jc|high|secondary|primary|convent|international)\b/i;
-  for(const raw of txt.split(/\r?\n/)){const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);
+  for(const raw0 of txt.split(/\r?\n/)){let rd="",raw=raw0;{const tm=raw.match(/\t\s*([^\t]+?)\s*$/);if(tm&&RDATE.test(tm[1])){rd=tm[1].replace(/^\(|\)$/g,"");raw=raw.slice(0,tm.index);}}/* a right-hand date from a PDF goes into the entry's title */
+    const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);const addRd=()=>{if(rd&&cur&&!/\b(19|20)\d\d\b/.test(cur.title))cur.title+=` (${rd})`;};
     if(h){sec=h;cur=null;prev="";continue;}
     if(!sec){top.push(l);prev=l;continue;}
     const il=l.match(/^([A-Za-z &/]{3,40}):\s*(.+)$/);if(il&&headOf(il[1])){sec=headOf(il[1]);cur=null;prev="";const k=sec;if(TEXTS.includes(k)){(buf[k]=buf[k]||[]).push(il[2]);continue;}}/* "Languages: English, Malay" */
     const bul=BUL.test(l),t=l.replace(BUL,"");
-    if(TEXTS.includes(sec)){const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&wrapped(t))a[a.length-1]+=" "+t;else a.push(t);}
+    if(TEXTS.includes(sec)){if(["skills","languages","soft"].includes(sec)&&!bul&&words(t)>=7&&!/[,;]/.test(t)){prev=l;continue;}/* a sentence, not a list: left for "Not placed" */const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&wrapped(t))a[a.length-1]+=" "+t;else a.push(t);}
     else if(cur&&!bul&&wrapped(t))cur.detail=((cur.detail||"")+" "+t).trim();
     else if(cur&&sec==="education"&&!SCH.test(t))cur.detail=((cur.detail||"")+". "+t).replace(/^\.\s*/,"").trim();/* "GCE A-Levels", "Subjects: …" belong to the school above */
-    else if(cur&&cur.head&&(bul||!cur.detail&&["experience","leadership"].includes(sec)&&!HV.test(cur.title.split(" ")[0]))&&HV.test(t.split(" ").slice(0,2).join(" ")))cur.detail=((cur.detail||"")+(cur.detail&&!/[.!?]$/.test(cur.detail)?". ":" ")+t).trim();/* bullets under a role or project line */
-    else{cur=splitEnt(t);cur.head=!bul;out[sec].push(cur);}
-    prev=l;}
+    else if(cur&&cur.head&&(bul||!cur.detail&&["experience","leadership","community","projects","awards"].includes(sec)&&!HV.test(cur.title.split(" ")[0]))&&(HV.test(t.split(" ").slice(0,2).join(" "))||/^[A-Z][a-z]+ed\b/.test(t)))cur.detail=((cur.detail||"")+(cur.detail&&!/[.!?]$/.test(cur.detail)?". ":" ")+t).trim();/* bullets under a role or project line */
+    else{cur=splitEnt(bul?t:trailDate(t));cur.head=!bul;out[sec].push(cur);}
+    if(LISTS.includes(sec))addRd();prev=l;}
   const j={};TEXTS.forEach(k=>{if(buf[k])j[k]=["skills","languages","soft"].includes(k)?buf[k].map(x=>x.replace(/,$/,"")).join(", "):buf[k].join(" ");});
   LISTS.forEach(k=>j[k]=out[k].map(({head,...e})=>e));
   j.education.forEach(e=>{const all=(e.detail||"");const sm=all.match(/Subjects?:\s*([^.]+)/i),gm=all.match(/Grades?:\s*(.+)$/i);if(sm)e.subjects=sm[1].trim();if(gm)e.grades=gm[1].trim().replace(/\.$/,"");e.detail=all.replace(/\.?\s*Grades?:\s*.+$/i,"").replace(/\.?\s*Subjects?:\s*[^.]+/i,"").trim();});
   const whole=top.join("\n"),em=txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/),ph=txt.match(/(?:\+65[\s-]?)?[689]\d{3}[\s-]?\d{4}\b/);
-  j.name=(top.find(l=>!/[@\d|]/.test(l)&&l.split(" ").length<=6)||"");if(em)j.email=em[0];if(ph)j.phone=ph[0];
+  j.name=(top.find(l=>!/[@\d|]/.test(l)&&l.split(" ").length<=6)||"");{const lv=txt.match(/\b(Secondary [1-5]|Sec [1-5]|JC ?[12]|Junior College [12]|Year [1-6])\b/i);if(lv)j.level=lv[0];}if(j.education[0])j.school=j.education[0].title.replace(TDATE,"").trim();if(em)j.email=em[0];if(ph)j.phone=ph[0];
   return j;}
 /* Tidies any import before it is merged: bullets and line breaks inside a box become sentences; a date at the start of a
    description moves into the title in brackets; a description of a few words with no action ("Silver", "Member", "20 hours")
@@ -864,19 +965,69 @@ function tidyImport(j){if(!j||typeof j!=="object")return j;
     j[k]=out;});
   return j;}
 function mergeImport(j){let added=0;if(!j||typeof j!=="object")return 0;j=tidyImport(j);const p=P();["name","school","level","email","phone","skills","statement","objective","languages","soft"].forEach(k=>{if(typeof j[k]==="string"&&j[k].trim()&&!p[k].trim()){p[k]=j[k].trim();added++;}});LISTS.forEach(k=>{if(Array.isArray(j[k]))j[k].forEach(x=>{if(x&&x.title&&!p[k].some(y=>y.title===x.title)){const n={id:uid(),title:String(x.title),detail:String(x.detail||"")};if(k==="education"){n.subjects=String(x.subjects||"");n.grades=String(x.grades||"");}p[k].push(n);added++;}});});return added;}
-async function sortCV(txt){let j=null,how="rules";
-  if(sample){try{j=await sample.json(`Extract this student's CV into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing. Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}. Return only JSON.\n\nCV:\n${txt}`);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
-  else if(momen){const r=await momenTask("sort_cv",txt);if(r){try{j=JSON.parse(r.replace(/^```(?:json)?\s*|\s*```$/g,""));if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}}
-  if(!j)j=parseCV(txt);
-  {const p=P(),m=(re)=>(txt.match(re)||[])[0];const li=m(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i),gh=m(/(?:https?:\/\/)?github\.com\/[\w-]+(?:\/[\w.-]+)?/i);
-   if(li&&!p.linkedin.trim())p.linkedin=shortUrl(li);if(gh&&!p.github.trim())p.github=shortUrl(gh);}
-  const n=mergeImport(j);retrain();save();render();
+/* Sorting prompt for an imported CV: the same text is the sort_cv task in worker/ai-worker.js and in Momen (docs/momen-setup.md) */
+const SORT_SCHEMA=`{"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}`;
+const SORT_PROMPT=`Sort the Singapore secondary school or JC student's CV in TEXT into JSON. Copy every fact word for word as written: do not add, infer, reword, shorten or improve anything, and do not leave anything out. Use empty strings or empty arrays when something is missing.
+Put each entry where it belongs by what it is, not only by the heading it was under:
+education: one entry per school; "title" is the school, "detail" the qualification and years (for example GCE O-Level, A-Level, IP, IB, Nitec), "subjects" the subject combination (for example H2 Physics, H2 Mathematics), "grades" only if given.
+experience: internships, work attachments, job shadowing, part-time or holiday jobs.
+awards: awards, medals, prizes, certificates, scholarships, competitions, olympiads, SYF results, and programmes or camps the student was selected for.
+leadership: CCAs and roles in them (captain, president, chairperson, committee member, prefect, class monitor, councillor) and uniformed groups.
+community: VIA, volunteering, befriending, service learning, fundraising and community projects.
+projects: things the student made, researched, coded, designed or investigated, including school research projects.
+skills: tools and technical skills. soft: personal qualities such as teamwork. languages: spoken languages. statement: a personal statement or profile summary. objective: a career or work experience objective. level: for example Secondary 4, JC1 or Year 5, only if stated.
+One entry per role, job, project or award. "title" names it, with the organisation if given; put any dates given for it at the end of the title in brackets, for example "Intern, ABC Robotics (Jun 2025)". "detail" holds the lines or bullet points under it, joined into sentences in the same words.
+Schema: ${SORT_SCHEMA}
+Return only the JSON, with no code fences.`;
+/* An AI sort is checked against the file: a part is kept only if its words come from the CV (numbers and names all there, at most 1 in 10 other words new) */
+const tokz=t=>String(t||"").toLowerCase().match(/[a-z0-9]+/g)||[];
+function impFaithful(t,src,set){const w=tokz(t);if(!w.length)return true;return w.filter(x=>!set.has(x)).length<=Math.max(1,Math.floor(w.length*.1))&&!newFacts(t,src).length;}
+function impCheck(j,txt,rule){const set=new Set(tokz(txt));let dropped=0;
+  ["name","school","level","statement","objective","skills","languages","soft"].forEach(k=>{if(typeof j[k]!=="string")j[k]="";if(j[k].trim()&&!impFaithful(j[k],txt,set)){j[k]="";dropped++;}if(!j[k].trim()&&typeof rule[k]==="string")j[k]=rule[k];});
+  ["email","phone"].forEach(k=>{if(typeof j[k]!=="string"||!txt.includes(j[k].trim()))j[k]=rule[k]||"";});
+  LISTS.forEach(k=>{j[k]=(Array.isArray(j[k])?j[k]:[]).filter(x=>{if(!x||typeof x!=="object")return false;["title","detail","subjects","grades"].forEach(f=>{if(x[f]!=null&&typeof x[f]!=="string")x[f]=String(x[f]);});const ok=impFaithful([x.title,x.detail,x.subjects,x.grades].filter(Boolean).join(" "),txt,set);if(!ok)dropped++;return ok;});});
+  return dropped;}
+/* Lines of the file that ended up nowhere, so nothing is lost without the student seeing it */
+function impLeft(j,txt){const all=new Set(tokz([...["name","school","level","email","phone","statement","objective","skills","languages","soft"].map(k=>j[k]),...LISTS.flatMap(k=>(j[k]||[]).map(x=>[x.title,x.detail,x.subjects,x.grades].join(" ")))].join(" "))),out=[];
+  for(const raw of txt.split(/\r?\n/)){const l=raw.replace(BUL,"").replace(/\s+/g," ").trim();if(!l||headOf(l)||/@|linkedin\.|github\.|https?:/i.test(l))continue;const w=tokz(l);if(w.length<3)continue;if(w.filter(x=>all.has(x)).length/w.length<.6)out.push(l);}
+  return [...new Set(out)].slice(0,20);}
+/* Moves an entry that is clearly in the wrong section (by its title only, and only when exactly one other section fits) */
+const CUE={community:/\b(via|values in action|volunteer\w*|befriend\w*|service learning|community service|cip|fundrais\w*|food bank|charity|charities)\b/i,
+  leadership:/\b(captain|vice[- ]captain|president|vice[- ]president|chair(man|woman|person)?|committee|prefect|class monitor|monitor|councillor|student council|head of|cca|ncc|npcc|nccc|scouts?|girl guides|boys'? brigade|st john|red cross)\b/i,
+  awards:/\b(awards?|medals?|prizes?|scholarships?|certificates?|certification|olympiad|competitions?|champions?(hip)?|gold|silver|bronze|distinction|honou?rable mention|syf|finalist|winner|runner[- ]up)\b/i,
+  experience:/\b(intern(ship)?|attachment|job shadow\w*|work shadow\w*|part[- ]time|holiday job|work experience)\b/i};
+function reclass(j){const moved=[];for(const k of ["experience","awards","leadership","community"]){if(!Array.isArray(j[k]))continue;
+  j[k]=j[k].filter(x=>{const t=x.title||"";if(CUE[k].test(t))return true;const to=Object.keys(CUE).filter(y=>y!==k&&CUE[y].test(t));if(to.length!==1)return true;(j[to[0]]=j[to[0]]||[]).push(x);moved.push({title:t,to:to[0]});return false;});}
+  return moved;}
+/* Sorting makes a preview (IMP, in memory only); nothing reaches the profile until the student presses "Add to my profile" */
+let IMP=null;
+async function sortCV(txt){let j=null,how="rules",dropped=0;const rule=parseCV(txt);
+  if(sample){try{j=await sample.json(SORT_PROMPT+"\n\nTEXT:\n"+txt);if(j&&typeof j==="object")how="ai";else j=null;}catch(e){j=null;}}
+  else if(momen){const r=await momenTask("sort_cv",txt);const x=pJSON(r);if(x&&typeof x==="object"){j=x;how="ai";}}
+  if(j){dropped=impCheck(j,txt,rule);if(!LISTS.some(k=>j[k].length)&&LISTS.some(k=>(rule[k]||[]).length)){j=rule;how="rules";dropped=0;}
+    else if(dropped){/* where AI's version was left out, use the rule parser's entry for the same lines */const left=impLeft(j,txt).map(l=>new Set(tokz(l)));
+      LISTS.forEach(k=>(rule[k]||[]).forEach(x=>{const w=tokz(x.title);if(w.length&&left.some(L=>w.every(t=>L.has(t)))&&!LISTS.some(k2=>j[k2].some(y=>dupKey(y.title)===dupKey(x.title))))j[k].push(x);}));}}
+  else j=rule;
+  const m=re=>(txt.match(re)||[])[0];
+  j=tidyImport(j);const moved=reclass(j);
+  IMP={j,how,dropped,moved,left:impLeft(j,txt),li:m(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i),gh:m(/(?:https?:\/\/)?github\.com\/[\w-]+(?:\/[\w.-]+)?/i)};
+  render();const card=$("#impCard");if(card)card.scrollIntoView({block:"start",behavior:"smooth"});return how;}
+function impApply(){const I=IMP;IMP=null;if(!I)return;const p=P();if(I.li&&!p.linkedin.trim())p.linkedin=shortUrl(I.li);if(I.gh&&!p.github.trim())p.github=shortUrl(I.gh);
+  const n=mergeImport(I.j);retrain();save();render();
   toast(n?"Imported "+n+" item"+(n>1?"s":"")+". Check every line against your CV.":"Nothing new to add. Boxes you'd already filled were left alone.");
   /* With AI available, a fresh import gets a tip for each entry and, if it had no statement, a draft built from its own entries */
   if(n&&ai()){const quiet=()=>{if(route()==="profile"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();};
     aiCoach().then(r=>{if(r&&r.n){quiet();toast("AI tips added under "+r.n+" entr"+(r.n>1?"ies":"y"));}}).catch(()=>{});
-    if(!P().statement.trim()&&!S.stDraft)aiStmtDraft().then(quiet).catch(()=>{});}
-  return how;}
+    if(!P().statement.trim()&&!S.stDraft)aiStmtDraft().then(quiet).catch(()=>{});}}
+function impCard(){const I=IMP,j=I.j,F=[["name","Name"],["level","Level"],["school","School"],["email","Email"],["phone","Phone"],["statement","Personal statement"],["objective","Objective"],["skills","Skills"],["languages","Languages"],["soft","Soft skills"]].filter(([k])=>typeof j[k]==="string"&&j[k].trim());
+  const opt=cur=>LISTS.map(k=>`<option value="${k}"${k===cur?" selected":""}>${SECL[k]}</option>`).join(""),pl=(n,a,b)=>n+" "+(n>1?b:a);
+  return `<div class="card" id="impCard" style="margin-top:26px"><span class="lab a">Here's how your CV was sorted</span><p style="margin-top:4px">${I.how==="ai"?"Sorted by AI, then checked word by word against your file.":"Sorted by the headings in your file."} Check each part is in the right place and move anything that isn't. Nothing is saved until you add it.</p>
+  ${I.dropped?`<p class="note" style="margin-top:6px">${pl(I.dropped,"part","parts")} that didn't match your file word for word ${I.dropped>1?"were":"was"} left out. Anything missing is under "Not placed".</p>`:""}
+  ${I.moved.length?`<p class="note" style="margin-top:6px">Moved to where ${I.moved.length>1?"they belong":"it belongs"}: ${I.moved.map(x=>esc(x.title)+" → "+SECL[x.to]).join("; ")}.</p>`:""}
+  ${F.length?`<div style="margin-top:12px">${F.map(([k,l])=>`<p class="note" style="margin-top:4px"><b style="color:var(--ink)">${l}:</b> ${esc(j[k].length>160?j[k].slice(0,160)+"…":j[k])}</p>`).join("")}</div>`:""}
+  ${LISTS.filter(k=>(j[k]||[]).length).map(k=>`<div class="lab" style="margin-top:16px">${SECL[k]}</div>${j[k].map((x,i)=>`<div class="imrow"><div><b>${esc(x.title)}</b>${x.detail?" · "+esc(x.detail):""}${k==="education"&&x.subjects?` <span class="note">Subjects: ${esc(x.subjects)}</span>`:""}</div><select class="in" data-imv="${k}.${i}" aria-label="Section for ${esc(x.title)}">${opt(k)}</select><button class="x" data-act="impDel" data-k="${k}" data-i="${i}" aria-label="Leave out">×</button></div>`).join("")}`).join("")}
+  ${I.left.length?`<div class="lab" style="margin-top:16px">Not placed</div><p class="note">These lines from your file didn't end up anywhere. Add any that belong on your CV.</p>${I.left.map((l,i)=>`<div class="imrow"><div>${esc(l)}</div><select class="in" data-iml="${i}" aria-label="Add as"><option value="">Add as…</option>${opt("")}</select><button class="x" data-act="impLeftDel" data-i="${i}" aria-label="Ignore">×</button></div>`).join("")}`:""}
+  <div class="row" style="margin-top:18px"><button class="btn small" data-act="impOk">Add to my profile</button><button class="link m" data-act="impNo">Cancel</button></div><p class="note" style="margin-top:8px">Boxes you've already filled are left alone.</p></div>`;}
 async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textContent="Reading "+f.name+"…";
   let txt="";try{txt=await fileText(f);}catch(e){if(m)m.textContent=e&&e.message==="type"?"That file type isn't supported. Use a PDF, a Word .docx file or plain text. Old .doc files can be saved as .docx in Word first.":"Couldn't read that file. Try saving it again as a PDF or .docx, or paste the text instead.";return;}
   if(txt.replace(/\s/g,"").length<30){if(m)m.textContent="No text found in that file. If it's a scanned image, paste the text instead.";return;}
@@ -941,7 +1092,7 @@ const EXS=[[/\b(shadow\w*|observ\w*|attachment)\b/i,"Sat in on team meetings and
   [/\b(paint\w*|draw\w*|sketch\w*|portfolio|art)\b/i,"Painted a series of five portraits for the school art exhibition."],[/\b(music|band|choir|piano|guitar|song|sing\w*)\b/i,"Arranged and performed two songs at the school concert."],[/\b(design\w*|poster|logo)\b/i,"Designed the posters and logo for the school's open house."],
   [/\b(clean-?up|litter|recycl\w*|environment\w*|green|plant\w* trees)\b/i,"Picked up litter along the beach with 30 classmates."],[/\b(robot\w*|sensor|arduino|hardware|engineer\w*)\b/i,"Tested robot sensors and wrote a script to log errors."]];
 function exFor(k,e){const t=e.title+" "+e.detail;if(k==="projects"&&/\b(robot\w*|arduino|sensor|hardware)\b/i.test(t))return "Built and programmed a robot arm that sorts objects by colour.";for(const [re,x] of EXS)if(re.test(t))return x;const th=themeOf(e);if(k==="experience"&&th==="tech")return "Tested an app before launch and wrote up the bugs I found.";if(k==="community")return th==="tutor"?EXD.tutor:th==="health"?EXD.health:EXD.soc;return EXD[th];}
-function themeOf(e){const t=e.title+" "+e.detail;for(const [k,re] of THEMES)if(re.test(t))return k;const f=(P().interests||[]).map(subField)[0];return FTHEME[f]||"gen";}
+function themeOf(e){const t=e.title+" "+e.detail;for(const [k,re] of THEMES)if(re.test(t))return k;const f=(P().interests||[]).map(subField)[0]||Object.entries(FAFF||{}).filter(x=>x[1]>=.5).sort((x,y)=>y[1]-x[1]).map(x=>x[0])[0];return FTHEME[f]||"gen";}
 const EXD={tech:"Built a Telegram bot in Python that sends homework reminders.",arts:"Filmed and edited a 3-minute video for the school open house.",health:"Helped nurses serve meals and chatted with elderly patients on the ward.",service:"Served customers, handled the till and restocked shelves on weekends.",tutor:"Taught Primary 5 maths to two students every week.",science:"Tested how salt affects plant growth and recorded the results over 4 weeks.",sport:"Trained twice a week and played in the inter-school league.",soc:"Packed and delivered meals to elderly residents.",gen:"Planned the event schedule and booked the venue."};
 const EXR={tech:'"Used by 40 classmates" or "Presented at the school science fair"',arts:'"Screened at the school film fest" or "Shown in the school art exhibition"',health:'"every Friday for a term"',service:'"every weekend for 6 months"',tutor:'"for a year" or "their grades went up"',science:'"Silver at the school science fair"',sport:'"Reached the zonal semi-finals"',soc:'"20 hours" or "about 50 families"',gen:'"for 2 years" or "a team of 12"'};
 const ROLE=e=>/\b(member|player|participant|cca\b|^cca|played|sang|performed|trained)\b/i.test(e.title+" "+e.detail)&&!/\b(captain|vice|chair\w*|president|head|leader|ic\b|in charge|secretary|treasurer|monitor|prefect|councillor)\b/i.test(e.title)?"member":/\b(monitor|prefect|councillor|ambassador)\b/i.test(e.title)?"duty":"lead";
@@ -1004,15 +1155,15 @@ async function aiStmtDraft(){const base=ruleStmt();if(!base)return {msg:"Fill in
 /* A rule tip that would repeat under 3 or more entries is shown once above them instead. AI coach tips (S.coach) replace rule tips while the entry is unchanged. */
 const tipHTML=(id,h)=>h?`<b>Tip:</b> ${esc(h)}${/^Optional:/.test(h)?` <button class="link m" data-act="hush" data-id="${id}" style="margin-left:6px">Got it</button>`:""}`:"";
 const coachOf=e=>{const x=(S.coach||{})[e.id];return x&&x.from===e.title+"\u0001"+e.detail?x:null;};
-function coachBox(k,e,x){return `<div class="hint"><b>AI tip:</b> ${esc(x.tip||"This one reads well. A tidier version is below.")}${x.title||x.detail?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)"><span class="note">Tidier wording, same facts:</span><br><b style="color:var(--ink)">${esc(x.title||e.title)}</b>${(x.detail||e.detail)?" · "+esc(x.detail||e.detail):""}<br><button class="link" data-act="coUse" data-k="${k}" data-id="${e.id}">Use this wording</button> <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`:` <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button>`}</div>`;}
+function coachBox(k,e,x){if(!x.tip&&!x.title&&!x.detail)return `<div class="hint"><b>AI:</b> ${esc(x.why||(x.rating==="strong"?"This one reads well.":"No changes suggested."))} <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`;return `<div class="hint"><b>AI tip:</b> ${esc(x.tip||(x.why?x.why+" ":"")+(x.rating==="strong"||!x.why?"This one reads well. A tidier version is below.":"A tidier version is below."))}${x.title||x.detail?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)"><span class="note">Tidier wording, same facts:</span><br><b style="color:var(--ink)">${esc(x.title||e.title)}</b>${(x.detail||e.detail)?" · "+esc(x.detail||e.detail):""}<br><button class="link" data-act="coUse" data-k="${k}" data-id="${e.id}">Use this wording</button> <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`:` <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button>`}</div>`;}
 function entRows(k,ph1,ph2){const L=P()[k],H=L.map(e=>{if(coachOf(e))return "";const h=entHint(k,e);return hushed(e,h)?"":h;}),cnt={};H.forEach(h=>{if(h)cnt[h]=(cnt[h]||0)+1;});const grp=Object.keys(cnt).filter(h=>cnt[h]>=3);
   return grp.map(h=>`<p class="hint" style="margin-top:10px"><b>Tip for ${cnt[h]} of these:</b> ${esc(h)}</p>`).join("")+L.map((e,i)=>{const cx=coachOf(e),hint=grp.includes(H[i])?"":H[i];
-  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${ph1}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${ph2}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
+  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${ph1}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${ph2}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${k==="education"?"":`<p class="rrow">${rateHTML(k,e)}</p>`}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
 V.profile=()=>{const p=P();const f=(l,k,ph)=>`<div class="field"><span class="lab">${l}</span><input class="in" value="${esc(p[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 const ta=(l,k,ph)=>`<div class="field"><span class="lab">${l}</span><textarea class="in" placeholder="${ph}" data-bind="${k}">${esc(p[k])}</textarea></div>`;
 const tx=(l,k,ph)=>`<div class="secH"><span class="lab a">${l}</span></div><div class="field" style="margin-top:8px"><input class="in" value="${esc(p[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 return `<h1>Write it down once.</h1><p class="sub">This is your master profile. Every CV and email is built from it, and nothing is added that you didn't write.</p>
-<div class="card" style="margin-top:26px"><span class="lab a">Already have a CV?</span><p style="margin-top:4px">Import it and we'll sort it into the boxes below for you to check. Boxes you've already filled are left alone.</p>
+${IMP?impCard():""}<div class="card" style="margin-top:26px"${IMP?" hidden":""}><span class="lab a">Already have a CV?</span><p style="margin-top:4px">Import it and we'll sort it into the boxes below for you to check. Boxes you've already filled are left alone.</p>
   <div class="row" style="margin-top:14px;gap:18px"><label class="btn small" style="cursor:pointer">Import PDF or Word file<input type="file" id="cvFile" accept=".pdf,.docx,.txt" hidden></label><button class="link m" data-act="pasteShow">or paste the text</button></div>
   <div id="pasteBox" hidden><textarea class="in" id="paste" style="margin-top:14px" placeholder="Paste the text of your CV here."></textarea><p style="margin-top:10px"><button class="btn small ghost" data-act="extract">Sort it for me</button></p></div>
   <p class="note" id="impMsg" style="margin-top:10px">PDF, Word (.docx) or plain text. The file is read in your browser${sample?", and its text is sent to Claude to sort it":momen?", and its text is sent to "+AI_NAME()+" to sort it":" and isn't uploaded"}. Scanned images can't be read.</p></div>
@@ -1089,8 +1240,8 @@ const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).len
 if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
 return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added: one full page, or two if your strongest entries need it.</p>
 <div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
-<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,contact(" · "),secs,null,!K.approved||!chg?t.marks:null)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}${(K.approved?K.snap.pages:t.pages)>1?"Two pages":"One page"} as a PDF.${Object.keys(t.marks).length&&(!K.approved||!chg)?" ↑ moved up · ✎ reworded for this CV · ⇅ reordered for this field.":""}</p>${statLine(cvStats(cvKey(c)))?`<p class="note">${statLine(cvStats(cvKey(c)))}</p>`:""}</div>
-<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}${(()=>{const lk=looksFor(c),n=lk.filter(x=>x.by).length;return `<div class="bgrp looks" style="margin:0 0 18px"><b>What ${esc(t.a.label.replace(/y$/,"ie"))}s look for</b> <span class="note">${n} of ${lk.length} on your CV</span>${lk.map(x=>x.by?`<p class="ok">✓ ${esc(x.l)}: <i>${esc(x.by)}</i></p>`:`<p class="no">○ ${esc(x.l)}<span class="note"> ${esc(x.tip)}</span></p>`).join("")}<p class="note" style="margin-top:6px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>`;})()}<h2>What changed</h2>
+<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark st-${t.st.k}" style="--cvacc:${t.st.acc}">${cvHTML(p.name,t.st.linkFirst?[...myLinks(),p.email,p.phone].filter(Boolean).join(" · "):contact(" · "),secs,null,!K.approved||!chg?t.marks:null,t.st)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}${(K.approved?K.snap.pages:t.pages)>1?"Two pages":"One page"} as a PDF. ${esc(t.st.n)} layout: ${esc(t.st.why)}.${Object.keys(t.marks).length&&(!K.approved||!chg)?" ↑ moved up · ✎ reworded for this CV · ⇅ reordered for this field.":""}</p>${statLine(cvStats(cvKey(c)))?`<p class="note">${statLine(cvStats(cvKey(c)))}</p>`:""}</div>
+<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>${K.snap.v?"Your profile has changed since you saved this CV.":"The CV builder has improved since you saved this CV."}</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}${(()=>{const lk=looksFor(c),n=lk.filter(x=>x.by).length;return `<div class="bgrp looks" style="margin:0 0 18px"><b>What ${esc(t.a.label.replace(/y$/,"ie"))}s look for</b> <span class="note">${n} of ${lk.length} on your CV</span>${lk.map(x=>x.by?`<p class="ok">✓ ${esc(x.l)}: <i>${esc(x.by)}</i></p>`:`<p class="no">○ ${esc(x.l)}<span class="note"> ${esc(x.tip)}</span></p>`).join("")}<p class="note" style="margin-top:6px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>`;})()}${ai()?revBox(c,t):""}<h2>What changed</h2>
   ${K.stmt&&K.stmt.from===(p.statement||"").trim()&&K.stmt.use===null?`<div class="bgrp" style="margin:0 0 16px"><b>Personal statement, adjusted for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}</b><p style="margin-top:6px">${esc(K.stmt.t)}</p><p class="note" style="margin-top:4px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
   ${K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()?`<p><b>Statement adjusted.</b> Using the AI version on this CV. <button class="link" data-act="stNo" data-id="${c.id}">Go back to mine</button></p>`:""}
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
@@ -1305,7 +1456,7 @@ window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;const h=LINKS.includes(t.dataset.bind)&&$("#lh-"+t.dataset.bind);if(h){const m=linkBad(t.dataset.bind,t.value);h.textContent=m;h.hidden=!m;}
     const HF={statement:stHint,skills:skHint,soft:sfHint}[t.dataset.bind],hh=HF&&$("#h-"+t.dataset.bind);if(hh){const m=HF(t.value);hh.innerHTML=m?"<b>Tip:</b> "+esc(m):"";hh.hidden=!m;}}
-  else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;const h=$("#h-"+id);if(h&&!coachOf(en)){const m=entHint(k,en),v=hushed(en,m)?"":m;h.innerHTML=tipHTML(id,v);h.hidden=!v;}}}
+  else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;const h=$("#h-"+id);if(h&&!coachOf(en)){const m=entHint(k,en),v=hushed(en,m)?"":m;h.innerHTML=tipHTML(id,v);h.hidden=!v;}const rt=$("#rt-"+id);if(rt){const R2=rateOf(k,en);rt.className="rate r-"+(R2.r||"none");rt.textContent=R2.r?RATEL[R2.r]+(R2.ai?" · AI":""):"";rt.hidden=!R2.r;rt.title=R2.why||"";}}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
   else if(t.dataset.shared){S.shared=t.value;S.list.forEach(id=>{const A=app(id);if(!A.why.trim())A.mailOk=false;});save();}
   else if(t.dataset.app){const A=app(S.sel);A[t.dataset.app]=t.value;if(t.dataset.app==="subject")A.edited=true;if(t.dataset.app!=="to")A.mailOk=false;if(t.dataset.redraft&&!A.edited){const d=draft(co(S.sel));A.body=d.body;const bx=$("#body");if(bx)bx.value=d.body;}save();}
@@ -1315,6 +1466,8 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
+  else if(t.dataset.imv&&IMP){const [k,i]=t.dataset.imv.split("."),x=IMP.j[k].splice(+i,1)[0];if(x)(IMP.j[t.value]=IMP.j[t.value]||[]).push(x);render();}
+  else if(t.dataset.iml&&IMP&&t.value){const l=IMP.left.splice(+t.dataset.iml,1)[0];if(l)(IMP.j[t.value]=IMP.j[t.value]||[]).push(splitEnt(l));render();}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
@@ -1324,6 +1477,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
   switch(a){
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
+    case "impOk":impApply();return;
+    case "impNo":IMP=null;break;
+    case "impDel":if(IMP)IMP.j[d.k].splice(+d.i,1);break;
+    case "impLeftDel":if(IMP)IMP.left.splice(+d.i,1);break;
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser${gdLive()?" and from your Google Drive":""}.${!gdLive()&&gdMeta().e?` Your Google Drive copy stays unless you <button class="link" data-act="gdIn">sign in</button> first.`:""} <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
     case "gSend":{if(GM.busy)return;const x=co(d.id);if(!x)return;GM.busy=true;b.disabled=true;b.textContent="Sending…";const e2=await gmSend(x);GM.busy=false;if(e2){toast(e2);render();return;}toast("Sent from your Gmail. It's in your tracker.");retrain();render();return;}
@@ -1341,7 +1498,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
-    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":IMP=null;await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
@@ -1381,6 +1538,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
     case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
+    case "review":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiReview(x);render();if(m){const rm=$("#revMsg");if(rm)rm.textContent=m;else toast(m);}return;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
     case "sgNo":{const K=cvSt(co(d.id));(K.sugg||[]).splice(+d.i,1);break;}
@@ -1402,7 +1560,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "sdUse":{if(S.stDraft){P().statement=S.stDraft.t;S.stDraft=null;scoreDirty=true;}break;}
     case "sdNo":S.stDraft=null;break;
     case "check":{const out=$("#aiCheck");out.textContent="Reading your entries…";b.disabled=true;const cr=await aiCoach();b.disabled=false;
-      if(cr.msg){out.textContent=cr.msg;return;}if(!cr.fail){save();render();const o2=$("#aiCheck");if(o2)o2.textContent=(cr.n?`AI left ${cr.n} tip${cr.n>1?"s":""} under your entries above. Use or dismiss each one.`:"Your entries already read well. Nothing to add.")+(cr.st?"\n\nPersonal statement: "+cr.st:"");return;}const p=P(),ent=JSON.stringify({statement:p.statement,objective:p.objective,projects:p.projects,experience:p.experience,achievements:p.awards,leadership:p.leadership,community:p.community,skills:p.skills});const r=!sample?await momenTask("whats_missing",ent):await ask(`You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.\n\n${ent}`,{modelTier:"quick"});out.textContent=r||"";return;}
+      if(cr.msg){out.textContent=cr.msg;return;}if(!cr.fail){save();render();const o2=$("#aiCheck");if(o2)o2.textContent=((cr.cnt&&cr.cnt.strong+cr.cnt.ok+cr.cnt.weak)?`${cr.cnt.strong} strong, ${cr.cnt.ok} could be stronger, ${cr.cnt.weak} need${cr.cnt.weak===1?"s":""} work. `:"")+(cr.n?`AI left ${cr.n} tip${cr.n>1?"s":""} under your entries above. Use or dismiss each one.`:"Your entries already read well. Nothing to add.")+(cr.st?"\n\nPersonal statement: "+cr.st:"");return;}const p=P(),ent=JSON.stringify({statement:p.statement,objective:p.objective,projects:p.projects,experience:p.experience,achievements:p.awards,leadership:p.leadership,community:p.community,skills:p.skills});const r=!sample?await momenTask("whats_missing",ent):await ask(`You are helping a Singapore secondary or JC student strengthen a CV. Below are their entries. For up to 5 entries that are thin, ask ONE short follow-up question each (for example "how many users?" or "what did you personally build?"). Never suggest facts, numbers or skills. Never rewrite the entries. Plain text, one line per question, starting with the entry title.\n\n${ent}`,{modelTier:"quick"});out.textContent=r||"";return;}
     case "aiWhy":{const out=$("#aiWhy");out.textContent="Thinking…";const top=listed().slice(0,5);const r=await askJSON(`A student has this profile: ${JSON.stringify({interests:P().interests.map(i=>IND[i]),skills:P().skills,projects:P().projects.map(x=>x.title+": "+x.detail)})}. Here are 5 companies from our table: ${JSON.stringify(top.map(x=>({id:x.id,name:x.name,type:TYPE[x.type],field:IND[x.ind],note:x.note})))}. For each id give one short sentence on why it could suit this student, using ONLY the fields given. Do not state anything about a company that is not in its fields. Return JSON: {"<id>":"reason"}.`);
       if(r){out.textContent=top.filter(x=>typeof r[x.id]==="string").map(x=>x.name+": "+r[x.id]).join("\n\n")||"No explanation came back.";}else out.textContent="";return;}
     case "aiCv":{const out=$("#aiCv");out.textContent="Reading…";const t=tailor(c);const r=await ask(`A student is sending this CV (two pages at most) to ${c.name} (${TYPE[c.type]}, ${IND[c.ind]}). Give at most 4 short wording tips, each quoting the line it applies to. You may suggest clearer or shorter phrasing of what is already there. Never add facts, numbers, tools or skills, and never claim anything about the company. Plain text.\n\n${JSON.stringify(t.secs.map(s=>({section:SECL[s.k],lines:s.items.map(x=>x.title+": "+x.detail)})))}`,{modelTier:"quick"});out.textContent=r||"";return;}
