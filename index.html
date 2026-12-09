@@ -1279,7 +1279,7 @@ function gdAcct(){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";
   return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?"Reconnect Google Drive":"Sign in with Google"}</button>`;}
 function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button>`
   :`<button class="btn small ghost" data-act="gdIn" style="margin-right:12px">Sign in with Google</button>Save your progress to your own Google Drive and carry on from any device. Only this app's file is saved there, and we never see it.`}</p>${GD.err&&!gdLive()?`<p class="note" style="color:var(--acc)">${esc(GD.err)}</p>`:""}`;}
-/* Sign-in step after "Start" on the home page (once; Skip is remembered in S.hush.gdStart). Afterwards the top-right corner
+/* Sign-in step after "Start" on the home page (every time while not signed in). Afterwards the top-right corner
    keeps a "Sign in with Google" button, and the Send and Selected pages prompt for it. */
 let GD_START=false;
 const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="card" data-act="noop"><span class="lab a">Before you start</span><h2 style="margin-top:10px">Save your progress with Google?</h2>
@@ -1325,9 +1325,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
-    case "startGo":e.preventDefault();if(!gdOn()||gdLive()||S.hush.gdStart){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
+    case "startGo":e.preventDefault();if(!gdOn()||gdLive()){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
     case "startIn":if(GD.busy)return;await gdSignIn();if(gdLive()){GD_START=false;location.hash="#profile";}else render();return;
-    case "startSkip":GD_START=false;GD.err="";S.hush.gdStart=1;save();location.hash="#profile";return;
+    case "startSkip":GD_START=false;GD.err="";location.hash="#profile";return;
     case "startX":if(e.target!==b)return;GD_START=false;render();return;
     case "noop":return;
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
