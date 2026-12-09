@@ -1,8 +1,21 @@
-# Sending from Gmail (optional)
+# Google sign-in: Gmail sending and Google Drive saving (optional)
 
 With this set up, a student can press **Send now from my Gmail** on an approved email. The page sends it from their own Gmail account with their saved CV attached as a PDF, and logs it in the tracker. Without it, the app works as before: **Open in Gmail** and attach the CV by hand.
 
-## How it works
+Both features use the same Google Cloud project and Client ID (`GMAIL_CLIENT_ID` in `index.html`).
+
+## Saving to Google Drive
+
+A **Sign in with Google** button on the home page and in the top bar saves the student's progress (profile, CVs, emails, tracker) to their own Google Drive, so they can carry on from any device.
+
+- Scope `drive.appdata` (plus `openid email`, to show who is signed in). The app can only see its own hidden file, `internship-finder.json`, in the student's Drive, never their other files. You (the site owner) never get a copy: there is no server.
+- It saves 3 seconds after each change. On sign-in: with no Drive copy it uploads this browser's; if this browser is empty it loads the Drive copy; if both hold different progress (and Drive changed since this browser last synced) the student chooses which to keep.
+- The token lives in memory for about an hour. After a reload or when it runs out, the top bar shows **Reconnect Google Drive** (browsers block sign-in pop-ups that open by themselves). Until then changes are still saved in the browser.
+- **Delete my data** also deletes the Drive file when signed in, and **Sign out** leaves both copies in place.
+
+Extra setup: in **APIs & Services → Library** enable **Google Drive API**, and under **Data access** add the scopes `https://www.googleapis.com/auth/drive.appdata`, `openid` and `.../auth/userinfo.email`.
+
+## How Gmail sending works
 
 - The page uses Google Identity Services in the browser (no backend). It asks only for the `gmail.send` scope: it can send mail, but can't read, list or delete anything in the inbox.
 - The access token is kept in memory for the visit (about an hour) and is never saved. **Disconnect** and **Delete my data** revoke it.

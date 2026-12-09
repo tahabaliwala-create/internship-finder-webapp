@@ -22,6 +22,8 @@ a{color:inherit}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:26px 0 30px;gap:16px}
 .brand{font-size:22px;text-decoration:none}
 nav.steps{display:flex;gap:28px}
+.acct{display:flex;gap:12px;align-items:center;font-size:14px;white-space:nowrap}.acct:empty{display:none}.acct .who{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.gdbar{border:1px solid var(--acc);padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}
 nav.steps a{text-decoration:none;color:var(--mute);font-size:16px;padding-bottom:5px;border-bottom:3px solid transparent;white-space:nowrap}
 nav.steps a.on{color:var(--ink);font-weight:600;border-color:var(--acc)}
 .sub{color:var(--mute);margin-top:8px}
@@ -171,6 +173,7 @@ nav.bot{display:none}
 @media(max-width:900px){
   .hero,.two,.three,.mail,.pgrid{grid-template-columns:1fr}
   nav.steps{display:none}
+  .acct .who{max-width:140px}
   header.top{padding:18px 0 22px}
   nav.bot{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);z-index:20}
   nav.bot a{text-decoration:none;text-align:center;padding:8px 0 10px;font-size:11.5px;color:var(--mute);border-top:3px solid transparent;margin-top:-2px}
@@ -202,6 +205,7 @@ nav.bot{display:none}
   <header class="top">
     <a class="brand" href="#home">Internship Finder</a>
     <nav class="steps" id="steps"></nav>
+    <div class="acct" id="acct"></div>
   </header>
   <div class="prog" id="progW" hidden><i id="prog"></i></div>
   <main id="app"></main>
@@ -301,9 +305,10 @@ const BASE_N=COS.length;
 /* ============ state ============ */
 const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,filt:{field:"you",sub:"",type:"",q:"",n:12}});
 let S=blank();
-try{const j=JSON.parse(localStorage.getItem("if_state_v1")||"null");if(j&&j.profile)S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));}catch(e){}
-function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}}
-S.custom.forEach(c=>COS.push(c));
+/* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
+function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{})});S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
+try{loadState(JSON.parse(localStorage.getItem("if_state_v1")||"null"));}catch(e){COS.length=BASE_N;S=blank();}
+function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}try{gdQueue();}catch(e){}}
 const P=()=>S.profile;
 const co=id=>COS.find(c=>c.id===id);
 const app=id=>S.apps[id]||(S.apps[id]={to:"",toName:"",why:"",tone:"formal",body:"",subject:"",edited:false,mailOk:false});
@@ -880,6 +885,7 @@ function nav(){
   $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
+  $("#acct").innerHTML=gdAcct();
   $("#foot").textContent=`${BASE_N} organisations on file, each from a public source. Ranked on your device from your interests and picks.`;
 }
 const V={};
@@ -889,7 +895,7 @@ V.home=()=>`
     <h1>Your first internship, start to finish.</h1>
     <p class="tag">Find the companies. Tailor the CV. Send the email. Track the replies.</p>
     <p class="lede">Write down what you've actually done, once. Pick from real Singapore companies and agencies, ranked for you. For each kind of company and industry we build a CV of up to two pages in the order they care about, and for each company we draft an email in your words. You read it, change it, press send, and we remind you when to follow up.</p>
-    <div class="row" style="margin-top:30px;gap:24px"><a class="btn" href="#profile">Make my first CV</a><a class="link" href="#companies" style="font-weight:600">Browse all ${BASE_N.toLocaleString()}</a></div>
+    <div class="row" style="margin-top:30px;gap:24px"><a class="btn" href="#profile">Make my first CV</a><a class="link" href="#companies" style="font-weight:600">Browse all ${BASE_N.toLocaleString()}</a></div>${gdHome()}
     <div class="stats">
       <div><div class="big">${BASE_N.toLocaleString()}</div><p>Singapore companies, hospitals and agencies, each from a public list.</p></div>
       <div><div class="big">2 pages</div><p>At most, per CV. We cut the weakest line, not the font size.</p></div>
@@ -1028,7 +1034,7 @@ return `<h1>Write it down once.</h1><p class="sub">This is your master profile. 
   <div class="secH"><span class="lab a">Work experience objective</span><span class="note">End of your CV</span></div><p class="note" style="margin-top:8px">You don't need to write this. Each CV gets its own, written to suit the kind of organisation and the industry it goes to. You'll see it on the CV page.</p>
   <div class="row" style="margin-top:34px"><a class="btn" href="#companies">Find my companies</a>${ai()?`<button class="btn ghost" data-act="check">Check my CV with AI</button>`:""}</div>
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
-  <p class="note" style="margin-top:26px">Saved in this browser only.${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
+  <p class="note" style="margin-top:26px">${gdLive()?"Saved in this browser and in your Google Drive.":"Saved in this browser only."}${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
 </div></div>`;};
 
 function subOpts(fld,cur){if(fld==="gov")return Object.keys(GK).map(k=>{const m=COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length;return `<option value="g:${k}"${cur==="g:"+k?" selected":""}>${GK[k]} (${m})</option>`;}).join("");const n=k=>COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1&&inField(c,fld)).length,o=k=>{const m=n(k);return m||k===cur?`<option value="${k}"${cur===k?" selected":""}>${IND[k]} (${m})</option>`:"";};
@@ -1220,7 +1226,61 @@ const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};const 
 const hKey=e=>e.className+"|"+[...document.querySelectorAll("."+String(e.className).split(" ")[0])].indexOf(e);
 function hSave(){const m={};document.querySelectorAll("#app *, nav *, header *").forEach(e=>{if(e.scrollLeft>0&&e.className)m[hKey(e)]=e.scrollLeft;});return m;}
 function hLoad(m){for(const k in m){const [c,i]=k.split("|"),e=document.querySelectorAll("."+c.split(" ")[0])[+i];if(e)e.scrollLeft=m[k];}}
-function render(){const hs=hSave();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);}
+/* ============ Google sign-in: save progress to the student's own Google Drive (optional) ============
+   Uses the same Google client ID as Gmail sending. Scope drive.appdata (plus email, to show who is signed in): the app can
+   only see its own hidden file (GD_FILE) in the student's Drive, never their other files. The whole state S is saved there
+   3 seconds after each change and loaded on sign-in. If both this browser and Drive hold different progress, the student
+   picks which to keep (GD.ask). The token lives in memory only; localStorage "if_gd" keeps just the email (as the sign-in hint)
+   and the time of the last sync. "Delete my data" deletes the Drive file too when signed in. Setup: docs/gmail-setup.md. */
+const GD_SCOPE="https://www.googleapis.com/auth/drive.appdata",GD_FILE="internship-finder.json",DRV="https://www.googleapis.com/drive/v3/files",DRVU="https://www.googleapis.com/upload/drive/v3/files";
+const GD={tok:"",exp:0,email:"",fid:"",busy:false,err:"",ask:null,t:0,at:""};
+let gdTC=null;
+const gdOn=()=>!!GMAIL_CLIENT_ID;
+const gdLive=()=>!!GD.tok&&Date.now()<GD.exp;
+function gdMeta(e,at){if(e===undefined){try{return JSON.parse(localStorage.getItem("if_gd")||"{}")||{};}catch(_){return {};}}try{localStorage.setItem("if_gd",JSON.stringify({e,at:at||""}));}catch(_){}}
+async function gdLoad(){if(!window.google||!google.accounts||!google.accounts.oauth2)await loadScript("https://accounts.google.com/gsi/client");
+  if(!gdTC)gdTC=google.accounts.oauth2.initTokenClient({client_id:GMAIL_CLIENT_ID,scope:"openid email "+GD_SCOPE,callback:()=>{}});}
+function gdConnect(){return new Promise(async(ok,no)=>{try{await gdLoad();}catch(e){return no(new Error("Google sign-in could not load here."));}
+  gdTC.callback=r=>{if(r.error)return no(new Error(r.error==="access_denied"?"You didn't allow it, so nothing is saved to Google Drive.":"Google said: "+r.error));if(!google.accounts.oauth2.hasGrantedAllScopes(r,GD_SCOPE))return no(new Error("Tick the box that lets the app save to your Google Drive."));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000-60000;ok();};
+  gdTC.error_callback=e=>no(new Error(e&&e.type==="popup_closed"?"The Google window was closed.":"The Google window was blocked. Allow pop-ups for this page."));
+  const h=gdMeta().e;gdTC.requestAccessToken(h?{prompt:"",login_hint:h}:{prompt:"select_account"});});}
+async function gdFetch(url,o={}){const r=await fetch(url,Object.assign({},o,{headers:Object.assign({Authorization:"Bearer "+GD.tok},o.headers||{})}));
+  if(r.status===401){GD.tok="";GD.exp=0;throw new Error("expired");}if(!r.ok&&r.status!==404)throw new Error("drive");return r;}
+async function gdFind(){const r=await gdFetch(DRV+"?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+encodeURIComponent(`name='${GD_FILE}'`));return ((await r.json()).files||[])[0]||null;}
+async function gdWrite(){const at=new Date().toISOString(),body=JSON.stringify({v:1,at,state:S});
+  if(GD.fid){const r=await gdFetch(DRVU+"/"+GD.fid+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body});if(r.status===404){GD.fid="";return gdWrite();}}
+  else{const bd="gd"+uid()+uid(),r=await gdFetch(DRVU+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},
+    body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GD_FILE,parents:["appDataFolder"]})}\r\n--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${bd}--`});GD.fid=(await r.json()).id;}
+  GD.at=at;gdMeta(GD.email,at);}
+const gdErr=e=>e.message==="expired"?"Your Google sign-in ran out.":e.message==="drive"?"Couldn't reach Google Drive just now.":e.message;
+function gdQueue(){if(!gdLive()||GD.ask)return;clearTimeout(GD.t);GD.t=setTimeout(gdPush,3000);}
+async function gdPush(){if(!gdLive()||GD.ask)return;try{await gdWrite();GD.err="";}catch(e){GD.err=gdErr(e);}nav();}
+const hasData=s=>{const p=s.profile||{};return !!(p.name||p.statement||["education","experience","projects","awards","leadership","community"].some(k=>(p[k]||[]).length)||(s.log||[]).length||Object.keys(s.cvs||{}).length||Object.keys(s.fb||{}).length);};
+/* Sign in, then: no Drive file → save this browser's; Drive unchanged since our last sync, or same → keep this browser's;
+   this browser empty → load Drive's; otherwise ask which to keep. */
+async function gdSignIn(){if(GD.busy)return;GD.busy=true;GD.err="";nav();
+  try{await gdConnect();
+    try{GD.email=(await (await gdFetch("https://www.googleapis.com/oauth2/v3/userinfo")).json()).email||"";}catch(_){}
+    const m=gdMeta(),f=await gdFind();GD.fid=f?f.id:"";gdMeta(GD.email,m.at);
+    if(!f){await gdWrite();toast("Signed in. Your progress now saves to your Google Drive");}
+    else{const j=await (await gdFetch(DRV+"/"+f.id+"?alt=media")).json(),st=j&&j.state;GD.at=j&&j.at||"";
+      if(!st||!hasData(st)||(m.at&&m.at===j.at&&m.e===GD.email)||JSON.stringify(st)===JSON.stringify(S)){await gdWrite();toast("Signed in. Saving to your Google Drive");}
+      else if(!hasData(S)){loadState(st);retrain();gdMeta(GD.email,GD.at);try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(_){}toast("Loaded your saved progress");}
+      else GD.ask={state:st,at:GD.at||f.modifiedTime};}
+  }catch(e){GD.err=gdErr(e);}
+  GD.busy=false;render();}
+function gdOff(){try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok,()=>{});}catch(_){}clearTimeout(GD.t);Object.assign(GD,{tok:"",exp:0,email:"",fid:"",err:"",ask:null});try{localStorage.removeItem("if_gd");}catch(_){}}
+/* "Delete my data": removes the Drive file too when signed in, then signs out */
+async function gdWipe(){if(gdLive()){try{const f=GD.fid?{id:GD.fid}:await gdFind();if(f)await gdFetch(DRV+"/"+f.id,{method:"DELETE"});}catch(_){}}gdOff();}
+const gdWhen=t=>{const d=new Date(t);return isNaN(d)?"earlier":d.toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});};
+function gdAcct(){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";if(GD.busy)return `<span class="who">Connecting to Google…</span>`;
+  if(gdLive())return GD.err?`<span class="who" title="${esc(GD.err)}">Not saved to Drive</span><button class="link" data-act="gdIn">Try again</button>`:`<span class="who" title="Saving to the Google Drive of ${esc(GD.email)}">✓ Saved to Google Drive</span><button class="link" data-act="gdOut">Sign out</button>`;
+  return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?"Reconnect Google Drive":"Sign in with Google"}</button>`;}
+function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button>`
+  :`<button class="btn small ghost" data-act="gdIn" style="margin-right:12px">Sign in with Google</button>Save your progress to your own Google Drive and carry on from any device. Only this app's file is saved there, and we never see it.`}</p>${GD.err&&!gdLive()?`<p class="note" style="color:var(--acc)">${esc(GD.err)}</p>`:""}`;}
+function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
+  if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
+function render(){const hs=hSave();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -1247,14 +1307,18 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
-    case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser. <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
+    case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser${gdLive()?" and from your Google Drive":""}.${!gdLive()&&gdMeta().e?` Your Google Drive copy stays unless you <button class="link" data-act="gdIn">sign in</button> first.`:""} <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
     case "gSend":{if(GM.busy)return;const x=co(d.id);if(!x)return;GM.busy=true;b.disabled=true;b.textContent="Sending…";const e2=await gmSend(x);GM.busy=false;if(e2){toast(e2);render();return;}toast("Sent from your Gmail. It's in your tracker.");retrain();render();return;}
     case "gAllAsk":GM.ask=true;break;
     case "gAllNo":GM.ask=false;break;
     case "gAll":{if(GM.busy)return;GM.ask=false;GM.busy=true;b.disabled=true;let k=0,err="";const ids=S.list.slice();for(const id of ids){const x=co(id);if(!x||viaForm(x))continue;const A=ensureDraft(x);if(!(cvSt(x).approved&&A.mailOk&&A.to.trim()))continue;b.textContent=`Sending ${k+1}…`;err=await gmSend(x);if(err)break;k++;await new Promise(r=>setTimeout(r,1500));}
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
-    case "wipe":try{localStorage.removeItem("if_notask");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "gdIn":await gdSignIn();return;
+    case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
+    case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
+    case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
+    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
