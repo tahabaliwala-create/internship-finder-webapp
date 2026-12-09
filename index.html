@@ -22,6 +22,8 @@ a{color:inherit}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:26px 0 30px;gap:16px}
 .brand{font-size:22px;text-decoration:none}
 nav.steps{display:flex;gap:28px}
+#acct{display:none}
+@media(max-width:1180px){nav.steps{gap:18px}header.top{gap:12px}}
 .acct{display:flex;gap:12px;align-items:center;font-size:14px;white-space:nowrap}.acct:empty{display:none}.acct .who{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .gdmod{position:fixed;inset:0;background:rgba(43,27,20,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.gdmod .card{max-width:470px;width:100%;box-shadow:0 20px 50px -20px rgba(43,27,20,.6)}
 .gdbar{border:1px solid var(--acc);padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}
@@ -174,6 +176,7 @@ nav.bot{display:none}
 @media(max-width:900px){
   .hero,.two,.three,.mail,.pgrid{grid-template-columns:1fr}
   nav.steps{display:none}
+  #acct{display:flex}#acct:empty{display:none}
   .acct .who{max-width:140px}
   header.top{padding:18px 0 22px}
   nav.bot{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);z-index:20}
@@ -883,7 +886,7 @@ async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textConten
 const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"||h==="cvs"?h:"home";};
 function nav(){
   const r=route();
-  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" data-act="startGo" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"");
+  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" data-act="startGo" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"")+(gdOn()?`<span class="acct">${gdAcct(1)}</span>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
   $("#acct").innerHTML=gdAcct();
@@ -1274,9 +1277,9 @@ function gdOff(){try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.t
 /* "Delete my data": removes the Drive file too when signed in, then signs out */
 async function gdWipe(){if(gdLive()){try{const f=GD.fid?{id:GD.fid}:await gdFind();if(f)await gdFetch(DRV+"/"+f.id,{method:"DELETE"});}catch(_){}}gdOff();}
 const gdWhen=t=>{const d=new Date(t);return isNaN(d)?"earlier":d.toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});};
-function gdAcct(){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";if(GD.busy)return `<span class="who">Connecting to Google…</span>`;
-  if(gdLive())return GD.err?`<span class="who" title="${esc(GD.err)}">Not saved to Drive</span><button class="link" data-act="gdIn">Try again</button>`:`<span class="who" title="Saving to the Google Drive of ${esc(GD.email)}">✓ Saved to Google Drive</span><button class="link" data-act="gdOut">Sign out</button>`;
-  return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?"Reconnect Google Drive":"Sign in with Google"}</button>`;}
+function gdAcct(sh){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";if(GD.busy)return `<span class="who">Connecting to Google…</span>`;
+  if(gdLive())return GD.err?`<span class="who" title="${esc(GD.err)}">Not saved to Drive</span><button class="link" data-act="gdIn">Try again</button>`:`<span class="who" title="Saving to the Google Drive of ${esc(GD.email)}">✓ ${sh?"Saved":"Saved to Google Drive"}</span><button class="link" data-act="gdOut">Sign out</button>`;
+  return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?(sh?"Reconnect":"Reconnect Google Drive"):(sh?"Sign in":"Sign in with Google")}</button>`;}
 function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button>`
   :`<button class="btn small ghost" data-act="gdIn" style="margin-right:12px">Sign in with Google</button>Save your progress to your own Google Drive and carry on from any device. Only this app's file is saved there, and we never see it.`}</p>${GD.err&&!gdLive()?`<p class="note" style="color:var(--acc)">${esc(GD.err)}</p>`:""}`;}
 /* Sign-in step after "Start" on the home page (every time while not signed in). Afterwards the top-right corner
