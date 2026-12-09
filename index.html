@@ -23,6 +23,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;padding
 .brand{font-size:22px;text-decoration:none}
 nav.steps{display:flex;gap:28px}
 .acct{display:flex;gap:12px;align-items:center;font-size:14px;white-space:nowrap}.acct:empty{display:none}.acct .who{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.gdmod{position:fixed;inset:0;background:rgba(43,27,20,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.gdmod .card{max-width:470px;width:100%;box-shadow:0 20px 50px -20px rgba(43,27,20,.6)}
 .gdbar{border:1px solid var(--acc);padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}
 nav.steps a{text-decoration:none;color:var(--mute);font-size:16px;padding-bottom:5px;border-bottom:3px solid transparent;white-space:nowrap}
 nav.steps a.on{color:var(--ink);font-weight:600;border-color:var(--acc)}
@@ -882,7 +883,7 @@ async function importFile(f){if(!f)return;const m=$("#impMsg");if(m)m.textConten
 const route=()=>{const h=location.hash.replace("#","");return ROUTES.includes(h)||h==="batch"||h==="cvs"?h:"home";};
 function nav(){
   const r=route();
-  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"");
+  $("#steps").innerHTML=r==="home"?`<a href="#home" class="on">How it works</a><a href="#tracker">Tracker</a><a class="btn small" data-act="startGo" style="color:#fff;border-bottom:1px solid var(--acc);padding:9px 20px" href="#profile">Start</a>`:ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}">${i+1} ${RL[k]}</a>`).join("")+(S.list.length?`<a href="#batch" class="${r==="batch"?"on":""}">Selected (${S.list.length})</a>`:"")+(savedCVs().length?`<a href="#cvs" class="${r==="cvs"?"on":""}">My CVs (${savedCVs().length})</a>`:"");
   $("#bot").innerHTML=ROUTES.map((k,i)=>`<a href="#${k}" class="${k===r?"on":""}"><b>${i+1}</b>${RL[k]}</a>`).join("");
   const ix=ROUTES.indexOf(r);$("#progW").hidden=ix<0;if(ix>=0)$("#prog").style.width=((ix+1)/6*100)+"%";
   $("#acct").innerHTML=gdAcct();
@@ -895,7 +896,7 @@ V.home=()=>`
     <h1>Your first internship, start to finish.</h1>
     <p class="tag">Find the companies. Tailor the CV. Send the email. Track the replies.</p>
     <p class="lede">Write down what you've actually done, once. Pick from real Singapore companies and agencies, ranked for you. For each kind of company and industry we build a CV of up to two pages in the order they care about, and for each company we draft an email in your words. You read it, change it, press send, and we remind you when to follow up.</p>
-    <div class="row" style="margin-top:30px;gap:24px"><a class="btn" href="#profile">Make my first CV</a><a class="link" href="#companies" style="font-weight:600">Browse all ${BASE_N.toLocaleString()}</a></div>${gdHome()}
+    <div class="row" style="margin-top:30px;gap:24px"><a class="btn" href="#profile" data-act="startGo">Make my first CV</a><a class="link" href="#companies" style="font-weight:600">Browse all ${BASE_N.toLocaleString()}</a></div>${gdHome()}
     <div class="stats">
       <div><div class="big">${BASE_N.toLocaleString()}</div><p>Singapore companies, hospitals and agencies, each from a public list.</p></div>
       <div><div class="big">2 pages</div><p>At most, per CV. We cut the weakest line, not the font size.</p></div>
@@ -915,7 +916,7 @@ V.home=()=>`
   </div>
 </section>
 <section style="margin-top:56px"><h2>Or start with a field.</h2>
-<div class="tiles">${["tech","fin","med","eng"].map(k=>`<button class="tile" style="--fc:${FIELD[k].c}" data-act="goField" data-k="${k}"><b>${FIELD[k].l}</b><span>${COS.filter(c=>inField(c,k)).length} places to write to →</span></button>`).join("")}</div></section>`;
+<div class="tiles">${["tech","fin","med","eng"].map(k=>`<button class="tile" style="--fc:${FIELD[k].c}" data-act="goField" data-k="${k}"><b>${FIELD[k].l}</b><span>${COS.filter(c=>inField(c,k)).length} places to write to →</span></button>`).join("")}</div></section>${gdStart()}`;
 
 const ADDL={education:"a school",experience:"an experience",awards:"an achievement or programme",leadership:"a role or CCA",community:"community service",projects:"a project"};
 /* Profile hints: read title + detail together and name the first thing missing (link only, tools only, no action, no result) */
@@ -1278,7 +1279,16 @@ function gdAcct(){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";
   return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?"Reconnect Google Drive":"Sign in with Google"}</button>`;}
 function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button>`
   :`<button class="btn small ghost" data-act="gdIn" style="margin-right:12px">Sign in with Google</button>Save your progress to your own Google Drive and carry on from any device. Only this app's file is saved there, and we never see it.`}</p>${GD.err&&!gdLive()?`<p class="note" style="color:var(--acc)">${esc(GD.err)}</p>`:""}`;}
+/* Sign-in step after "Start" on the home page (once; Skip is remembered in S.hush.gdStart). Afterwards the top-right corner
+   keeps a "Sign in with Google" button, and the Send and Selected pages prompt for it. */
+let GD_START=false;
+const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="card" data-act="noop"><span class="lab a">Before you start</span><h2 style="margin-top:10px">Save your progress with Google?</h2>
+  <p style="margin-top:12px;line-height:1.5">Sign in and everything you write here is saved to your own Google Drive, so you can carry on from your phone or another computer. Only this app's file is saved there, and we never see it.</p>
+  ${GD.err?`<p class="note" style="color:var(--acc);margin-top:10px">${esc(GD.err)}</p>`:""}
+  <div class="row" style="margin-top:22px;gap:14px;align-items:center"><button class="btn" data-act="startIn">${GD.busy?"Connecting…":"Sign in with Google"}</button><button class="link" data-act="startSkip">Skip for now</button></div>
+  <p class="note" style="margin-top:14px">You can sign in later from the top-right corner.</p></div></div>`:"";
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
+  if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
 function render(){const hs=hSave();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
@@ -1315,6 +1325,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
+    case "startGo":e.preventDefault();if(!gdOn()||gdLive()||S.hush.gdStart){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
+    case "startIn":if(GD.busy)return;await gdSignIn();if(gdLive()){GD_START=false;location.hash="#profile";}else render();return;
+    case "startSkip":GD_START=false;GD.err="";S.hush.gdStart=1;save();location.hash="#profile";return;
+    case "startX":if(e.target!==b)return;GD_START=false;render();return;
+    case "noop":return;
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
