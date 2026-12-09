@@ -1249,14 +1249,19 @@ function gdConnect(){return new Promise(async(ok,no)=>{try{await gdLoad();}catch
   gdTC.error_callback=e=>no(new Error(e&&e.type==="popup_closed"?"The Google window was closed.":"The Google window was blocked. Allow pop-ups for this page."));
   const h=gdMeta().e;gdTC.requestAccessToken(h?{prompt:"",login_hint:h}:{prompt:"select_account"});});}
 async function gdFetch(url,o={}){const r=await fetch(url,Object.assign({},o,{headers:Object.assign({Authorization:"Bearer "+GD.tok},o.headers||{})}));
-  if(r.status===401){GD.tok="";GD.exp=0;throw new Error("expired");}if(!r.ok&&r.status!==404)throw new Error("drive");return r;}
+  if(r.status===401){GD.tok="";GD.exp=0;throw new Error("expired");}
+  if(!r.ok&&r.status!==404){let m="",why="";try{const j=(await r.json()).error||{};m=j.message||"";why=JSON.stringify(j);}catch(_){}
+    if(/SERVICE_DISABLED|accessNotConfigured|has not been used|is disabled/i.test(why))throw new Error("Google Drive isn't switched on for this app yet (the site owner needs to enable the Google Drive API).");
+    if(/insufficient|scope/i.test(why))throw new Error("Google didn't give permission to save to Drive. Sign out, sign in again and tick the Google Drive box.");
+    if(/storageQuota|quota/i.test(why))throw new Error("Your Google Drive is full, so nothing could be saved there.");
+    throw new Error("drive:"+r.status+(m?": "+m:""));}return r;}
 async function gdFind(){const r=await gdFetch(DRV+"?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+encodeURIComponent(`name='${GD_FILE}'`));return ((await r.json()).files||[])[0]||null;}
 async function gdWrite(){const at=new Date().toISOString(),body=JSON.stringify({v:1,at,state:S});
   if(GD.fid){const r=await gdFetch(DRVU+"/"+GD.fid+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body});if(r.status===404){GD.fid="";return gdWrite();}}
   else{const bd="gd"+uid()+uid(),r=await gdFetch(DRVU+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},
     body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GD_FILE,parents:["appDataFolder"]})}\r\n--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${bd}--`});GD.fid=(await r.json()).id;}
   GD.at=at;gdMeta(GD.email,at);}
-const gdErr=e=>e.message==="expired"?"Your Google sign-in ran out.":e.message==="drive"?"Couldn't reach Google Drive just now.":e.message;
+const gdErr=e=>e.message==="expired"?"Your Google sign-in ran out.":/^drive:/.test(e.message)?"Couldn't save to Google Drive ("+e.message.slice(6)+").":/fetch|network/i.test(e.message)?"Couldn't reach Google Drive. Check your internet connection.":e.message;
 function gdQueue(){if(!gdLive()||GD.ask)return;clearTimeout(GD.t);GD.t=setTimeout(gdPush,3000);}
 async function gdPush(){if(!gdLive()||GD.ask)return;try{await gdWrite();GD.err="";}catch(e){GD.err=gdErr(e);}nav();}
 const hasData=s=>{const p=s.profile||{};return !!(p.name||p.statement||["education","experience","projects","awards","leadership","community"].some(k=>(p[k]||[]).length)||(s.log||[]).length||Object.keys(s.cvs||{}).length||Object.keys(s.fb||{}).length);};
