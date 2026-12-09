@@ -1139,7 +1139,7 @@ const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body
    With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
    "Delete my data". Nothing is sent without a press on Send. The daily cap of 10 still applies. Setup: docs/gmail-setup.md. */
-const GMAIL_CLIENT_ID="";
+const GMAIL_CLIENT_ID="1004374665541-b05665egnpt4vndaauigjpkj42nd16cq.apps.googleusercontent.com";
 const GM={tok:"",exp:0,busy:false,ask:false,err:""};
 const gmOn=()=>!!GMAIL_CLIENT_ID&&!GM.err;
 const gmLive=()=>GM.tok&&Date.now()<GM.exp;
