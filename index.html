@@ -1879,7 +1879,8 @@ function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hin
   again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
   row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
   if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
-  if(h==="ok")return B("Microphone allowed. Tap the mic and start talking.");
+  if(h==="ask1")return B(`<b>Safari will ask to use your microphone.</b> Choose <b>Allow</b>, then tap the mic again to start talking. We only listen while the mic is on, and nothing is recorded.`);
+  if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
   if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
   if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}`);
   if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}`);
@@ -1947,22 +1948,31 @@ async function voSort(){talkStop();const s=VO.s,txt=cleanSpeech(VO.t);if(words(t
   if(!VO.s)return;const L=P()[s];VO.ids=E.map(e=>{const id=uid();L.push({id,title:digitNums(String(e.title||"").trim()),detail:digitNums(String(e.detail||"").trim())});return id;});
   VO.how=how;VO.step="done";scoreDirty=true;save();render();}
 
-function talkStop(){TALK.on=false;TALK.live=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
+function talkStop(){TALK.on=false;TALK.live=false;clearInterval(TALK.tm);try{if(TALK.rec){TALK.rec.flush(true);TALK.rec.stop();}}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
 function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   if(window.top!==window){const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature("microphone")){micHelp("frame");return;}}catch(e){}}
   if(!window.isSecureContext){micHelp("insecure");return;}
+  /* Safari: speech recognition often fails with not-allowed and no prompt until the site has the microphone. So the first tap
+     asks for the microphone itself (getUserMedia, called inside the tap so Safari shows its Allow prompt), and the next tap starts
+     listening in a fresh tap (awaiting the prompt and then starting made Safari refuse the speech request) */
+  if(isSafari()&&MIC.st!=="granted"&&!MIC.gum&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){MIC.gum=1;micHelp("ask1");
+    navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":"error");});return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
   r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
   if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
   r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
-  r.onresult=e=>{let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
-    if(fin.trim()&&TALK.sink)TALK.sink(fin.trim());
-    else if(fin.trim()){const o=S.ob,f=schoolFix(fin.trim());let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();}
+  /* Safari often never marks words final while listening continuously, so the latest unfinished words (r.pend) are kept when
+     listening stops or ends (flush), and the recogniser is then ignored (r.done) so a late final result isn't added twice */
+  const sk=TALK.sink,put=t=>{if(sk){sk(t);return;}const o=S.ob,f=schoolFix(t);let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();};
+  r.pend="";r.flush=done=>{if(r.done)return;const t=r.pend.trim();r.pend="";if(done)r.done=true;if(t)put(t);};
+  r.onresult=e=>{if(r.done)return;let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
+    if(fin.trim()){r.pend="";put(fin.trim());}
+    r.pend=inter;
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
   r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
-  r.onend=()=>{if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
+  r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
   if(MIC.st!=="granted")micHelp("ask");
   TALK.live=false;try{r.start();}catch(e){micHelp("error");return;}
   TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();
