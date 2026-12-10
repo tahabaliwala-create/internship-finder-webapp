@@ -117,6 +117,79 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .ftab:hover{border-color:var(--fc)}
 .ftab.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .ftab.on span{color:var(--bg);opacity:.75}
+/* Companies page: list + details */
+.cf{padding-bottom:96px}
+.cf .sub{margin-bottom:18px}
+.cf-tabs{gap:8px;padding-bottom:12px}
+.cf-tabs .ftab{min-width:0;padding:7px 13px;border-radius:99px;display:flex;gap:7px;align-items:baseline}
+.cf-tabs .ftab b{font:500 14.5px var(--sans);display:inline}
+.cf-tabs .ftab span{font-size:12.5px}
+.cf-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.cf-q{flex:0 1 340px;min-width:180px}
+.cf-fb,.cf-sh,.cf-done{display:none!important}
+.cf-fx,.cf-fxin{display:contents}
+.cf-fx label{display:flex;align-items:center;gap:8px}.cf-fx label .lab{display:none}
+.cf-fx select{width:auto;max-width:240px}
+.cf-sp{flex:1}
+.cf-menu{position:relative}
+.cf-pop{position:absolute;right:0;top:calc(100% + 8px);width:360px;background:#262626;border:1px solid #3a3a3a;border-radius:14px;padding:10px;box-shadow:0 20px 50px #000c;z-index:70}
+.cf-ph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin:4px 8px 6px}.cf-ph span{text-transform:none;letter-spacing:0;display:block;margin-top:2px}
+.cf-mi{display:flex;width:100%;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left}
+.cf-mi em{font-style:normal;color:var(--quiet);font-size:12px;white-space:nowrap}.cf-mi:hover,.cf-mi:focus-visible{background:var(--s3)}.cf-mi:hover em{color:var(--acc)}
+.cf-sep{height:1px;background:#3a3a3a;margin:6px 0}
+.cf .subs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.cf .subs::-webkit-scrollbar{display:none}.cf .subs .chip{flex:none}
+.cf-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.cf-list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cf-lh{display:flex;gap:12px;align-items:center;padding:9px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);border-bottom:1px solid var(--line)}.cf-lh span:nth-child(2){flex:1;margin-left:46px}
+.cf-gm{background:var(--accbg);color:var(--acct);font-size:13.5px;padding:10px 14px;border-bottom:1px solid var(--line)}.cf-gm .link{font-size:13.5px}
+.cf-row{display:flex;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;outline:0}
+.cf-row:last-child{border-bottom:0}
+.cf-row:hover{background:var(--tint)}.cf-row:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.cf-row.cur{background:var(--card);box-shadow:inset 3px 0 var(--acc)}
+.cf-row.on .cf-rt b{color:var(--ink)}
+.cf-ck{flex:none;width:22px;height:22px;border:1.5px solid #5a5a5a;border-radius:6px;display:grid;place-items:center;font-size:13px;color:var(--onacc);background:none;cursor:pointer;padding:0;position:relative}
+.cf-ck::before{content:"";position:absolute;inset:-11px}
+.cf-ck.on,.cf-ck.part{background:var(--acc);border-color:var(--acc);font-weight:700}
+.cf-ck:hover{border-color:var(--acc)}
+.cf-mo{flex:none;width:34px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font:400 15px var(--serif);color:color-mix(in srgb,var(--fc,#ADADAA) 45%,#fff)}
+.cf-mo.big{width:52px;height:52px;font-size:22px;border-radius:13px}
+.cf-rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.cf-rt b{font-weight:500;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dcdcd9}
+.cf-rt span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-fit{font-size:11.5px;padding:3px 8px;border-radius:99px;white-space:nowrap;flex:none}.cf-fit.f2{background:#1d2a1f;color:var(--ok)}.cf-fit.f1{background:var(--accbg);color:var(--acct)}
+.cf-side{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;border-radius:14px}
+.cf-det{background:var(--card);border-radius:14px;padding:24px 26px;position:relative}
+.cf-x{position:absolute;right:18px;top:16px}
+.cf-dh{display:flex;gap:14px;align-items:center;padding-right:70px}.cf-dh h2{font:400 clamp(24px,2.4vw,32px)/1.08 var(--serif)}
+.cf-meta{color:var(--mute);font-size:14px;margin-top:4px}
+.cf-about{margin:18px 0 4px;line-height:1.55}
+.cf-why{background:var(--accbg);color:var(--acct);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin-top:14px}.cf-why b{display:block;color:var(--acc);font-size:12.5px;margin-bottom:3px;font-weight:600}
+.cf-dl{display:grid;grid-template-columns:96px 1fr;gap:12px 14px;font-size:14.5px;margin:20px 0}.cf-dl dt{color:var(--quiet);font-size:12.5px;padding-top:2px}.cf-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}.cf-dl .in{margin-bottom:6px}
+.cf-empty{color:var(--mute)}.cf-empty h2{font:400 26px var(--serif);color:var(--ink);margin-bottom:10px}.cf-empty p{margin-top:10px}
+.cf-tray{position:fixed;left:calc(50% + 125px);bottom:22px;transform:translateX(-50%);width:min(880px,calc(100% - 300px));background:#2b2b2b;border:1px solid #3a3a3a;border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 16px 40px #000a;z-index:50}
+.cf-stack{display:flex}.cf-stack .cf-mo{width:28px;height:28px;font-size:12px;margin-left:-8px;border:2px solid #2b2b2b}.cf-stack .cf-mo:first-child{margin-left:0}
+.cf-tt{flex:1;min-width:0;display:flex;flex-direction:column}.cf-tt b{white-space:nowrap}.cf-n{font-size:12.5px;color:var(--mute)}
+.cf-tray .btn{white-space:nowrap}
+body:has(.cf-tray) .toast{bottom:104px}
+@media(max-width:900px){
+  .cf-q{flex:1;min-width:0}
+  .cf-fb{display:inline-flex!important}
+  .cf-fx{display:none}
+  .cf-fx.open{display:flex;position:fixed;inset:0;background:#000a;z-index:90;align-items:flex-end}
+  .cf-fx.open .cf-fxin{display:flex;flex-direction:column;gap:14px;background:var(--card);border-radius:20px 20px 0 0;padding:20px 20px 30px;width:100%}
+  .cf-fx.open .cf-sh,.cf-fx.open .cf-done{display:block!important}.cf-sh{font:400 28px var(--serif)}
+  .cf-fx label{flex-direction:column;align-items:stretch;gap:6px}.cf-fx label .lab{display:block}.cf-fx select{max-width:none;width:100%}
+  .cf-sp{display:none}.cf-menu{flex:none}
+  .cf-pop{width:min(360px,calc(100vw - 40px))}.cf-pop .cf-ph:last-child{display:none}
+  body:has(.cf-tray) .toast{bottom:150px}
+  .cf-split{display:block}
+  .cf-list{border:0;border-radius:0;margin:0 -4px}.cf-lh{padding:9px 4px}.cf-row{padding:11px 4px}.cf-gm{border-radius:10px;margin-bottom:6px}
+  .cf-side{display:none}
+  .cf.has .cf-side{display:block;position:fixed;inset:0;max-height:none;z-index:85;background:var(--bg);overflow-y:auto;padding:14px 12px 120px;border-radius:0}
+  .cf-det{padding:20px 18px}
+  .cf-tray{left:12px;right:12px;width:auto;transform:none;bottom:80px;padding:10px 12px;gap:10px}.cf-hm{display:none}
+  .cf.has .cf-tray{z-index:86}
+}
 .co{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start}
 .co.pick{cursor:pointer}
 .co.pick:hover h2{color:var(--acc)}
@@ -680,7 +753,7 @@ function cvMatch(){const parts=profParts();AFF={};FAFF={};
   SIM={};LIKE={};HIDE={};if(!COS.length)return;
   if(q.size){const {acc,mx}=simTo(q);if(mx>0)COS.forEach((c,i)=>SIM[c.id]=Math.sqrt(acc[i]/mx));}
   const X=cix(),cent=ids=>{const m=new Map();ids.forEach(id=>{const i=COS.findIndex(c=>c.id===id);if(i<0)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
-  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.list,...S.log.map(l=>l.id)])],hid=Object.keys(S.fb).filter(id=>S.fb[id]<0);
+  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.log.map(l=>l.id)])],hid=Object.keys(S.fb).filter(id=>S.fb[id]<0);
   if(liked.length){const {acc,mx}=simTo(cent(liked));if(mx>0)COS.forEach((c,i)=>LIKE[c.id]=acc[i]/mx);}
   if(hid.length){const {acc,mx}=simTo(cent(hid));if(mx>0)COS.forEach((c,i)=>HIDE[c.id]=acc[i]/mx);}}
 /* Rule-based prior: stated interests first, then what the whole CV points at, then text similarity and look-alikes of picks */
@@ -1660,32 +1733,57 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"S
   const by={sm:[],lg:[],ot:[]};pool.forEach(x=>by[g(x)].push(x));const pick=[];for(const k of ["sm","lg","ot"])pick.push(...by[k].slice(0,q[k]));
   for(const k of ["sm","ot","lg"])for(const x of by[k]){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x);}
   const rank=new Map(pool.map((x,i)=>[x.id,i]));pick.sort((a,b)=>rank.get(a.id)-rank.get(b.id));const c=k=>pick.filter(x=>g(x)===k).length;return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot")};}
-V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),src=window.SOURCES,fld=f.field||"you";
+/* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
+const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0};
+function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
+const FITL=["","Good fit","Strong fit"];
+function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));if(!add.length&&!rem.length)return 0;
+  const u={add,rem,fbSet:[],fbDel:[]};add.forEach(id=>{S.list.push(id);app(id);if(hand&&S.fb[id]!==1){S.fb[id]=1;u.fbSet.push(id);}});
+  rem.forEach(id=>{if(S.fb[id]===1){delete S.fb[id];u.fbDel.push(id);}});if(rem.length)S.list=S.list.filter(id=>!rem.includes(id));
+  CF.undo.push(u);if(CF.undo.length>30)CF.undo.shift();if(u.fbSet.length||u.fbDel.length)CF.dirty=1;return add.length+rem.length;}
+function slUndo(){const u=CF.undo.pop();if(!u)return;S.list=S.list.filter(id=>!u.add.includes(id));u.fbSet.forEach(id=>{if(S.fb[id]===1)delete S.fb[id];});u.rem.forEach(id=>{if(!S.list.includes(id))S.list.push(id);});u.fbDel.forEach(id=>S.fb[id]=1);if(u.fbSet.length||u.fbDel.length)CF.dirty=1;}
+function cfCost(ids){const k=new Set();ids.forEach(id=>{const c=co(id);if(!c)return;const K=S.cvs[cvKey(c)];if(!(K&&K.approved))k.add(cvKey(c));});return {n:ids.length,cv:k.size,d:Math.ceil(ids.length/10)};}
+const pl=(n,w,ws)=>n+" "+(n===1?w:ws||w+"s");
+function cfIds(k){const f=S.filt,L=listed(),show=L.slice(0,f.n),no=x=>!S.list.includes(x.id),id=x=>x.id;
+  if(k.startsWith("top"))return topMix(+k.slice(3)).pick.map(id);
+  return ({strong:L.filter(x=>no(x)&&fitOf(x)===2),shown:show.filter(no),small:show.filter(x=>no(x)&&"SM".includes(x.type)),all:L.filter(no),unshown:show.filter(x=>!no(x))})[k].map(id);}
+function cfMenu(){const f=S.filt,L=listed(),show=L.slice(0,f.n),sub=f.sub?(f.sub.startsWith("g:")?GK[f.sub.slice(2)]:IND[f.sub]):"";
+  const it=(k,l)=>{const ids=cfIds(k);if(!ids.length)return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
+  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown"),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
+  const un=it("unshown","Unselect the ones shown");
+  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at 10 a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
+function cfTray(){const ids=S.list.filter(id=>co(id)),n=ids.length,u=CF.undo.length;if(!n&&!u)return "";const x=cfCost(ids);
+  return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
+function cfDet(c){if(!c)return `<div class="cf-det cf-empty"><h2>Tap a name to see more.</h2><p>Each organisation shows what it does, why it fits you, its website and where it was listed. Tick the box beside a name to select it, as many as you like, then make all their CVs and emails together.</p><p class="note">Keys: ↑ ↓ move · Space ticks · Enter opens · Shift-click ticks a range · Ctrl/⌘+A selects all shown.</p></div>`;
+  const A=app(c.id),s=window.SOURCES[c.src]||{t:"Added by you",u:""},w=whyLine(c),on=S.list.includes(c.id),ft=fitOf(c),wb=inf(c)[1];
+  return `<div class="cf-det"><button class="link m cf-x" data-act="unsel" aria-label="Close details">✕ Close</button><div class="cf-dh"><span class="cf-mo big" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}${ft?` <span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</p></div></div>
+  <p class="cf-about">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs note">${aboutSrc(c)}</p>`:""}${w?`<div class="cf-why"><b>Why it might suit you</b>${esc(w)}</div>`:""}
+  <dl class="cf-dl"><dt>${viaForm(c)?"Apply here":"Contact"}</dt><dd>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</dd>
+  <dt>Website</dt><dd>${wb?`<a href="${esc(wb)}" target="_blank" rel="noopener">${esc(wb.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`}</dd>
+  <dt>Listed in</dt><dd>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</dd></dl>
+  <div class="row"><button class="btn${on?" ghost":""}" data-act="tick" data-id="${c.id}">${on?"✓ Selected":"Select it"}</button><button class="btn ghost" data-act="mkcv" data-id="${c.id}">Make my CV now</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button></div></div>`;}
+V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),fld=f.field||"you",cur=co(S.sel);
 const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
-const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
-const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
-  const on=S.list.includes(c.id),head=`<button class="mono${on?" on":""}" style="--fc:${col}" data-act="slist" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Unselect":"Select"} ${esc(c.name)}" title="${on?"Selected. Tap to unselect":"Tap to select"}">${on?"✓":esc(mono(c.name))}</button>`;
-  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${on?"✓ Selected":"+ Select"}</button></div><span class="apply">Apply →</span></div>`;
-  return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
-  <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
-  <div><b>Website</b>${webBlock(c)}</div><div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
-  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="slist" data-id="${c.id}">${on?"Unselect":"Select it"}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
-return `<div class="two"><aside>
-  <h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-  <p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
-  <div class="field"><input class="in" placeholder="Search by name" value="${esc(f.q)}" id="q"></div>
-  <div class="field"><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></div>
-  <div class="field"><span class="lab">Subcategory</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></div>
-  <p class="note" style="margin-top:18px">Tick the ones you want to apply to, as many as you like, then make all their CVs and emails together. Tap a name for details, or Not for me to hide it. The order learns from both.</p>
-</aside><section>${S.list.length?`<div class="slbar"><b>${S.list.length} selected.</b><a class="btn small" href="#batch">Make their CVs and emails</a>${show.some(x=>!S.list.includes(x.id))?`<button class="link m" data-act="selShown">Select all ${show.length} shown</button>`:""}<span class="note">Add the next</span>${[10,50,100].map(n=>`<button class="link m" data-act="slTop" data-n="${n}">${n}</button>`).join("")}<button class="link m" data-act="slClear">Clear</button></div>`:`<div class="slbar">Tick every organisation you want to apply to, then make all their CVs and emails in one go. <button class="link m" data-act="selShown">Select all ${show.length} shown</button><span class="note">Select the top</span>${[10,50,100].map(n=>`<button class="link m" data-act="slTop" data-n="${n}">${n}</button>`).join("")}</div>`}<div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
-  ${show.map(row).join("")}
-  ${L.length>f.n?`<p style="margin-top:22px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
-  <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
-  <p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
-  <div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
-  <div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}
-</section></div>`;};
+const nSh=show.filter(x=>S.list.includes(x.id)).length,allL=L.length&&L.every(x=>S.list.includes(x.id)),nF=(f.type?1:0)+(f.sub?1:0);
+const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-row${S.sel===c.id?" cur":""}${on?" on":""}" tabindex="0" data-act="sel" data-id="${c.id}"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><span class="cf-rt"><b>${esc(c.name)}</b><span>${TYPE[c.type]} · ${indL(c.ind)}</span></span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div>`;};
+const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected. <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`}</div>`:"";
+return `<div class="cf${cur?" has":""}"><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
+<div class="ftabs cf-tabs">${tabs}</div>
+<div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
+<div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
+<label><span class="lab">${fld==="gov"?"Kind":"Subcategory"}</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></label>
+${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
+<span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
+${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
+<div class="cf-split"><div class="cf-main"><div class="cf-list">${show.length?`<div class="cf-lh"><button class="cf-ck${nSh?nSh===show.length?" on":" part":""}" data-act="cfAll" role="checkbox" aria-checked="${nSh===show.length?"true":nSh?"mixed":"false"}" aria-label="Select all shown">${nSh===show.length?"✓":nSh?"–":""}</button><span>Organisation</span><span>Fit</span></div>`:""}${gm}${show.map(row).join("")}</div>
+${L.length>f.n?`<p style="margin-top:16px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
+<div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
+<p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
+<div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
+<div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}</div>
+<aside class="cf-side">${cfDet(cur)}</aside></div>${cfTray()}</div>`;};
 
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
@@ -1902,7 +2000,7 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
   if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
-function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="home")lpFX();}
+function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -1918,7 +2016,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
   else if(t.id==="body"){const A=app(S.sel);A.body=t.value;A.edited=true;A.mailOk=false;save();}
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
+document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))return;if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
   else if(e.key==="Enter"&&e.target.matches&&e.target.matches(".wzm input.in")&&S.ob.path==="steps"&&S.ob.step<6){e.preventDefault();const n=$(".navb .btn[data-act=obNext]");if(n)n.click();}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
@@ -1927,6 +2025,17 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
+document.addEventListener("click",e=>{if(CF.menu&&!e.target.closest(".cf-menu")){CF.menu=0;if(!e.target.closest("[data-act]"))render();}},true);
+/* Companies page keys: Ctrl/Cmd+A selects all shown, Esc closes the menu, filters or details, arrows move between rows, Space ticks, Enter opens */
+function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,select");
+  if(e.key==="Escape"){if(CF.menu)CF.menu=0;else if(CF.flt)CF.flt=0;else if(S.sel)S.sel="";else return false;save();render();return true;}
+  if(typing)return false;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){e.preventDefault();const n=slOp(cfIds("shown"),[]);toast(n?`Selected ${n}`:"They're all selected");save();render();return true;}
+  const r=t.closest&&t.closest(".cf-row");if(!r)return false;
+  if(e.key===" "){e.preventDefault();const b=r.querySelector(".cf-ck");b.click();return true;}
+  if(e.key==="Enter"){e.preventDefault();r.click();return true;}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=e.key==="ArrowDown"?r.nextElementSibling:r.previousElementSibling;if(n&&n.classList.contains("cf-row"))n.focus();return true;}
+  return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
@@ -1977,15 +2086,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
     case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
-    case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
-    case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
+    case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
+    case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
     case "type":S.filt.type=S.filt.type===d.k?"":d.k;S.filt.n=12;break;
     case "clearF":S.filt=blank().filt;S.filt.field="all";break;
     case "more":S.filt.n+=12;break;
-    case "sel":S.sel=d.id;app(d.id);break;
+    case "sel":S.sel=d.id;app(d.id);CF.foc=d.id;break;
     case "unsel":S.sel="";break;
-    case "no":S.fb[d.id]=-1;S.sel="";retrain();toast("Hidden. The ranking learns from this.");break;
+    case "no":S.fb[d.id]=-1;S.list=S.list.filter(x=>x!==d.id);S.sel="";retrain();toast("Hidden. The ranking learns from this.");break;
     case "mkcv":S.fb[d.id]=1;retrain();save();location.hash="cv";return;
     case "addCo":{const n=$("#ncName").value.trim();if(!n){toast("Type the company name first");return;}const id="own-"+slug(n);if(!co(id)){const nc={id,name:n,ind:$("#ncInd").value,type:"M",note:"Added by you.",src:"own"};S.custom.push(nc);COS.push(nc);}S.sel=id;app(id);S.filt.q="";retrain();break;}
     case "objNew":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=false;b.disabled=true;b.textContent="Writing…";await genObj(x,true);save();render();return;}
@@ -1994,7 +2103,16 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cvUpd":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=true;cvSnap(x);toast("Updated with your latest profile");break;}
     case "cvOpen":S.sel=d.id;app(d.id);save();location.hash="cv";return;
     case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
-    case "selShown":{const f=S.filt;let k=0;listed().slice(0,f.n).forEach(x=>{if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}});retrain();toast(k?`Selected ${k} more`:"They're all selected");break;}
+    case "selShown":{const k=slOp(cfIds("shown"),[]);toast(k?`Selected ${k} more`:"They're all selected");break;}
+    case "cfPick":{CF.menu=0;const k=d.k;if(k==="unshown"){const n=slOp([],cfIds("unshown"));toast(n?`Unselected ${n}`:"Nothing to unselect");break;}const ids=cfIds(k),n=slOp(ids,[]);toast(n?`Selected ${n}. Undo is in the bar below.`:"They're already selected");break;}
+    case "cfAll":{const sh=listed().slice(0,S.filt.n),on=sh.filter(x=>S.list.includes(x.id));if(on.length===sh.length)slOp([],on.map(x=>x.id));else slOp(sh.map(x=>x.id),[]);break;}
+    case "tick":{const on=S.list.includes(d.id),sh=listed().slice(0,S.filt.n).map(x=>x.id),i=sh.indexOf(d.id),j=sh.indexOf(CF.last);
+      if(e.shiftKey&&i>=0&&j>=0&&i!==j){const r=sh.slice(Math.min(i,j),Math.max(i,j)+1);if(on)slOp([],r);else slOp(r,[]);toast(`${on?"Unselected":"Selected"} ${r.length} in a row`);}
+      else if(on)slOp([],[d.id]);else slOp([d.id],[],true);CF.last=d.id;CF.foc=d.id;break;}
+    case "cfUndo":slUndo();toast("Undone");break;
+    case "cfMenu":CF.menu=!CF.menu;render();if(CF.menu){const m=$(".cf-mi");if(m)m.focus();}return;
+    case "cfFlt":CF.flt=!CF.flt;render();return;
+    case "cfReset":S.filt.type="";S.filt.sub="";S.filt.q="";S.filt.n=12;break;
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
     case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,x=>cvFile(x).replace(/\.pdf$/,"-plain.pdf"));return;}
     case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,y=>cvFile(y).replace(/\.pdf$/,"-plain.pdf"));return;}
@@ -2005,9 +2123,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
-    case "slist":{const i=S.list.indexOf(d.id);if(i<0){S.list.push(d.id);app(d.id);S.fb[d.id]=1;retrain();toast("Selected");}else S.list.splice(i,1);break;}
-    case "slTop":{const r=topMix(+(d.n||10));r.pick.forEach(x=>{S.list.push(x.id);app(x.id);S.fb[x.id]=1;});retrain();toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
-    case "slClear":S.list=[];break;
+    case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
+    case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
+    case "slClear":{const n=slOp([],[...S.list]);if(n)toast(`Cleared ${n}. Undo brings them back.`);break;}
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
