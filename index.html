@@ -1709,7 +1709,18 @@ const KPH=Object.fromEntries(KINDS.map(x=>[x[0],x[3]||PH[x[1]]]));
 const STEPS=["First, the basics","What are you into?","Where do you study?","What have you done outside class?","What can you use?","Your personal statement"];
 const STEPSUB=["This goes at the top of your CV.","In your own words first, then tap any areas you'd like to try.","Your school, level and subjects. Employers use your subjects to see what fits their field.","Tap everything that fits. Small things count: helping out, school projects, tutoring.","Tools and languages you can really use. Only add what's true.","A few sentences at the top of your CV. We can draft it from what you've told us."];
 const LVL=["Started","Getting there","Ready to send","Standout"];
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* Browsers that expose the speech API but can't use it get typing instead, with a note on where talking works (NOSP_TXT):
+   in-app browsers (Instagram, WhatsApp, TikTok, Line, Facebook, Android web views), Brave (API present, service switched off),
+   Opera, and Chrome / Firefox / Edge on iPhone and iPad (Apple only enables it in Safari). Firefox has no API at all. */
+const UA=navigator.userAgent,AND=/android/i.test(UA),
+  NOSP=/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok|musical_ly|Bytedance|Snapchat|; wv\)/i.test(UA)?"inapp":navigator.brave?"brave":/OPR\/|OPT\/|OPiOS/i.test(UA)?"opera":/iPhone|iPad|iPod/i.test(UA)&&/CriOS|FxiOS|EdgiOS/i.test(UA)?"iosother":!(window.SpeechRecognition||window.webkitSpeechRecognition)&&/firefox/i.test(UA)?"firefox":"";
+const SR=NOSP?undefined:window.SpeechRecognition||window.webkitSpeechRecognition;
+const NOSP_TXT={inapp:"Talking doesn't work inside this app's built-in browser. Open this page in Safari or Chrome (tap the ⋯ or share button, then Open in browser) to talk, or type your answer below.",
+  brave:"Brave switches off speech to text. Open this page in Chrome, Edge or Safari to talk, or type your answer below.",
+  opera:"Opera can't turn speech into text. Open this page in Chrome, Edge or Safari to talk, or type your answer below.",
+  iosother:"On iPhone and iPad, talking only works in Safari. Open this page in Safari to talk, or type your answer below.",
+  firefox:"Firefox can't turn speech into text yet. Open this page in Chrome, Edge or Safari to talk, or type your answer below."};
+const noSpeech=d=>`<p class="note" style="margin:22px 0 10px">${esc(NOSP_TXT[NOSP]||d)}</p>`;
 /* Talk it through asks one question per CV section, so every answer arrives labelled with where it belongs. s: the review row it fills */
 const TALKQ=[{s:"about",l:"About you",q:"Say your name, school and level, and your subject combination.",h:'e.g. "I\'m Aisha Tan, JC1 at Raffles Institution, doing H2 Maths, Physics and Computing, and H1 Economics."'},
   {s:"interests",l:"Interests",q:"What are you into, and what would you like to try?",h:'Fields, jobs, subjects you enjoy. e.g. "Building apps, and maybe something in finance." Or tap the areas below.'},
@@ -1766,7 +1777,7 @@ function secEdit(s){const p=P();
 function pfDoor(){return `<h1>Let's build your profile</h1><p class="sub lede2">About 5 minutes. Every CV and email is made from this, and only what you tell us goes on them.</p>
 <div class="door">
  <button data-act="obGo" data-p="cv"><span class="ic">${ICO.doc}</span><span class="h3">I have a CV</span><span class="p">Drop in a PDF or Word file. We sort it into your profile and you check each part.</span><span class="t"><span>PDF, Word or pasted text</span><b>~1 min</b></span></button>
- <button data-act="obGo" data-p="talk"><span class="ic">${ICO.mic}</span><span class="h3">${SR?"Talk it through":"Write it in your words"}</span><span class="p">${SR?"Answer 4 quick questions out loud, like a chat. Prefer typing? That works too.":"Answer 4 quick questions in a few sentences each. We sort your answers into your profile."}</span><span class="t"><span><span class="pill">New</span></span><b>~3 min</b></span></button>
+ <button data-act="obGo" data-p="talk"><span class="ic">${ICO.mic}</span><span class="h3">${SR?"Talk it through":"Write it in your words"}</span><span class="p">${SR?"Answer 8 quick questions out loud, like a chat. Prefer typing? That works too.":"Answer 8 quick questions in a few sentences each. We sort your answers into your profile."}</span><span class="t"><span><span class="pill">New</span></span><b>~3 min</b></span></button>
  <button data-act="obGo" data-p="steps"><span class="ic">${ICO.steps}</span><span class="h3">Step by step</span><span class="p">6 short screens, one thing at a time, with examples and tips as you type.</span><span class="t"><span>Good if you're starting fresh</span><b>~6 min</b></span></button>
 </div>
 <p class="note" style="margin-top:26px">Have a school portfolio (MySkillsFuture, DSA)? <button class="link" data-act="obGo" data-p="cv" data-paste="1">Paste it in</button> and we'll sort it the same way.</p>
@@ -1806,7 +1817,7 @@ function pfTalk(){talkPrep();const only=S.ob.only!=null&&S.ob.only!=="",i=only?+
   return `<div class="talk"><div class="wzh">${only?`<div class="dots"><span>Say more · ${esc(Q.l)}</span></div><button class="link m" data-act="talkBack">← Back to checking</button>`:`<div class="dots secd"><span>Question ${i+1} of ${TQN}</span>${TALKQ.map((x,k)=>`<button class="${k<=i?"on":""}${k===i?" cur":""}${(a[k]||"").trim()?" done":""}" data-act="talkGo" data-i="${k}" title="${esc(x.l)}" aria-label="Question ${k+1}: ${esc(x.l)}"></button>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button>`}</div>
   <h1 class="q">${only?"Say a bit more":SR?"Talk it through":"In your own words"}</h1>
   <div class="qcard"><div class="n">${only?"ADD TO ":"QUESTION "+(i+1)+" · "}${esc(Q.l.toUpperCase())}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
-  ${SR?micBlock("talkMic"):`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
+  ${SR?micBlock("talkMic"):noSpeech("This browser can't turn speech into text, so type your answer. A few sentences is plenty.")}
   <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"Your answer"}</span>
   <textarea class="in tr grow" id="talkTx" data-talk="${only?"m":i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(val)}</textarea><p class="live" id="talkLive"></p>${only?"":`<div id="talkFix">${fixHTML(i)}</div>${SR&&i===0?`<p class="fixn">Names often come out wrong. Check yours in the box, and type it if you need to. School names are matched to MOE\'s school list.</p>`:""}`}
   ${SR?`<p class="priv" id="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
@@ -1868,6 +1879,12 @@ function micUI(){const m=$("#mic"),st=$("#micSt"),sb=$("#micSub"),w=$("#wave");i
 const MIC={h:"",st:null,ps:null};
 const micBrowser=()=>{const u=navigator.userAgent;return /edg\//i.test(u)?"edge":/firefox|fxios/i.test(u)?"firefox":/crios|chrome|android/i.test(u)?"chrome":/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)?"ios":/safari/i.test(u)?"safari":"other";};
 const isSafari=()=>/^(safari|ios)$/.test(micBrowser());
+const BRN={chrome:"Chrome",edge:"Edge",safari:"Safari",ios:"Safari",firefox:"Firefox",other:"your browser"},
+  isMac=()=>/macintosh/i.test(UA)&&!(navigator.maxTouchPoints>1),isWin=()=>/windows/i.test(UA);
+/* Shown before the first mic tap in Safari (until listening has worked once, S.ob.srOk): Apple asks twice, and a refused
+   or missed speech recognition prompt is fixed in the device's settings, not in the page */
+const PRE={safari:"<b>Using Safari?</b> The first time, Safari asks to use your microphone, then your Mac asks to let Safari use speech recognition. Choose <b>Allow</b> and <b>OK</b>. If the mic still does nothing, open System Settings, then Privacy &amp; Security, then Speech Recognition, and switch Safari on.",
+  ios:"<b>On iPhone or iPad:</b> choose <b>Allow</b> when asked about the microphone and speech recognition. If the mic does nothing, check Settings, then Privacy &amp; Security, then Speech Recognition (Safari on), and Settings, then General, then Keyboard (Enable Dictation on)."};
 const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or a lock), switch Microphone on, then tap the mic again.",
   edge:"Click the lock just left of the web address, open Permissions for this site, set Microphone to Allow, then tap the mic again.",
   safari:"In the menu bar choose Safari, then Settings for this Website, and set Microphone to Allow or Ask. Then reload the page and tap the mic.",
@@ -1878,20 +1895,21 @@ const SPEECH_FIX={ios:"Open Settings, then Privacy & Security, then Speech Recog
   safari:"Your Mac hasn't given Safari permission to use speech recognition. Open System Settings, then Privacy & Security, then Speech Recognition, and switch Safari on. If Safari isn't in that list, quit Safari, open Terminal and run: tccutil reset SpeechRecognition com.apple.Safari, then reopen Safari, tap the mic and choose OK when your Mac asks."};
 const STUCK_FIX={safari:"Open System Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (System Settings, then Keyboard). Then reload this page and tap the mic.",
   ios:"Open Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (Settings, then General, then Keyboard). Then reload this page and tap the mic."};
-function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p class="note" style="margin-top:6px">${isSafari()?"Safari":"The browser"} said: ${esc(MIC.err)}</p>`:"";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
+function micHelpHTML(){const h=MIC.h;if(!h)return isSafari()&&!S.ob.srOk&&PRE[micBrowser()]?`<div class="hint" style="margin-top:0">${PRE[micBrowser()]}</div>`:"";const code=MIC.err?`<p class="note" style="margin-top:6px">${isSafari()?"Safari":"The browser"} said: ${esc(MIC.err)}</p>`:"";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
   again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
   row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
   if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ask1")return B(`<b>Safari will ask to use your microphone.</b> Choose <b>Allow</b>, then tap the mic again to start talking. We only listen while the mic is on, and nothing is recorded.`);
-  if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
+  if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?(micBrowser()==="ios"?" Your iPhone or iPad may also ask about speech recognition: choose OK.":" Your Mac may also ask to let Safari use speech recognition: choose OK."):""}`);
   if(h==="pause")return B(isSafari()?"Got it. Tap the mic to say more.":"Listening paused. Tap the mic to carry on.");
   if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}${code}`);
   if(h==="speech")return B(`<b>${isSafari()?"Safari isn't allowed to use speech recognition on this device.":"Speech to text is turned off in this browser."}</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
   if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}<p class="note" style="margin-top:6px"><a href="mictest.html" target="_blank" rel="noopener">Run the mic test</a> to see what the browser reports.</p>`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
-  if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
-  if(h==="net")return B("Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.");
+  if(h==="none")return B(`<b>No microphone was found, or your ${micBrowser()==="ios"?"device":"computer"} isn't letting ${BRN[br]} use it.</b> ${isMac()?`Open System Settings, then Privacy &amp; Security, then Microphone, and switch on ${BRN[br]}. `:isWin()?"Open Settings, then Privacy &amp; security, then Microphone, and switch on Microphone access and Let desktop apps access your microphone. ":"Check a microphone is connected and switched on. "}Then tap the mic again, or type below.${code}`);
+  if(h==="busy")return B("Another app is using the microphone (a video call, perhaps). Close it, then tap the mic again, or type below.");
+  if(h==="net")return B(br==="edge"?`Edge's online speech service didn't answer. Tap the mic to try again. If it keeps failing, open this page in Chrome or Safari, or type below.${code}`:`Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.${code}`);
   return B(`The microphone couldn't start. Tap the mic to try again, or type below.${code}`);}
 function micHelp(h){MIC.h=h;const el=$("#micHelp");if(el)el.innerHTML=micHelpHTML();}
 async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});MIC.st=p.state;
@@ -1936,7 +1954,7 @@ function voPanel(){const s=VO.s,q=VOQ[s]||["Tell me about it.",""],p=P();let bod
     ${E.map(e=>{const h=entHint(s,e),v=hushed(e,h)?"":h;return `<div class="ent" style="grid-template-columns:1fr"><textarea class="in grow" rows="1" data-ent="${s}.${e.id}.title" data-one="1" placeholder="Title">${esc(e.title)}</textarea><textarea class="in grow" rows="2" data-ent="${s}.${e.id}.detail" placeholder="What you did">${esc(e.detail)}</textarea></div><p class="hint" id="h-${e.id}"${v?"":" hidden"}>${tipHTML(e.id,v)}</p>${v?"":`<p class="fixn" style="color:var(--ok)">✓ This reads well: it says what you did${/\d/.test(e.detail)?" and has a number":""}.</p>`}`;}).join("")||`<p class="note">Nothing could be sorted from that. Try again, or add it by typing.</p>`}
     <div class="row" style="margin-top:20px;gap:16px"><button class="btn" data-act="voClose">Done</button><button class="btn ghost mi" data-act="voMore">${ICO.mic}Add another</button></div>`;}
   else body=`<div class="qcard"><div class="qq" style="font-size:24px">${esc(q[0])}</div><p class="hn">${esc(q[1])}</p></div>
-    ${SR?micBlock("voMic"):`<p class="note" style="margin:16px 0 8px">This browser can't turn speech into text, so type it. A sentence or two is plenty.</p>`}
+    ${SR?micBlock("voMic"):noSpeech("This browser can't turn speech into text, so type it. A sentence or two is plenty.")}
     <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"In your words"}</span><textarea class="in tr grow" id="talkTx" data-vo="1" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type it here."}">${esc(VO.t)}</textarea><p class="live" id="talkLive"></p>
     ${SR?`<p class="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
     <div class="row" style="margin-top:18px;gap:16px"><button class="btn" data-act="voSort"${words(VO.t)<3?" disabled":""}>Add it</button><button class="link m" data-act="voClose">Cancel</button><span class="note" id="voMsg"></span></div>`;
@@ -1960,20 +1978,25 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
      asks for the microphone itself (getUserMedia, called inside the tap so Safari shows its Allow prompt), and the next tap starts
      listening in a fresh tap (awaiting the prompt and then starting made Safari refuse the speech request) */
   if(isSafari()&&MIC.st!=="granted"&&!MIC.gum&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){MIC.gum=1;micHelp("ask1");
-    navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":"error");});return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":n==="NotReadableError"?"busy":"error");});return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
-  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=!isSafari();r.interimResults=true;/* Safari: one phrase per tap, which it handles more reliably than continuous listening */
+  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||TALK.lang||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=!isSafari()&&!AND;/* Android Chrome repeats words in continuous mode: one phrase at a time, restarted in onend */r.interimResults=true;/* Safari: one phrase per tap, which it handles more reliably than continuous listening */
   if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
-  r.onstart=()=>{TALK.live=true;clearTimeout(TALK.wd);if(MIC.h)micHelp("");};
+  r.onstart=()=>{TALK.live=true;clearTimeout(TALK.wd);if(!S.ob.srOk){S.ob.srOk=1;save();}micHelp("");};
   /* Safari often never marks words final while listening continuously, so the latest unfinished words (r.pend) are kept when
      listening stops or ends (flush), and the recogniser is then ignored (r.done) so a late final result isn't added twice */
   const sk=TALK.sink,put=t=>{if(sk){sk(t);return;}const o=S.ob,f=schoolFix(t);let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();};
   r.pend="";r.flush=done=>{if(r.done)return;const t=r.pend.trim();r.pend="";if(done)r.done=true;if(t)put(t);};
-  r.onresult=e=>{if(r.done)return;let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
-    if(fin.trim()){r.pend="";put(fin.trim());}
+  /* Android Chrome marks some interim results final with confidence 0, and can send a final result again or grown by a few words:
+     those are treated as interim, repeats dropped, and only the new tail of a grown result is added */
+  r.last="";r.onresult=e=>{if(r.done)return;let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal&&!(AND&&x[0].confidence===0))fin+=x[0].transcript;else inter+=x[0].transcript;}
+    let f=fin.trim();if(f&&AND&&r.last){const a=f.toLowerCase(),b=r.last.toLowerCase();if(a===b||b.endsWith(a))f="";else if(a.startsWith(b))f=f.slice(b.length).trim();}
+    if(fin.trim())r.last=fin.trim();
+    if(f){r.pend="";put(f);}
     r.pend=inter;
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er+(e.message?" · "+e.message:"");clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
+  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er+(e.message?" · "+e.message:"");clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}
+    if(er==="language-not-supported"&&!isSafari()&&r.lang!=="en-US"){TALK.lang="en-US";TALK.local=null;talkStop();talkStart(i,sink);return;}/* Edge and others may not know en-SG */const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
   r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");else if(!r.err){MIC.err="ended before listening";micHelp("stuck");}return;}if(TALK.rec===r)talkStop();};
