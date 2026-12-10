@@ -125,7 +125,7 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .cf-tabs .ftab b{font:500 14.5px var(--sans);display:inline}
 .cf-tabs .ftab span{font-size:12.5px}
 .cf-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
-.cf-q{flex:0 1 340px;min-width:180px}
+.cf-q{flex:0 1 300px;min-width:170px}
 .cf-fb,.cf-sh,.cf-done{display:none!important}
 .cf-fx,.cf-fxin{display:contents}
 .cf-fx label{display:flex;align-items:center;gap:8px}.cf-fx label .lab{display:none}
@@ -863,7 +863,7 @@ const kwHits=(text,ind)=>kwList(text,ind).length;
 /* ============ capabilities ============ */
 let sample=null,downloads=null;
 (async()=>{try{if(window.claude&&claude.use){claude.use("sample").then(s=>{sample=s;if(s){$("#aiBtn").hidden=false;render();}});claude.use("downloads").then(d=>{downloads=d;if(d)render();});}}catch(e){}})();
-function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy was blocked. Select the text and copy it by hand.");}}
 async function ask(prompt,opts){if(!sample)return null;try{const r=await sample(prompt,opts||{});return r.text;}catch(e){if(e&&e.code==="not_granted"){sample=null;$("#aiBtn").hidden=true;render();}toast(e&&e.code==="rate_limited"?"AI is busy. Try again in a minute.":"AI help is not available right now.");return null;}}
 async function askJSON(prompt){if(!sample)return null;try{return await sample.json(prompt);}catch(e){toast("AI could not read that. Fill it in by hand.");return null;}}
@@ -948,26 +948,27 @@ function prior(c){const w=balW();let s=.05+.78*(w*(INT[c.id]||0)+(1-w)*(CVF[c.id
 function feats(c){const F=FK.length,I=INDK.length,T=TYPEK.length,v=new Array(F+I+T+9).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;
   const b=F+I+T;v[b]=P().interests.includes(c.ind)?1:0;v[b+1]=fieldHit(c)?1:0;v[b+2]=AFF[c.ind]||0;v[b+3]=FAFF[subField(c.ind)]||0;v[b+4]=SIM[c.id]||0;v[b+5]=LIKE[c.id]||0;v[b+6]=HIDE[c.id]||0;v[b+7]=INT[c.id]||0;v[b+8]=CVF[c.id]||0;return v;}
 function rulesScore(){cvMatch();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c));}
-let trainT=null,training=false;
+let trainT=null,training=false,trainAgain=false;
 function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
 /* Typing in the profile only marks the ranking stale; it's rebuilt when you leave the page, so training never runs between keystrokes */
 let scoreDirty=false;
 async function trainModel(){
-  if(!window.tf||training)return;if(route()==="profile"){scoreDirty=true;return;}training=true;
+  if(!window.tf)return;if(training){trainAgain=true;return;}if(route()==="profile"){scoreDirty=true;return;}training=true;trainAgain=false;
   try{
     const X=[],Y=[];
     COS.forEach(c=>{const f=feats(c);X.push(f);Y.push([prior(c)]);const fb=S.fb[c.id];if(fb){for(let i=0;i<8;i++){X.push(f);Y.push([fb>0?1:0]);}}});
     S.log.forEach(l=>{const c=co(l.id);if(c){const f=feats(c);for(let i=0;i<8;i++){X.push(f);Y.push([1]);}}});
-    const m=tf.sequential();m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length]}));m.add(tf.layers.dense({units:1,activation:"sigmoid"}));
+    const m=tf.sequential();/* fixed seeds and no shuffling: the same profile and picks always give the same order */
+    m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length],kernelInitializer:tf.initializers.glorotUniform({seed:7})}));m.add(tf.layers.dense({units:1,activation:"sigmoid",kernelInitializer:tf.initializers.glorotUniform({seed:11})}));
     m.compile({optimizer:tf.train.adam(.02),loss:"binaryCrossentropy"});
     const xs=tf.tensor2d(X),ys=tf.tensor2d(Y);
-    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:true,verbose:0,yieldEvery:40});
+    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:false,verbose:0,yieldEvery:40});
     const all=tf.tensor2d(COS.map(c=>feats(c)));const out=await m.predict(all).data();
     COS.forEach((c,i)=>SCORE[c.id]=.7*out[i]+.3*prior(c));/* keep some of the prior so CV text similarity still orders organisations inside a subcategory */
     xs.dispose();ys.dispose();all.dispose();m.dispose();MODEL_STATE="tf";
-    if(route()==="companies"&&!document.activeElement.matches("input,textarea"))render();
-  }catch(e){MODEL_STATE="rules";}
-  training=false;
+    if(!trainAgain){CF.rr=0;if(route()==="companies"&&!document.activeElement.matches("input,textarea,select"))render();}
+  }catch(e){MODEL_STATE="rules";if(CF.rr){CF.rr=0;rulesScore();if(route()==="companies")render();}}
+  training=false;if(trainAgain){trainAgain=false;trainModel();}
 }
 (function loadTF(){const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";s.async=true;s.onload=()=>trainModel();document.head.appendChild(s);})();
 rulesScore();
@@ -1954,22 +1955,25 @@ const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or 
   ios:"Tap aA (or the page icon) in the address bar, then Website Settings, and set Microphone to Allow or Ask. Also check Settings, then Apps, then Safari, then Microphone. Then reload the page and tap the mic.",
   firefox:"Click the microphone or lock icon just left of the web address, clear the Blocked setting, then tap the mic again.",
   other:"Open your browser's settings for this site, allow the microphone, then reload the page and tap the mic."};
-const SPEECH_FIX={ios:"Turn on Dictation: open Settings, then General, then Keyboard, and switch on Enable Dictation. Then reload the page and tap the mic.",
-  safari:"Turn on Dictation: open System Settings, then Keyboard, and switch Dictation on. Then reload the page and tap the mic."};
-function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
+const SPEECH_FIX={ios:"Open Settings, then Privacy & Security, then Speech Recognition, and switch Safari on. Also check Settings, then General, then Keyboard: Enable Dictation must be on. Then reload this page and tap the mic.",
+  safari:"Your Mac hasn't given Safari permission to use speech recognition. Open System Settings, then Privacy & Security, then Speech Recognition, and switch Safari on. If Safari isn't in that list, quit Safari, open Terminal and run: tccutil reset SpeechRecognition com.apple.Safari, then reopen Safari, tap the mic and choose OK when your Mac asks."};
+const STUCK_FIX={safari:"Open System Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (System Settings, then Keyboard). Then reload this page and tap the mic.",
+  ios:"Open Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (Settings, then General, then Keyboard). Then reload this page and tap the mic."};
+function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p class="note" style="margin-top:6px">${isSafari()?"Safari":"The browser"} said: ${esc(MIC.err)}</p>`:"";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
   again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
   row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
   if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ask1")return B(`<b>Safari will ask to use your microphone.</b> Choose <b>Allow</b>, then tap the mic again to start talking. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
-  if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
-  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}`);
-  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}`);
+  if(h==="pause")return B(isSafari()?"Got it. Tap the mic to say more.":"Listening paused. Tap the mic to carry on.");
+  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}${code}`);
+  if(h==="speech")return B(`<b>${isSafari()?"Safari isn't allowed to use speech recognition on this device.":"Speech to text is turned off in this browser."}</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
+  if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}<p class="note" style="margin-top:6px"><a href="mictest.html" target="_blank" rel="noopener">Run the mic test</a> to see what the browser reports.</p>`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
   if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
   if(h==="net")return B("Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.");
-  return B("The microphone couldn't start. Tap the mic to try again, or type below.");}
+  return B(`The microphone couldn't start. Tap the mic to try again, or type below.${code}`);}
 function micHelp(h){MIC.h=h;const el=$("#micHelp");if(el)el.innerHTML=micHelpHTML();}
 async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});MIC.st=p.state;
   if(!MIC.ps){MIC.ps=p;p.onchange=()=>{MIC.st=p.state;if(p.state==="granted"&&MIC.h==="denied")micHelp("ok");};}}}catch(e){}return MIC.st;}
@@ -2039,9 +2043,9 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   if(isSafari()&&MIC.st!=="granted"&&!MIC.gum&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){MIC.gum=1;micHelp("ask1");
     navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":"error");});return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
-  r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=!isSafari();r.interimResults=true;/* Safari: one phrase per tap, which it handles more reliably than continuous listening */
   if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
-  r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
+  r.onstart=()=>{TALK.live=true;clearTimeout(TALK.wd);if(MIC.h)micHelp("");};
   /* Safari often never marks words final while listening continuously, so the latest unfinished words (r.pend) are kept when
      listening stops or ends (flush), and the recogniser is then ignored (r.done) so a late final result isn't added twice */
   const sk=TALK.sink,put=t=>{if(sk){sk(t);return;}const o=S.ob,f=schoolFix(t);let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();};
@@ -2050,12 +2054,14 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
     if(fin.trim()){r.pend="";put(fin.trim());}
     r.pend=inter;
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
+  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er+(e.message?" · "+e.message:"");clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
-  r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
+  r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");else if(!r.err){MIC.err="ended before listening";micHelp("stuck");}return;}if(TALK.rec===r)talkStop();};
   if(MIC.st!=="granted")micHelp("ask");
-  TALK.live=false;try{r.start();}catch(e){micHelp("error");return;}
+  TALK.live=false;MIC.err="";try{r.start();}catch(e){MIC.err=(e&&e.name)||"start failed";micHelp("error");return;}
+  /* nothing heard from the browser within 5 s: say so, with the settings to check, instead of a mic that silently does nothing */
+  clearTimeout(TALK.wd);TALK.wd=setTimeout(()=>{if(TALK.rec===r&&!TALK.live&&!r.err){MIC.err="no start after 5 s";micHelp("stuck");}},5000);
   TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();
   if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}}
 /* Spoken text: drop fillers, tidy spaces, capitals and full stops */
@@ -2172,7 +2178,9 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"S
 const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
 function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
 const FITL=["","Good fit","Strong fit"];
-function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));if(!add.length&&!rem.length)return 0;
+/* Selection can't go past the sends a student has left (TOTAL_CAP in total, minus sent, minus already selected) */
+function selRoom(){return Math.max(0,TOTAL_CAP-S.log.length-S.list.filter(id=>co(id)&&!S.log.some(l=>l.id===id)).length);}
+function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));const room=selRoom();if(add.length>room){add=add.slice(0,room);setTimeout(()=>toast(room?`Selected ${room}. That's as many as you can still send (${TOTAL_CAP} in total).`:`You've selected as many as you can send (${TOTAL_CAP} in total). Unselect some first.`),0);}if(!add.length&&!rem.length)return 0;
   const u={add,rem,fbSet:[],fbDel:[]};add.forEach(id=>{S.list.push(id);app(id);if(hand&&S.fb[id]!==1){S.fb[id]=1;u.fbSet.push(id);}});
   rem.forEach(id=>{if(S.fb[id]===1){delete S.fb[id];u.fbDel.push(id);}});if(rem.length)S.list=S.list.filter(id=>!rem.includes(id));
   CF.undo.push(u);if(CF.undo.length>30)CF.undo.shift();if(u.fbSet.length||u.fbDel.length)CF.dirty=1;return add.length+rem.length;}
@@ -2183,10 +2191,10 @@ function cfIds(k){const f=S.filt,L=listed(),show=L.slice(0,f.n),no=x=>!S.list.in
   if(k.startsWith("top"))return topMix(+k.slice(3)).pick.map(id);
   return ({strong:L.filter(x=>no(x)&&fitOf(x)===2),shown:show.filter(no),small:show.filter(x=>no(x)&&"SM".includes(x.type)),all:L.filter(no),unshown:show.filter(x=>!no(x))})[k].map(id);}
 function cfMenu(){const f=S.filt,L=listed(),show=L.slice(0,f.n),sub=f.sub?(f.sub.startsWith("g:")?GK[f.sub.slice(2)]:IND[f.sub]):"";
-  const it=(k,l)=>{const ids=cfIds(k);if(!ids.length)return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
-  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),...(["pick","area"].includes(f.view)?[]:[it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown")]),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
+  const room=selRoom(),it=(k,l)=>{const ids=cfIds(k);if(!ids.length||(k!=="unshown"&&ids.length>room))return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
+  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),room&&![10,25,50].includes(room)&&room<50&&cfIds("top"+room).length===room?it("top"+room,`Top ${room}, mixed sizes`):"",...(["pick","area"].includes(f.view)?[]:[it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown")]),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
   const un=["pick","area"].includes(f.view)?"":it("unshown","Unselect the ones shown");
-  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at ${DAY_CAP} a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
+  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>${room?`You can select ${room} more. Everyone can send ${TOTAL_CAP} in total, ${DAY_CAP} a day.`:`You've selected as many as you can send (${TOTAL_CAP} in total).`} On the right: CVs to approve · days of sending.</span></p>${body||`<p class="note" style="padding:6px 10px">${room?"Everything here is already selected.":"Unselect some to pick others."}</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
 function cfTray(){const ids=S.list.filter(id=>co(id)),n=ids.length,u=CF.undo.length;if(!n&&!u)return "";const x=cfCost(ids);
   return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending${n>TOTAL_CAP-S.log.length?` · only ${pl(Math.max(0,TOTAL_CAP-S.log.length),"send")} left in total`:""}</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
 function cfDet(c){if(!c)return `<div class="cf-det cf-empty"><h2>Tap a name to see more.</h2><p>Each organisation shows what it does, why it fits you, its website and where it was listed. Tick the box beside a name to select it, as many as you like, then make all their CVs and emails together.</p><p class="note">Keys: ↑ ↓ move · Space ticks · Enter opens · Shift-click ticks a range · Ctrl/⌘+A selects all shown.</p></div>`;
@@ -2203,7 +2211,7 @@ function cfCard(c){const on=S.list.includes(c.id),ft=fitOf(c);return `<div class
 /* By area: groups in ranking order (the group with the best match comes first); on the Government tab, by kind of agency */
 function cfGroups(L){const gov=(S.filt.field||"you")==="gov",G=new Map();L.forEach(c=>{const k=gov?"g:"+gk(c):c.ind;if(!G.has(k))G.set(k,[]);G.get(k).push(c);});return [...G];}
 function cfArea(L){const G=cfGroups(L);if(!G.length)return "";
-  return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u)}</button>${u>5?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect all</button>`}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
+  return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u)}</button>${u>5&&u<=selRoom()?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect all</button>`}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
   <div class="cf-shrow">${a.slice(0,12).map(c=>cfCard(c)).join("")}${a.length>12?`<button class="cf-more" data-act="sub" data-k="${k}">See all ${a.length} →</button>`:""}</div></section>`;}).join("")+(G.length>CF.areas?`<p style="margin-top:6px"><button class="btn ghost" data-act="cfAreas">Show more areas (${G.length-CF.areas} left)</button></p>`:"");}
 /* Quick pick: a round is the next 20 unselected organisations not yet seen in this round's filters. Select teaches the ranking like a hand tick; Not for me hides it; Maybe later keeps it for the end of the round. */
 function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
@@ -2228,16 +2236,16 @@ const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
 const nSh=show.filter(x=>S.list.includes(x.id)).length,allL=L.length&&L.every(x=>S.list.includes(x.id)),nF=(f.type?1:0)+(f.sub?1:0);
 const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-row${S.sel===c.id?" cur":""}${on?" on":""}" tabindex="0" data-act="sel" data-id="${c.id}"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><span class="cf-rt"><b>${esc(c.name)}</b><span>${TYPE[c.type]} · ${indL(c.ind)}</span></span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div>`;};
-const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected. <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`}</div>`:"";
+const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected.${L.filter(x=>!S.list.includes(x.id)).length<=selRoom()?` <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`:` You can select ${selRoom()} more (${TOTAL_CAP} sends in total).`}`}</div>`:"";
 const vw=CF_V.includes(f.view)?f.view:"list";
 return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"><div><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p></div>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} ${CF.rr?"Re-ranking…":HAVE.i&&HAVE.c?(balW()>.6?"Ranked mostly by your interests, with your CV as a tiebreak.":balW()<.4?"Ranked mostly by what your CV shows, with your interests as a tiebreak.":"Ranked by your interests and your CV equally."):HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""} Every one comes from a public list you can open. We don't invent companies.</p></div>
 <div class="cf-vs" role="tablist" aria-label="How to show them">${CF_V.map((k,i)=>`<button role="tab" aria-selected="${vw===k}" class="${vw===k?"on":""}" data-act="cfView" data-k="${k}"><span aria-hidden="true">${CF_VI[i]}</span> ${CF_VL[i]}</button>`).join("")}</div></div>
 <div class="ftabs cf-tabs">${tabs}</div>
 <div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
 <div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
 <label><span class="lab">${fld==="gov"?"Kind":"Subcategory"}</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></label>
-${HAVE.i&&HAVE.c?`<div class="cf-rank"><span class="lab">Rank by</span><div class="seg" role="group" aria-label="Rank by">${BAL.map(([v,l])=>`<button class="${Math.abs(balW()-v)<.01?"on":""}" data-act="bal" data-v="${v}" aria-pressed="${Math.abs(balW()-v)<.01}">${l}</button>`).join("")}</div><span class="note" style="display:block;margin-top:6px">${balW()>.6?"Mostly your interests, with your CV as a tiebreak.":balW()<.4?"Mostly what your CV shows, with your interests as a tiebreak.":"Your interests and your CV count equally."}</span></div>`:`<p class="note">${HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""}</p>`}
+${HAVE.i&&HAVE.c?`<label class="cf-rk"><span class="lab">Rank by</span><select class="in" id="balSel" aria-label="Rank by">${BAL.map(([v,l])=>`<option value="${v}"${Math.abs(balW()-v)<.01?" selected":""}>${["Rank: my interests first","Rank: balanced","Rank: my CV first"][BAL.findIndex(b=>b[0]===v)]}</option>`).join("")}</select></label>`:""}
 ${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
 <span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
 ${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
@@ -2514,6 +2522,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
+  else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;render();trainModel();}else{retrain();render();}}
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
@@ -2550,7 +2559,7 @@ function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,s
   return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
-    case "bal":S.filt.bal=+d.v;S.filt.n=12;retrain();break;
+    case "bal":S.filt.bal=+d.v;S.filt.n=12;if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;trainModel();}else retrain();break;
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
     case "obGo":talkStop();S.ob.path=d.p;S.ob.paste=!!d.paste;S.open="";if(d.p==="steps"){S.ob.step=S.ob.done?1:(S.ob.step||1);obEnter(S.ob.step);}if(d.p==="talk"){S.ob.ti=0;S.ob.only="";}save();render();window.scrollTo(0,0);if(d.paste){const x=$("#paste");if(x)x.focus();}return;
