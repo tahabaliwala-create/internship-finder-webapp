@@ -117,6 +117,98 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .ftab:hover{border-color:var(--fc)}
 .ftab.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .ftab.on span{color:var(--bg);opacity:.75}
+/* Companies page: list + details */
+.cf{padding-bottom:96px}
+.cf .sub{margin-bottom:18px}
+.cf-tabs{gap:8px;padding-bottom:12px}
+.cf-tabs .ftab{min-width:0;padding:7px 13px;border-radius:99px;display:flex;gap:7px;align-items:baseline}
+.cf-tabs .ftab b{font:500 14.5px var(--sans);display:inline}
+.cf-tabs .ftab span{font-size:12.5px}
+.cf-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.cf-q{flex:0 1 340px;min-width:180px}
+.cf-fb,.cf-sh,.cf-done{display:none!important}
+.cf-fx,.cf-fxin{display:contents}
+.cf-fx label{display:flex;align-items:center;gap:8px}.cf-fx label .lab{display:none}
+.cf-fx select{width:auto;max-width:240px}
+.cf-sp{flex:1}
+.cf-menu{position:relative}
+.cf-pop{position:absolute;right:0;top:calc(100% + 8px);width:360px;background:#262626;border:1px solid #3a3a3a;border-radius:14px;padding:10px;box-shadow:0 20px 50px #000c;z-index:70}
+.cf-ph{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin:4px 8px 6px}.cf-ph span{text-transform:none;letter-spacing:0;display:block;margin-top:2px}
+.cf-mi{display:flex;width:100%;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left}
+.cf-mi em{font-style:normal;color:var(--quiet);font-size:12px;white-space:nowrap}.cf-mi:hover,.cf-mi:focus-visible{background:var(--s3)}.cf-mi:hover em{color:var(--acc)}
+.cf-sep{height:1px;background:#3a3a3a;margin:6px 0}
+.cf .subs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.cf .subs::-webkit-scrollbar{display:none}.cf .subs .chip{flex:none}
+.cf-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.cf-list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cf-lh{display:flex;gap:12px;align-items:center;padding:9px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);border-bottom:1px solid var(--line)}.cf-lh span:nth-child(2){flex:1;margin-left:46px}
+.cf-gm{background:var(--accbg);color:var(--acct);font-size:13.5px;padding:10px 14px;border-bottom:1px solid var(--line)}.cf-gm .link{font-size:13.5px}
+.cf-row{display:flex;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;outline:0}
+.cf-row:last-child{border-bottom:0}
+.cf-row:hover{background:var(--tint)}.cf-row:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.cf-row.cur{background:var(--card);box-shadow:inset 3px 0 var(--acc)}
+.cf-row.on .cf-rt b{color:var(--ink)}
+.cf-ck{flex:none;width:22px;height:22px;border:1.5px solid #5a5a5a;border-radius:6px;display:grid;place-items:center;font-size:13px;color:var(--onacc);background:none;cursor:pointer;padding:0;position:relative}
+.cf-ck::before{content:"";position:absolute;inset:-11px}
+.cf-ck.on,.cf-ck.part{background:var(--acc);border-color:var(--acc);font-weight:700}
+.cf-ck:hover{border-color:var(--acc)}
+.cf-mo{flex:none;width:34px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font:400 15px var(--serif);color:color-mix(in srgb,var(--fc,#ADADAA) 45%,#fff)}
+.cf-mo.big{width:52px;height:52px;font-size:22px;border-radius:13px}
+.cf-rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.cf-rt b{font-weight:500;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dcdcd9}
+.cf-rt span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-fit{font-size:11.5px;padding:3px 8px;border-radius:99px;white-space:nowrap;flex:none}.cf-fit.f2{background:#1d2a1f;color:var(--ok)}.cf-fit.f1{background:var(--accbg);color:var(--acct)}
+.cf-side{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;border-radius:14px}
+.cf-det{background:var(--card);border-radius:14px;padding:24px 26px;position:relative}
+.cf-x{position:absolute;right:18px;top:16px}
+.cf-dh{display:flex;gap:14px;align-items:center;padding-right:70px}.cf-dh h2{font:400 clamp(24px,2.4vw,32px)/1.08 var(--serif)}
+.cf-meta{color:var(--mute);font-size:14px;margin-top:4px}
+.cf-about{margin:18px 0 4px;line-height:1.55}
+.cf-why{background:var(--accbg);color:var(--acct);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin-top:14px}.cf-why b{display:block;color:var(--acc);font-size:12.5px;margin-bottom:3px;font-weight:600}
+.cf-dl{display:grid;grid-template-columns:96px 1fr;gap:12px 14px;font-size:14.5px;margin:20px 0}.cf-dl dt{color:var(--quiet);font-size:12.5px;padding-top:2px}.cf-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}.cf-dl .in{margin-bottom:6px}
+.cf-empty{color:var(--mute)}.cf-empty h2{font:400 26px var(--serif);color:var(--ink);margin-bottom:10px}.cf-empty p{margin-top:10px}
+.cf-tray{position:fixed;left:calc(50% + 125px);bottom:22px;transform:translateX(-50%);width:min(880px,calc(100% - 300px));background:#2b2b2b;border:1px solid #3a3a3a;border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 16px 40px #000a;z-index:50}
+.cf-stack{display:flex}.cf-stack .cf-mo{width:28px;height:28px;font-size:12px;margin-left:-8px;border:2px solid #2b2b2b}.cf-stack .cf-mo:first-child{margin-left:0}
+.cf-tt{flex:1;min-width:0;display:flex;flex-direction:column}.cf-tt b{white-space:nowrap}.cf-n{font-size:12.5px;color:var(--mute)}
+.cf-tray .btn{white-space:nowrap}
+body:has(.cf-tray) .toast{bottom:104px}
+.cf-top{display:flex;align-items:flex-end;gap:10px 24px;flex-wrap:wrap}.cf-top>div:first-child{flex:1;min-width:280px}
+.cf-vs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}.cf-vs button{padding:8px 13px;border-radius:9px;font:inherit;font-size:13.5px;color:var(--mute);background:none;border:0;cursor:pointer;white-space:nowrap}.cf-vs button span{color:var(--quiet)}.cf-vs .on{background:var(--s3);color:var(--ink)}.cf-vs .on span{color:var(--acc)}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cf-card{background:var(--card);border:1px solid #2f2f2f;border-radius:14px;padding:16px;display:flex;flex-direction:column;cursor:pointer;min-width:0;outline:0}.cf-card:hover{border-color:#444}.cf-card:focus-visible{box-shadow:0 0 0 2px var(--acc)}.cf-card.on{border-color:var(--acc)}.cf-card.cur{background:var(--s3)}
+.cf-ch{display:flex;gap:10px;align-items:center}.cf-ch .cf-fit{margin-left:auto}
+.cf-card h3{font:400 21px/1.12 var(--serif);margin:12px 0 0;overflow-wrap:anywhere}
+.cf-cd{font-size:13.5px;line-height:1.5;color:#cfcfcc;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cf-shelf{margin-bottom:26px}.cf-shh{display:flex;align-items:center;gap:8px 12px;margin-bottom:10px;flex-wrap:wrap}.cf-shh h3{font:400 24px var(--serif)}.cf-shh>span{color:var(--quiet);font-size:13px;margin-right:auto}
+.cf-shrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin}.cf-shrow .cf-card{flex:0 0 230px;scroll-snap-align:start}.cf-shrow .cf-card h3{font-size:19px}.cf-shrow .cf-cd{-webkit-line-clamp:2}
+.cf-more{flex:0 0 140px;border:1px dashed #444;border-radius:14px;background:none;color:var(--acc);font:inherit;cursor:pointer}
+.cf-pk{max-width:640px;margin:6px auto 0}.cf-prog{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--mute);margin-bottom:8px}.cf-bar2{height:4px;background:var(--s3);border-radius:4px;margin-bottom:22px}.cf-bar2 i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .2s}
+.cf-big{background:var(--card);border:1px solid #333;border-radius:20px;padding:28px;box-shadow:0 20px 50px #0008;touch-action:pan-y;transition:transform .2s}.cf-big h2{font:400 30px/1.1 var(--serif)}
+.cf-pb{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}.cf-kh{text-align:center;margin-top:14px}
+.cf-sum{display:flex;gap:12px;margin:20px 0}.cf-sum div{flex:1;background:var(--s3);border-radius:12px;padding:14px}.cf-sum b{display:block;font:400 34px var(--serif)}.cf-sum span{font-size:13px;color:var(--mute)}
+.cf-chipsel{display:flex;flex-wrap:wrap;gap:8px}.cf-chipsel>span{display:flex;align-items:center;gap:8px;background:var(--s3);border-radius:99px;padding:4px 12px 4px 4px;font-size:13.5px}.cf-chipsel .cf-mo{width:24px;height:24px;font-size:11px;border-radius:99px}
+.cf-ck{touch-action:none}.drg{background:#1f1c14}
+@media(min-width:901px){.cf.v-grid .cf-side,.cf.v-area .cf-side{display:none}.cf.v-grid.has .cf-side,.cf.v-area.has .cf-side{display:block;position:fixed;right:16px;top:16px;bottom:16px;width:min(460px,42vw);max-height:none;z-index:85;box-shadow:-20px 0 60px #000b;border:1px solid #333;background:var(--card)}.cf.v-grid.has .cf-tray,.cf.v-area.has .cf-tray{left:calc(250px + (100vw - 250px - min(460px,42vw) - 16px)/2);width:min(760px,calc(100vw - 250px - min(460px,42vw) - 56px))}.cf.has .cf-tray .cf-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:900px){.cf-vs{width:100%;overflow-x:auto}.cf-vs button{flex:1;padding:8px 6px;font-size:12.5px}.cf-grid{grid-template-columns:1fr 1fr;gap:10px}.cf-card{padding:12px}.cf-card h3{font-size:17px}.cf-grid .cf-cd{-webkit-line-clamp:2;font-size:12.5px}.cf-card .cf-fit{display:none}.cf-shrow .cf-card{flex-basis:200px}.cf-big{padding:20px}.cf-kh{display:none}.cf-pb .btn{flex:1;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:14.5px}.cf-pb{position:sticky;bottom:84px;z-index:5;flex-wrap:nowrap;margin:0 -4px;padding:22px 4px 8px;background:linear-gradient(transparent,var(--bg) 40%)}body:has(.cf-tray) .cf-pb{bottom:150px}.v-pick .sub{display:none}}
+@media (prefers-reduced-motion:reduce){.cf-big,.cf-bar2 i{transition:none}}
+@media(max-width:900px){
+  .cf-q{flex:1;min-width:0}
+  .cf-fb{display:inline-flex!important}
+  .cf-fx{display:none}
+  .cf-fx.open{display:flex;position:fixed;inset:0;background:#000a;z-index:90;align-items:flex-end}
+  .cf-fx.open .cf-fxin{display:flex;flex-direction:column;gap:14px;background:var(--card);border-radius:20px 20px 0 0;padding:20px 20px 30px;width:100%}
+  .cf-fx.open .cf-sh,.cf-fx.open .cf-done{display:block!important}.cf-sh{font:400 28px var(--serif)}
+  .cf-fx label{flex-direction:column;align-items:stretch;gap:6px}.cf-fx label .lab{display:block}.cf-fx select{max-width:none;width:100%}
+  .cf-sp{display:none}.cf-menu{flex:none}
+  .cf-pop{width:min(360px,calc(100vw - 40px))}.cf-pop .cf-ph:last-child{display:none}
+  body:has(.cf-tray) .toast{bottom:150px}
+  .cf-split{display:block}
+  .cf-list{border:0;border-radius:0;margin:0 -4px}.cf-lh{padding:9px 4px}.cf-row{padding:11px 4px}.cf-gm{border-radius:10px;margin-bottom:6px}
+  .cf-side{display:none}
+  .cf.has .cf-side{display:block;position:fixed;inset:0;max-height:none;z-index:85;background:var(--bg);overflow-y:auto;padding:14px 12px 120px;border-radius:0}
+  .cf-det{padding:20px 18px}
+  .cf-tray{left:12px;right:12px;width:auto;transform:none;bottom:80px;padding:10px 12px;gap:10px}.cf-hm,.cf-n,.cf-stack{display:none}.cf-tray .btn{padding:10px 14px;font-size:14px}
+  .cf.has .cf-tray{z-index:86}
+}
 .co{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start}
 .co.pick{cursor:pointer}
 .co.pick:hover h2{color:var(--acc)}
@@ -409,6 +501,16 @@ details.opt[open] summary{margin-bottom:4px}
 .qcard .qq{font:400 clamp(25px,2.6vw,32px)/1.15 var(--serif);margin-top:8px}
 .qcard .hn{color:var(--mute);margin-top:10px;font-size:15px}
 .micw{display:flex;align-items:center;gap:26px;margin:30px 0 24px}
+#micHelp:not(:empty){margin:-8px 0 22px}
+.fixn{font-size:13.5px;color:var(--mute);margin-top:6px}.fixn b{color:var(--ink);font-weight:500}
+.mi{display:inline-flex;align-items:center;gap:5px}.mi svg{width:15px;height:15px}
+.vo-bg{position:fixed;inset:0;background:#000b;z-index:90}
+.vo{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 32px));max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border:1px solid #333;border-radius:20px;padding:26px 28px;box-shadow:0 30px 80px #000c}
+.vo .voh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.vo .voh h2{font:400 30px/1.1 var(--serif);flex:1}
+.vo .x{width:34px;height:34px;border-radius:50%;border:1px solid #444;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.vo .qcard{margin-top:0}.vo .micw{margin:22px 0 18px}
+.vo .ok{background:#1d2a1f;color:var(--ok);border-radius:10px;padding:10px 14px;font-size:14.5px;margin-bottom:12px}
+@media(max-width:900px){.vo{top:auto;bottom:0;transform:translateX(-50%);border-radius:20px 20px 0 0;width:100%;max-height:92vh;padding:20px 18px 28px}}
 .mic{width:96px;height:96px;border-radius:50%;background:var(--acc);border:0;display:grid;place-items:center;color:var(--onacc);flex:none;cursor:pointer;transition:box-shadow .3s}
 .mic svg{width:38px;height:38px}
 .mic.on{box-shadow:0 0 0 10px rgba(224,180,108,.14),0 0 0 22px rgba(224,180,108,.06);animation:micp 1.6s ease-in-out infinite}
@@ -523,6 +625,7 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
 <script src="companies2.js"></script>
 <script src="companies3.js"></script>
 <script src="companies_info.js"></script>
+<script src="schools.js"></script>
 <script>
 "use strict";
 /* ============ constants ============ */
@@ -603,7 +706,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
@@ -701,7 +804,7 @@ function cvMatch(){const parts=profParts();AFF={};FAFF={};
   SIM={};LIKE={};HIDE={};if(!COS.length)return;
   if(q.size){const {acc,mx}=simTo(q);if(mx>0)COS.forEach((c,i)=>SIM[c.id]=Math.sqrt(acc[i]/mx));}
   const X=cix(),cent=ids=>{const m=new Map();ids.forEach(id=>{const i=COS.findIndex(c=>c.id===id);if(i<0)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
-  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.list,...S.log.map(l=>l.id)])],hid=Object.keys(S.fb).filter(id=>S.fb[id]<0);
+  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.log.map(l=>l.id)])],hid=Object.keys(S.fb).filter(id=>S.fb[id]<0);
   if(liked.length){const {acc,mx}=simTo(cent(liked));if(mx>0)COS.forEach((c,i)=>LIKE[c.id]=acc[i]/mx);}
   if(hid.length){const {acc,mx}=simTo(cent(hid));if(mx>0)COS.forEach((c,i)=>HIDE[c.id]=acc[i]/mx);}
   const p=P(),kt=(p.keen||"").toLowerCase();IAFF={};ISIM={};for(const k of INDK)IAFF[k]=kt.trim()?1-Math.exp(-kwHits(kt,k)/1.5):0;
@@ -1350,7 +1453,7 @@ const coachOf=e=>{const x=(S.coach||{})[e.id];return x&&x.from===e.title+"\u0001
 function coachBox(k,e,x){return `<div class="hint"><b>AI tip:</b> ${esc(x.tip||"This one reads well. A tidier version is below.")}${x.title||x.detail?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)"><span class="note">Tidier wording, same facts:</span><br><b style="color:var(--ink)">${esc(x.title||e.title)}</b>${(x.detail||e.detail)?" · "+esc(x.detail||e.detail):""}<br><button class="link" data-act="coUse" data-k="${k}" data-id="${e.id}">Use this wording</button> <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`:` <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button>`}</div>`;}
 function entRows(k,ph1,ph2){const L=P()[k],H=L.map(e=>{if(coachOf(e))return "";const h=entHint(k,e);return hushed(e,h)?"":h;}),cnt={};H.forEach(h=>{if(h)cnt[h]=(cnt[h]||0)+1;});const grp=Object.keys(cnt).filter(h=>cnt[h]>=3);
   return grp.map(h=>`<p class="hint" style="margin-top:10px"><b>Tip for ${cnt[h]} of these:</b> ${esc(h)}</p>`).join("")+L.map((e,i)=>{const cx=coachOf(e),hint=grp.includes(H[i])?"":H[i];
-  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[ph1])[0]}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[0,ph2])[1]}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
+  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[ph1])[0]}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[0,ph2])[1]}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button>${voBtn(k,1)}</p>`;}
 /* ============ profile: three ways in (CV import, talk it through, step by step), one page to come back to ============
    S.ob = {path: "" | "cv" | "steps" | "talk" | "review", step, done, talk: [4 answers], ti: question, chk: {section: 1}, kinds: {kind: 1}, og: open interest group}.
    S.open is the section open on the "profile at a glance" page. Old saves with data start on the glance page (loadState). */
@@ -1454,18 +1557,20 @@ function pfStep(){const n=S.ob.step||1,p=P();let body="";
 const pvHTML=()=>{const s=masterSecs();return cvHTML(P().name,contact(" · "),s)+(s.length?"":`<p class="note" style="margin-top:14px">Your sections appear here as you fill them in.</p>`);};
 async function sdAuto(){if(SD_BUSY)return;SD_BUSY=true;render();const r=await aiStmtDraft();SD_BUSY=false;if(r.msg)S.ob.sdMsg=r.msg;save();if(route()==="profile"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 /* Path: talk it through */
-function pfTalk(){const only=S.ob.only!=null&&S.ob.only!=="",i=only?+S.ob.only:(S.ob.ti||0),Q=TALKQ[i],a=S.ob.talk||[],val=only?S.ob.more||"":a[i]||"",last=i>=TQN-1,any=only?val.trim():a.some(x=>(x||"").trim());
+function pfTalk(){talkPrep();const only=S.ob.only!=null&&S.ob.only!=="",i=only?+S.ob.only:(S.ob.ti||0),Q=TALKQ[i],a=S.ob.talk||[],val=only?S.ob.more||"":a[i]||"",last=i>=TQN-1,any=only?val.trim():a.some(x=>(x||"").trim());
   return `<div class="talk"><div class="wzh">${only?`<div class="dots"><span>Say more · ${esc(Q.l)}</span></div><button class="link m" data-act="talkBack">← Back to checking</button>`:`<div class="dots secd"><span>Question ${i+1} of ${TQN}</span>${TALKQ.map((x,k)=>`<button class="${k<=i?"on":""}${k===i?" cur":""}${(a[k]||"").trim()?" done":""}" data-act="talkGo" data-i="${k}" title="${esc(x.l)}" aria-label="Question ${k+1}: ${esc(x.l)}"></button>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button>`}</div>
   <h1 class="q">${only?"Say a bit more":SR?"Talk it through":"In your own words"}</h1>
   <div class="qcard"><div class="n">${only?"ADD TO ":"QUESTION "+(i+1)+" · "}${esc(Q.l.toUpperCase())}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
-  ${SR?`<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="talkMic" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div>`:`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
+  ${SR?micBlock("talkMic"):`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
   <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"Your answer"}</span>
-  <textarea class="in tr grow" id="talkTx" data-talk="${only?"m":i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(val)}</textarea><p class="live" id="talkLive"></p>
+  <textarea class="in tr grow" id="talkTx" data-talk="${only?"m":i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(val)}</textarea><p class="live" id="talkLive"></p>${only?"":`<div id="talkFix">${fixHTML(i)}</div>${SR&&i===0?`<p class="fixn">Names often come out wrong. Check yours in the box, and type it if you need to. School names are matched to MOE\'s school list.</p>`:""}`}
   ${SR?`<p class="priv" id="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
   ${Q.s==="interests"?`<div class="tint" style="margin-top:22px"><span class="flab">Or tap the areas you'd like to try${P().interests.length?` · ${P().interests.length} picked`:""}</span>${intGroups()}</div>`:""}
   ${only?`<div class="navb"><span></span><div class="r"><button class="link m" data-act="talkBack">Cancel</button><button class="btn" data-act="talkSort"${any?"":" disabled"}>Add it to my CV ✓</button></div></div>`:
   `<div class="navb"><span>${i?`<button class="link m" data-act="talkGo" data-i="${i-1}">← Previous</button>`:""}</span><div class="r">${last?"":`<button class="link m" data-act="talkGo" data-i="${i+1}">${(a[i]||"").trim()?"Skip":"None yet, skip"}</button>`}<button class="btn ${last?"":"ghost"}" data-act="talkSort"${any?"":" disabled"}>Done, sort it ✓</button>${last?"":`<button class="btn" data-act="talkGo" data-i="${i+1}">Next question →</button>`}</div></div>`}
   <p class="note" id="talkMsg" style="margin-top:12px"></p></div>`;}
+/* The mic, its status and the permission note; one on screen at a time (talk page or the "say it" panel) */
+function micBlock(act){return `<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="${act}" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div><div id="micHelp" aria-live="polite">${micHelpHTML()}</div>`;}
 /* After an import or talk: check each part */
 const RVS=["about","interests","education","projects","leadership","community","awards","experience","skills","statement"];
 function pfReview(){const ck=S.ob.chk||{},talk=S.ob.from==="talk"&&(S.ob.talk||[]).some(x=>(x||"").trim()),rows=RVS.filter(s=>s!=="skills"||talk||P().skills.trim()),n=rows.filter(s=>ck[s]).length,how=S.ob.how,p=P(),fr=new Set(S.ob.fresh||[]);
@@ -1474,7 +1579,7 @@ function pfReview(){const ck=S.ob.chk||{},talk=S.ob.from==="talk"&&(S.ob.talk||[
   return `<div class="${talk?"wz":""}"><div class="${talk?"wzm":""}"><div class="banner${how==="rules"?" warnb":""}">${ICO.chk} ${how==="ai"?`Sorted. We put what you ${talk?"said":"imported"} into your profile.`:`Sorted as well as we could without AI. Check each part carefully.`}</div>
   <h1>Check each part</h1><p class="sub">Tick it once it looks right. ${S.ob.cut&&how==="ai"?`We checked the AI's sorting against what you ${talk?"said":"wrote"} and left out ${S.ob.cut} bit${S.ob.cut>1?"s":""} you didn't ${talk?"say":"write"}, so make sure nothing is missing.`:`Nothing was added that you didn't ${talk?"say":"write"}.`}</p>
   ${talk?`<div class="more"><div class="mi">${SR?ICO.mic:"✎"}</div><div><b>${gap.length?`Nothing yet for ${gap.slice(0,3).map(s=>s==="education"?"school":TALKQ[tq(s)].l.toLowerCase().replace(/^cca$/,"CCA").replace(/ cca$/," CCA")).join(", ").replace(/, ([^,]*)$/," or $1")}${gap.length>3?" and more":""}.`:"Remembered something else?"}</b><p>${gap.length?`${SR?"Tap <i>Say it</i>":"Tap <i>Add by typing</i>"} next to a part and answer one short question. Small things count.`:`Tap <i>Say more</i> next to any part to add it. We only add what's new.`}</p></div>${gap.length?`<button class="btn small" data-act="talkMore" data-s="${tsec(gap[0])}">${SR?"Talk about it":"Add it"}</button>`:""}</div>`:""}
-  <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}${isNew(s)?'<span class="newt">New</span>':""}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${say(s)}${
+  <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}${isNew(s)?'<span class="newt">New</span>':""}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${talk?say(s):voBtn(s)}${
     v?`<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${talk?"":`<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>`}${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
   ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.l)}: ${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
   <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>
@@ -1488,9 +1593,9 @@ function pfGlance(){const p=P(),nb=nextBest(),op=S.open;return `<div class="gl">
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
   <p class="sm">${gdLive()?"Saved in this browser and in your Google Drive.":"Saved in this browser only."}${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="obReset">Start again another way</button> · <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
   <p class="sm" style="margin-top:6px">The work experience objective at the end of each CV is written for you, to suit the kind of organisation and industry it goes to. You'll see it on the CV page.</p></div>`;}
-V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk")talkStop();
-  if(o.path==="cv")return pfImport();if(o.path==="steps")return pfStep();if(o.path==="talk")return pfTalk();if(o.path==="review")return pfReview();
-  return o.done?pfGlance():pfDoor();};
+V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk"&&!VO.s)talkStop();
+  const v=o.path==="cv"?pfImport():o.path==="steps"?pfStep():o.path==="talk"?pfTalk():o.path==="review"?pfReview():o.done?pfGlance():pfDoor();
+  return v+(VO.s?voPanel():"");};
 /* Entering a step: the school step starts with one empty school to fill in */
 function obEnter(n){const p=P();if(n===3&&!p.education.length)p.education.push({id:uid(),title:"",detail:"",subjects:"",grades:""});}
 /* After opening a section, put the cursor in its first empty box (or the newly added entry) */
@@ -1509,21 +1614,126 @@ async function talkLocal(){if(TALK.local!==null)return TALK.local;TALK.local=fal
   const pv=$("#priv span");if(pv)pv.textContent=privTxt();return TALK.local;}
 function micUI(){const m=$("#mic"),st=$("#micSt"),sb=$("#micSub"),w=$("#wave");if(m){m.classList.toggle("on",TALK.on);m.setAttribute("aria-label",TALK.on?"Stop listening":"Start talking");}if(w)w.classList.toggle("on",TALK.on);
   if(st)st.innerHTML=TALK.on?`<i class="rec"></i>Listening · ${Math.floor((Date.now()-TALK.t0)/60000)}:${String(Math.floor((Date.now()-TALK.t0)/1000)%60).padStart(2,"0")}`:"Tap the mic and start talking";if(sb)sb.textContent=TALK.on?"Tap to pause. Take your time.":"Or just type in the box below.";}
-function talkStop(){TALK.on=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
-async function talkStart(i){if(!SR)return;await talkLocal();if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}
-  const r=new SR();r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+/* Microphone permission. Speech recognition is started straight from the tap, with nothing awaited first: Safari (and Chrome)
+   only show their Allow prompt, or allow speech at all, when start() runs inside the tap. The browser's own prompt does the asking;
+   a note says to choose Allow. Only a real refusal shows the steps for this browser (MIC_FIX); Safari remembers a refusal until the
+   page is reloaded, so it gets a Reload button. Safari also needs Dictation on (service-not-allowed). A refusal after listening has
+   started (Safari won't restart without a tap) is a pause, not a block. Inside a frame that doesn't allow the microphone, it offers
+   the page in its own tab. permissions.query only picks the note; it never stops the browser from asking. */
+const MIC={h:"",st:null,ps:null};
+const micBrowser=()=>{const u=navigator.userAgent;return /edg\//i.test(u)?"edge":/firefox|fxios/i.test(u)?"firefox":/crios|chrome|android/i.test(u)?"chrome":/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)?"ios":/safari/i.test(u)?"safari":"other";};
+const isSafari=()=>/^(safari|ios)$/.test(micBrowser());
+const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or a lock), switch Microphone on, then tap the mic again.",
+  edge:"Click the lock just left of the web address, open Permissions for this site, set Microphone to Allow, then tap the mic again.",
+  safari:"In the menu bar choose Safari, then Settings for this Website, and set Microphone to Allow or Ask. Then reload the page and tap the mic.",
+  ios:"Tap aA (or the page icon) in the address bar, then Website Settings, and set Microphone to Allow or Ask. Also check Settings, then Apps, then Safari, then Microphone. Then reload the page and tap the mic.",
+  firefox:"Click the microphone or lock icon just left of the web address, clear the Blocked setting, then tap the mic again.",
+  other:"Open your browser's settings for this site, allow the microphone, then reload the page and tap the mic."};
+const SPEECH_FIX={ios:"Turn on Dictation: open Settings, then General, then Keyboard, and switch on Enable Dictation. Then reload the page and tap the mic.",
+  safari:"Turn on Dictation: open System Settings, then Keyboard, and switch Dictation on. Then reload the page and tap the mic."};
+function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
+  again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
+  row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
+  if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
+  if(h==="ok")return B("Microphone allowed. Tap the mic and start talking.");
+  if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
+  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}`);
+  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}`);
+  if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
+  if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
+  if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
+  if(h==="net")return B("Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.");
+  return B("The microphone couldn't start. Tap the mic to try again, or type below.");}
+function micHelp(h){MIC.h=h;const el=$("#micHelp");if(el)el.innerHTML=micHelpHTML();}
+async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});MIC.st=p.state;
+  if(!MIC.ps){MIC.ps=p;p.onchange=()=>{MIC.st=p.state;if(p.state==="granted"&&MIC.h==="denied")micHelp("ok");};}}}catch(e){}return MIC.st;}
+/* Checks that need waiting run ahead of the tap (when the talk screen opens), never between the tap and start() */
+function talkPrep(){if(!SR||TALK.prepped)return;TALK.prepped=true;micState();talkLocal();}
+/* School names: speech recognition knows nothing about Singapore schools, so final results are matched to MOE's list (schools.js)
+   plus the polytechnics and ITE in the organisation list. Near misses ("Raffle Institution") are corrected and shown with Undo;
+   common short forms ("RI", "ACS(I)") become the full name only in the sorted school field (schoolCanon). */
+const SCH_ALIAS={ri:"Raffles Institution",rgs:"Raffles Girls' School (Secondary)",hci:"Hwa Chong Institution",nygh:"Nanyang Girls' High School",acsi:"Anglo-Chinese School (Independent)","acs i":"Anglo-Chinese School (Independent)",acjc:"Anglo-Chinese Junior College",sji:"St. Joseph's Institution",scgs:"Singapore Chinese Girls' School",dhs:"Dunman High School",vjc:"Victoria Junior College",tjc:"Temasek Junior College",njc:"National Junior College",sajc:"St Andrew's Junior College",cjc:"Catholic Junior College",nyjc:"Nanyang Junior College",ejc:"Eunoia Junior College",jpjc:"Jurong Pioneer Junior College",asrjc:"Anderson Serangoon Junior College",tmjc:"Tampines Meridian Junior College",yijc:"Yishun Innova Junior College",sota:"School of the Arts, Singapore",sst:"School of Science and Technology, Singapore","nus high":"NUS High School of Mathematics and Science",nush:"NUS High School of Mathematics and Science",rvhs:"River Valley High School",chs:"Catholic High School",mgs:"Methodist Girls' School (Secondary)",tkgs:"Tanjong Katong Girls' School",mi:"Millennia Institute",np:"Ngee Ann Polytechnic",sp:"Singapore Polytechnic",tp:"Temasek Polytechnic",rp:"Republic Polytechnic",nyp:"Nanyang Polytechnic"};
+let SCHV=null;const snrm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+function schVariants(){if(SCHV)return SCHV;const L=(window.SCHOOLS||[]).concat(COS.filter(c=>c.type==="G"&&/polytechnic|\bITE\b|institute of technical education/i.test(c.name)).map(c=>c.name.replace(/\s*\([^)]*\)\s*$/,"")));SCHV=[];
+  [...new Set(L)].forEach(n=>{const v=new Set([snrm(n),snrm(n.replace(/\s*\([^)]*\)/g,"")),snrm(n.replace(/\s+school$/i,"")),snrm(n.replace(/\s*,\s*singapore$/i,"")),snrm(n.replace(/polytechnic$/i,"Poly"))]);v.forEach(x=>{const w=x.split(" ");if(w.length>=2&&x.length>=8)SCHV.push({n,x,w:w.length,c:x[0]});});});return SCHV;}
+function levR(a,b){if(a===b)return 1;const m=a.length,n=b.length;if(!m||!n)return 0;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return 1-p[n]/Math.max(m,n);}
+function schoolFix(t){const V=schVariants(),T=[...String(t).matchAll(/[A-Za-z0-9][A-Za-z0-9'.&-]*/g)],no=S.ob.nofix||{},hits=[];if(!V.length||T.length<2)return {t,fx:[]};
+  for(let a=0;a<T.length;a++){const c0=T[a][0][0].toLowerCase();for(const v of V){if(v.c!==c0)continue;for(let k=Math.max(2,v.w-1);k<=v.w+1&&a+k<=T.length;k++){
+    const span=snrm(T.slice(a,a+k).map(m=>m[0]).join(" "));if(Math.abs(span.length-v.x.length)>v.x.length*.25)continue;const r=levR(span,v.x);if(r>=.84)hits.push({a,k,r,n:v.n,exact:r===1});}}}
+  hits.sort((x,y)=>y.r-x.r||y.k-x.k);const used=new Set(),fx=[];let out=String(t);const pick=[];
+  hits.forEach(h=>{for(let z=h.a;z<h.a+h.k;z++)if(used.has(z))return;for(let z=h.a;z<h.a+h.k;z++)used.add(z);pick.push(h);});
+  pick.sort((x,y)=>y.a-x.a).forEach(h=>{const st=T[h.a].index,en=T[h.a+h.k-1].index+T[h.a+h.k-1][0].length,from=out.slice(st,en);if(from===h.n||no[from.toLowerCase()])return;
+    if(snrm(from)!==snrm(h.n).slice(0,snrm(from).length)||!h.exact)fx.unshift([from,h.n]);out=out.slice(0,st)+h.n+out.slice(en);});
+  return {t:out,fx:fx.filter(([f,n])=>snrm(f)!==snrm(n))};}
+function schoolCanon(x){const k=snrm(x).replace(/\b([a-z]) (?=[a-z]\b)/g,"$1");if(SCH_ALIAS[k])return SCH_ALIAS[k];if(SCH_ALIAS[k.replace(/ /g,"")])return SCH_ALIAS[k.replace(/ /g,"")];const f=schoolFix(x);return f.t;}
+function fixHTML(i){const F=((S.ob.fx||{})[i]||[]);return F.length?`<p class="fixn">Matched to MOE's school list: ${F.map(([a,b],n)=>`<b>${esc(a)}</b> → <b>${esc(b)}</b> <button class="link m" data-act="fixUndo" data-i="${i}" data-n="${n}">Undo</button>`).join(" · ")}</p>`:"";}
+/* Words the recogniser should expect (Chrome's contextual biasing, where offered): the student's name and school, and school names on question 1 */
+function bias(i,sink){const p=P(),B=[];if(p.name.trim())B.push([p.name.trim(),5]);if(p.school.trim())B.push([p.school.trim(),4]);if(i===0&&!sink)(window.SCHOOLS||[]).forEach(n=>B.push([n,2]));return B.slice(0,200);}
+
+/* "Say it": add one entry to a section by talking. One recording, one entry (say another for the next project); then the entry with
+   its tip. Sorted by the same sort_talk task (one answer) and checked with checkSorted, else by the rule sorter. Not saved until sorted. */
+const VO={s:null,step:"rec",t:"",ids:[],how:""};
+const VOQ={projects:["Tell me about one project. What was it, what did you do, and did anyone use it?","School projects count. Apps, art, videos, robots, events: anything."],
+  leadership:["Tell me about one CCA or leadership role. What was your role, and what did you do?","Say the CCA or club, your role, and roughly how long or how many people, if you know."],
+  community:["Tell me about one time you volunteered. Where was it, and what did you do?","VIA, CIP, clean-ups, befriending, fundraising: say roughly how long or how often, if you know."],
+  awards:["Tell me about one competition, award or programme. What was it, when, and how did you do?","Say the year and the result if you know. Taking part counts."],
+  experience:["Tell me about one job, internship, job shadowing or time you helped out. Where, when, and what did you do?","Part-time work, tutoring and a family business all count."]};
+const VOT={projects:"a project",leadership:"a role or CCA",community:"some volunteering",awards:"an achievement",experience:"some experience"};
+const voBtn=(s,big)=>RANKED.includes(s)?`<button class="link${big?" m":""} mi" data-act="voOpen" data-s="${s}" aria-label="Add ${VOT[s]} by talking">${ICO.mic}${SR?"Say it":"Describe it"}</button>`:"";
+function voSink(t){const f=schoolFix(t);VO.t=((VO.t||"").trimEnd()+" "+f.t).trim();const ta=$("#talkTx");if(ta&&ta.dataset.vo){ta.value=VO.t;grow(ta);}const b=$("[data-act=voSort]");if(b)b.disabled=words(VO.t)<3;}
+function voPanel(){const s=VO.s,q=VOQ[s]||["Tell me about it.",""],p=P();let body;
+  if(VO.step==="done"){const E=p[s].filter(e=>VO.ids.includes(e.id));
+    body=`<div class="ok">${ICO.chk} Added to ${esc((GSEC.find(x=>x[0]===s)||[,""])[1])}. ${VO.how==="ai"?"Sorted with AI from what you said; nothing was added.":"Nothing was added that you didn't say."} Fix anything below.</div>
+    ${E.map(e=>{const h=entHint(s,e),v=hushed(e,h)?"":h;return `<div class="ent" style="grid-template-columns:1fr"><textarea class="in grow" rows="1" data-ent="${s}.${e.id}.title" data-one="1" placeholder="Title">${esc(e.title)}</textarea><textarea class="in grow" rows="2" data-ent="${s}.${e.id}.detail" placeholder="What you did">${esc(e.detail)}</textarea></div><p class="hint" id="h-${e.id}"${v?"":" hidden"}>${tipHTML(e.id,v)}</p>${v?"":`<p class="fixn" style="color:var(--ok)">✓ This reads well: it says what you did${/\d/.test(e.detail)?" and has a number":""}.</p>`}`;}).join("")||`<p class="note">Nothing could be sorted from that. Try again, or add it by typing.</p>`}
+    <div class="row" style="margin-top:20px;gap:16px"><button class="btn" data-act="voClose">Done</button><button class="btn ghost mi" data-act="voMore">${ICO.mic}Add another</button></div>`;}
+  else body=`<div class="qcard"><div class="qq" style="font-size:24px">${esc(q[0])}</div><p class="hn">${esc(q[1])}</p></div>
+    ${SR?micBlock("voMic"):`<p class="note" style="margin:16px 0 8px">This browser can't turn speech into text, so type it. A sentence or two is plenty.</p>`}
+    <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"In your words"}</span><textarea class="in tr grow" id="talkTx" data-vo="1" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type it here."}">${esc(VO.t)}</textarea><p class="live" id="talkLive"></p>
+    ${SR?`<p class="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
+    <div class="row" style="margin-top:18px;gap:16px"><button class="btn" data-act="voSort"${words(VO.t)<3?" disabled":""}>Add it</button><button class="link m" data-act="voClose">Cancel</button><span class="note" id="voMsg"></span></div>`;
+  return `<div class="vo-bg" data-act="voClose"></div><div class="vo" role="dialog" aria-modal="true" aria-label="Add ${VOT[s]||"it"} by talking"><div class="voh"><h2>Add ${VOT[s]||"it"}${SR?" by talking":""}</h2><button class="x" data-act="voClose" aria-label="Close">×</button></div>${body}</div>`;}
+async function voSort(){talkStop();const s=VO.s,txt=cleanSpeech(VO.t);if(words(txt)<3){toast("Say or type a little more first");return;}
+  const b=$("[data-act=voSort]"),m=$("#voMsg");if(b){b.disabled=true;b.textContent="Adding…";}if(m&&ai())m.textContent="Sorting it. This can take up to a minute…";
+  const take=j=>j?RANKED.flatMap(k=>(j[k]||[])).filter(e=>e&&(String(e.title||"").trim()||String(e.detail||"").trim())):[];let E=[],how="rules";
+  if(ai()){let j=checkSorted(pJSON(await aiRun("sort_talk",TALK_PROMPT,{answers:[{question:VOQ[s][0],answer:txt}]})),txt);
+    if(!take(j).length&&momen&&!sample){const H={projects:"PROJECTS",leadership:"LEADERSHIP AND CCA",community:"COMMUNITY SERVICE",awards:"ACHIEVEMENTS",experience:"WORK EXPERIENCE"}[s];j=checkSorted(pJSON(await momenTask("sort_cv",H+"\n"+txt,true)),txt);}
+    E=take(j);if(E.length)how="ai";}
+  if(!E.length){const A=["",s==="projects"?txt:"",["leadership","community","awards"].includes(s)?txt:"",s==="experience"?txt:""];E=take(talkRules(A));}
+  if(!E.length)E=[{title:txt.split(/\s+/).slice(0,6).join(" ").replace(/[.,]$/,"")+"…",detail:txt}];
+  if(!VO.s)return;const L=P()[s];VO.ids=E.map(e=>{const id=uid();L.push({id,title:digitNums(String(e.title||"").trim()),detail:digitNums(String(e.detail||"").trim())});return id;});
+  VO.how=how;VO.step="done";scoreDirty=true;save();render();}
+
+function talkStop(){TALK.on=false;TALK.live=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
+function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
+  if(window.top!==window){const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature("microphone")){micHelp("frame");return;}}catch(e){}}
+  if(!window.isSecureContext){micHelp("insecure");return;}
+  let r;try{r=new SR();}catch(e){micHelp("error");return;}
+  r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
+  r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
   r.onresult=e=>{let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
-    if(fin.trim()){const o=S.ob,v=((i==="m"?o.more:o.talk[i])||"").trimEnd()+" "+fin.trim();if(i==="m")o.more=v.trim();else o.talk[i]=v.trim();save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v.trim();grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();}
+    if(fin.trim()&&TALK.sink)TALK.sink(fin.trim());
+    else if(fin.trim()){const o=S.ob,f=schoolFix(fin.trim());let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();}
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;TALK.on=false;const m=$("#talkMsg");if(m)m.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"The microphone is blocked. Allow it in your browser's settings, or type your answer instead.":e.error==="network"?"Speech needs an internet connection in this browser. Type your answer instead.":e.error==="audio-capture"?"No microphone found. Type your answer instead.":"Speech stopped working. Tap the mic to try again, or type.";micUI();};
-  r.onend=()=>{if(TALK.on&&TALK.rec===r){try{r.start();return;}catch(e){}}if(TALK.rec===r)talkStop();};
-  try{r.start();}catch(e){return;}TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();}
+  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
+    if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
+    else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
+  r.onend=()=>{if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
+  if(MIC.st!=="granted")micHelp("ask");
+  TALK.live=false;try{r.start();}catch(e){micHelp("error");return;}
+  TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();
+  if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}}
 /* Spoken text: drop fillers, tidy spaces, capitals and full stops */
 function cleanSpeech(t){t=String(t||"").replace(/\s+/g," ").trim();
   t=t.replace(/\b(um+|uh+|erm+|er|hmm+|ah+)\b[,.]?/gi," ").replace(/\b(you know|i mean|kind of like|sort of like)\b,?/gi," ").replace(/,\s*like,/gi,",").replace(/\blike,\s*/gi,"").replace(/\blike\s+(?=\d|about\b|around\b|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred)\b)/gi,"").replace(/\b(\w+) \1\b/gi,"$1");
   t=t.trim().replace(/(^|[.!?]\s+)(?:(?:so|yeah|okay|ok|well|basically|and|but|also)\s*,?\s+)+/gi,"$1").replace(/\s+([,.!?])/g,"$1").replace(/\s+/g," ").trim();
   t=t.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bi\b/g,"I").replace(/\bi'(m|ve|d|ll)\b/gi,"I'$1");return t&&!/[.!?]$/.test(t)?t+".":t;}
 /* Numbers said as words ("three hundred", "twenty five") so spoken numbers count as the student's own */
+/* Spoken numbers of 10 or more become digits in sorted entries ("about two hundred classmates" → "about 200 classmates"), so tips and
+   CVs see the number; smaller ones stay as words ("one of", "two weeks" read fine). Same value, nothing new. */
+function digitNums(t){const U={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90},
+  W="(?:"+Object.keys(U).join("|")+"|hundred|thousand|a hundred|a thousand)",re=new RegExp("\\b"+W+"(?:[\\s-]+(?:and\\s+)?"+W+")*\\b","gi");
+  return String(t||"").replace(re,m=>{let tot=0,cur=0,ok=true;m.toLowerCase().replace(/\ba (?=hundred|thousand)/g,"one ").split(/[\s-]+/).filter(w=>w&&w!=="and").forEach(w=>{if(U[w]!=null)cur+=U[w];else if(w==="hundred")cur=(cur||1)*100;else if(w==="thousand"){tot+=(cur||1)*1000;cur=0;}else ok=false;});const v=tot+cur;return ok&&v>=10?String(v):m;});}
 function spokenNums(t){const U={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90},out=[];let cur=null,tot=0;
   const flush=()=>{if(cur!==null||tot){out.push(tot+(cur||0));}cur=null;tot=0;};
   for(const w of String(t).toLowerCase().split(/[^a-z]+/)){if(w in U)cur=(cur||0)+U[w];else if(w==="hundred")cur=(cur||1)*100;else if(w==="thousand"){tot+=(cur||1)*1000;cur=0;}else if(w==="and"&&cur!==null)continue;else flush();}flush();return out.join(" ");}
@@ -1597,6 +1807,7 @@ async function talkSort(){talkStop();const o=S.ob,only=o.only!=null&&o.only!==""
   const cut=j.cut||0;delete j.cut;const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;
   /* what they said they're into also picks up to 3 areas, if they haven't tapped any */
   if(!p.interests.length&&p.keen.trim()){const kt=p.keen.toLowerCase();p.interests=INDK.map(k=>[k,kwHits(kt,k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);}delete j.statement;delete j.objective;
+  if(j.school)j.school=schoolCanon(j.school);(j.education||[]).forEach(e=>{if(e&&e.title)e.title=schoolCanon(e.title);});RANKED.forEach(k=>(j[k]||[]).forEach(e=>{if(e){e.title=digitNums(e.title);e.detail=digitNums(e.detail);}}));
   let ns=0;["skills","languages"].forEach(k=>{if(!j[k]||!p[k].trim())return;const H=p[k].toLowerCase().split(/\s*[,;]\s*/),N=String(j[k]).split(/\s*,\s*/).filter(x=>x&&!H.includes(x.toLowerCase()));if(N.length){p[k]=p[k].trim().replace(/[,;]\s*$/,"")+", "+N.join(", ");ns+=N.length;}delete j[k];});
   const had=new Set(LISTS.flatMap(k=>p[k].map(e=>e.id))),n=mergeImport(j)+ns;
   if(only<0){o.cut=cut;o.fresh=[];o.chk={};o.how=how;}else{o.cut=(o.cut||0)+cut;o.fresh=LISTS.flatMap(k=>p[k].filter(e=>!had.has(e.id)).map(e=>e.id));if(how==="ai")o.how="ai";o.talk[only]=[o.talk[only],o.more].filter(x=>(x||"").trim()).join(" ");o.more="";o.only="";if(n)delete o.chk[TALKQ[only].s];}
@@ -1622,33 +1833,86 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"S
   const by={sm:[],lg:[],ot:[]};pool.forEach(x=>by[g(x)].push(x));const pick=[];for(const k of ["sm","lg","ot"])pick.push(...by[k].slice(0,q[k]));
   for(const k of ["sm","ot","lg"])for(const x of by[k]){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x);}
   const rank=new Map(pool.map((x,i)=>[x.id,i]));pick.sort((a,b)=>rank.get(a.id)-rank.get(b.id));const c=k=>pick.filter(x=>g(x)===k).length;return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot")};}
-V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),src=window.SOURCES,fld=f.field||"you";
+/* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
+const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
+function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
+const FITL=["","Good fit","Strong fit"];
+function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));if(!add.length&&!rem.length)return 0;
+  const u={add,rem,fbSet:[],fbDel:[]};add.forEach(id=>{S.list.push(id);app(id);if(hand&&S.fb[id]!==1){S.fb[id]=1;u.fbSet.push(id);}});
+  rem.forEach(id=>{if(S.fb[id]===1){delete S.fb[id];u.fbDel.push(id);}});if(rem.length)S.list=S.list.filter(id=>!rem.includes(id));
+  CF.undo.push(u);if(CF.undo.length>30)CF.undo.shift();if(u.fbSet.length||u.fbDel.length)CF.dirty=1;return add.length+rem.length;}
+function slUndo(){const u=CF.undo.pop();if(!u)return;S.list=S.list.filter(id=>!u.add.includes(id));u.fbSet.forEach(id=>{if(S.fb[id]===1)delete S.fb[id];});u.rem.forEach(id=>{if(!S.list.includes(id))S.list.push(id);});u.fbDel.forEach(id=>S.fb[id]=1);if(u.fbSet.length||u.fbDel.length)CF.dirty=1;}
+function cfCost(ids){const k=new Set();ids.forEach(id=>{const c=co(id);if(!c)return;const K=S.cvs[cvKey(c)];if(!(K&&K.approved))k.add(cvKey(c));});return {n:ids.length,cv:k.size,d:Math.ceil(ids.length/DAY_CAP)};}
+const pl=(n,w,ws)=>n+" "+(n===1?w:ws||w+"s");
+function cfIds(k){const f=S.filt,L=listed(),show=L.slice(0,f.n),no=x=>!S.list.includes(x.id),id=x=>x.id;
+  if(k.startsWith("top"))return topMix(+k.slice(3)).pick.map(id);
+  return ({strong:L.filter(x=>no(x)&&fitOf(x)===2),shown:show.filter(no),small:show.filter(x=>no(x)&&"SM".includes(x.type)),all:L.filter(no),unshown:show.filter(x=>!no(x))})[k].map(id);}
+function cfMenu(){const f=S.filt,L=listed(),show=L.slice(0,f.n),sub=f.sub?(f.sub.startsWith("g:")?GK[f.sub.slice(2)]:IND[f.sub]):"";
+  const it=(k,l)=>{const ids=cfIds(k);if(!ids.length)return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
+  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),...(["pick","area"].includes(f.view)?[]:[it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown")]),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
+  const un=["pick","area"].includes(f.view)?"":it("unshown","Unselect the ones shown");
+  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at ${DAY_CAP} a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
+function cfTray(){const ids=S.list.filter(id=>co(id)),n=ids.length,u=CF.undo.length;if(!n&&!u)return "";const x=cfCost(ids);
+  return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending${n>TOTAL_CAP-S.log.length?` · only ${pl(Math.max(0,TOTAL_CAP-S.log.length),"send")} left in total`:""}</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
+function cfDet(c){if(!c)return `<div class="cf-det cf-empty"><h2>Tap a name to see more.</h2><p>Each organisation shows what it does, why it fits you, its website and where it was listed. Tick the box beside a name to select it, as many as you like, then make all their CVs and emails together.</p><p class="note">Keys: ↑ ↓ move · Space ticks · Enter opens · Shift-click ticks a range · Ctrl/⌘+A selects all shown.</p></div>`;
+  const A=app(c.id),s=window.SOURCES[c.src]||{t:"Added by you",u:""},w=whyLine(c),on=S.list.includes(c.id),ft=fitOf(c),wb=inf(c)[1];
+  return `<div class="cf-det"><button class="link m cf-x" data-act="unsel" aria-label="Close details">✕ Close</button><div class="cf-dh"><span class="cf-mo big" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}${ft?` <span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</p></div></div>
+  <p class="cf-about">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs note">${aboutSrc(c)}</p>`:""}${w?`<div class="cf-why"><b>Why it might suit you</b>${esc(w)}</div>`:""}
+  <dl class="cf-dl"><dt>${viaForm(c)?"Apply here":"Contact"}</dt><dd>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</dd>
+  <dt>Website</dt><dd>${wb?`<a href="${esc(wb)}" target="_blank" rel="noopener">${esc(wb.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`}</dd>
+  <dt>Listed in</dt><dd>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</dd></dl>
+  <div class="row"><button class="btn${on?" ghost":""}" data-act="tick" data-id="${c.id}">${on?"✓ Selected":"Select it"}</button><button class="btn ghost" data-act="mkcv" data-id="${c.id}">Make my CV now</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button></div></div>`;}
+/* Views on the companies page: List (rows + details), Grid (cards), Quick pick (one at a time, in rounds of 20) and By area (a row per subcategory). The choice is saved in S.filt.view. */
+const CF_V=["list","grid","pick","area"],CF_VL=["List","Grid","Quick pick","By area"],CF_VI=["☰","▦","◉","≡"];
+function cfCard(c){const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-card${on?" on":""}${S.sel===c.id?" cur":""}" tabindex="0" data-act="sel" data-id="${c.id}"><div class="cf-ch"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div><h3>${esc(c.name)}</h3><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}</p><p class="cf-cd">${esc(about(c))}</p></div>`;}
+/* By area: groups in ranking order (the group with the best match comes first); on the Government tab, by kind of agency */
+function cfGroups(L){const gov=(S.filt.field||"you")==="gov",G=new Map();L.forEach(c=>{const k=gov?"g:"+gk(c):c.ind;if(!G.has(k))G.set(k,[]);G.get(k).push(c);});return [...G];}
+function cfArea(L){const G=cfGroups(L);if(!G.length)return "";
+  return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u)}</button>${u>5?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect all</button>`}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
+  <div class="cf-shrow">${a.slice(0,12).map(c=>cfCard(c)).join("")}${a.length>12?`<button class="cf-more" data-act="sub" data-k="${k}">See all ${a.length} →</button>`:""}</div></section>`;}).join("")+(G.length>CF.areas?`<p style="margin-top:6px"><button class="btn ghost" data-act="cfAreas">Show more areas (${G.length-CF.areas} left)</button></p>`:"");}
+/* Quick pick: a round is the next 20 unselected organisations not yet seen in this round's filters. Select teaches the ranking like a hand tick; Not for me hides it; Maybe later keeps it for the end of the round. */
+function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
+function cfPick(){const f=S.filt,key=[f.field,f.sub,f.type,f.q].join("|");if(!CF.pk||CF.pk.key!==key){CF.pk={key,seen:new Set()};pkRound();}
+  const P_=CF.pk,n=P_.ids.length,r=Object.values(P_.res),cnt=v=>r.filter(x=>x===v).length,back=P_.i?`<button class="link m" data-act="pkBack">← Back</button>`:"";
+  if(!n)return `<div class="cf-pk"><div class="cf-big"><h2>Nothing left to pick here.</h2><p class="ds" style="margin-top:8px">You've been through every organisation that fits these filters, or they're all selected. Try another field, or switch to the list.</p><div class="row" style="margin-top:16px"><button class="btn" data-act="cfView" data-k="list">Show the list</button><button class="link" data-act="clearF">Show everything</button></div></div></div>`;
+  if(P_.i>=n){const may=P_.ids.filter(id=>P_.res[id]==="m"&&!S.list.includes(id)&&co(id));
+    return `<div class="cf-pk"><p class="cf-prog"><span><b>${n}</b> of ${n} done</span>${back}</p><div class="cf-bar2"><i style="width:100%"></i></div><div class="cf-big"><h2>Round done. Here's what you chose.</h2>
+    <div class="cf-sum"><div><b>${cnt("y")}</b><span>Selected</span></div><div><b>${cnt("m")}</b><span>Maybe later</span></div><div><b>${cnt("n")}</b><span>Not for me</span></div></div>
+    ${may.length?`<p class="cf-ph">Maybe later</p><div class="cf-chipsel">${may.map(id=>{const c=co(id);return `<span><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>${esc(c.name)}</span>`;}).join("")}</div>`:""}
+    <div class="row" style="margin-top:22px">${may.length?`<button class="btn" data-act="pkMaybe">Select the ${pl(may.length,"maybe")} too</button>`:""}<button class="btn${may.length?" ghost":""}" data-act="pkNext">Next round</button><button class="link m" data-act="cfView" data-k="list">Back to the list</button></div>
+    <p class="note" style="margin-top:14px">Your picks and "not for me" taught the ranking, so the next round should fit you better.</p></div></div>`;}
+  const c=co(P_.ids[P_.i]);if(!c){P_.i++;return cfPick();}const w=whyLine(c),ft=fitOf(c),s=window.SOURCES[c.src]||{t:"Added by you",u:""},wb=inf(c)[1];
+  return `<div class="cf-pk"><p class="cf-prog"><span><b>${P_.i+1}</b> of ${n} in this round · ${cnt("y")} selected</span>${back}</p><div class="cf-bar2"><i style="width:${Math.round(P_.i/n*100)}%"></i></div>
+  <div class="cf-big" data-id="${c.id}"><div class="cf-dh"><span class="cf-mo big" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}${ft?` <span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</p></div></div>
+  <p class="cf-about">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs note">${aboutSrc(c)}</p>`:""}${w?`<div class="cf-why"><b>Why it might suit you</b>${esc(w)}</div>`:""}
+  <p class="note" style="margin-top:14px">${wb?`<a href="${esc(wb)}" target="_blank" rel="noopener">${esc(wb.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a> · `:""}Listed in ${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</p></div>
+  <div class="cf-pb"><button class="btn ghost" data-act="pkNo" >Not for me</button><button class="btn ghost" data-act="pkSkip">Maybe later</button><button class="btn" data-act="pkYes">✓ Select</button></div>
+  <p class="note cf-kh">Keys: → select · ← not for me · ↓ maybe later · Backspace goes back. On a phone, swipe the card right or left.</p></div>`;}
+V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),fld=f.field||"you",cur=co(S.sel);
 const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
-const webBlock=c=>{const w=inf(c)[1];return w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`;};
-const row=c=>{const sel=S.sel===c.id,A=sel?app(c.id):null,s=src[c.src]||{t:"Added by you",u:""},col=FIELD[fieldOf(c)].c,w=whyLine(c);
-  const on=S.list.includes(c.id),head=`<button class="mono${on?" on":""}" style="--fc:${col}" data-act="slist" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Unselect":"Select"} ${esc(c.name)}" title="${on?"Selected. Tap to unselect":"Tap to select"}">${on?"✓":esc(mono(c.name))}</button>`;
-  if(!sel)return `<div class="co pick" data-act="sel" data-id="${c.id}">${head}<div class="inn"><h2>${esc(c.name)}</h2><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${w?`<p class="why">${esc(w)}</p>`:""}<button class="slb${S.list.includes(c.id)?" on":""}" data-act="slist" data-id="${c.id}">${on?"✓ Selected":"+ Select"}</button></div><span class="apply">Apply →</span></div>`;
-  return `<div class="co sel">${head}<div class="inn" style="grid-column:2/-1"><div class="hd"><h2>${esc(c.name)}</h2><span class="link acc">Selected</span></div><p class="ty">${TYPE[c.type]} / ${indL(c.ind)}</p><p class="ds">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs">${aboutSrc(c)}</p>`:""}
-  <div class="grid2"><div><b>${viaForm(c)?"Apply here":"Contact"}</b>${viaForm(c)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link.replace(/^https?:\/\/(www\.)?/,""))}</a><br><span class="note">Official page. Check that your level is eligible before applying.</span>`:isRes(c)?`${resHelp(c)}<input class="in" placeholder="Paste the scientist's email" value="${esc(A.to)}" data-app="to">`:`<input class="in" placeholder="Paste a contact email" value="${esc(A.to)}" data-app="to"><span class="note">None on file. We never guess addresses. Look one up on <a href="https://hunter.io" target="_blank" rel="noopener">Hunter</a> or <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+" Singapore internship contact email")}" target="_blank" rel="noopener">search for it</a>, then paste it here.</span>`}</div>
-  <div><b>Website</b>${webBlock(c)}</div><div><b>Where this is from</b>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</div></div>
-  <div class="row"><button class="btn" data-act="mkcv" data-id="${c.id}">Make my CV for ${esc(c.name)}</button><button class="link m" data-act="slist" data-id="${c.id}">${on?"Unselect":"Select it"}</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button><button class="link m" data-act="unsel">Close</button></div></div></div>`;};
-return `<div class="two"><aside>
-  <h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-  <p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
-  <div class="field"><input class="in" placeholder="Search by name" value="${esc(f.q)}" id="q"></div>
-  <div class="field"><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></div>
-  <div class="field"><span class="lab">Subcategory</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></div>
-  ${HAVE.i&&HAVE.c?`<div class="field"><span class="lab">Rank by</span><div class="seg" role="group" aria-label="Rank by">${BAL.map(([v,l])=>`<button class="${Math.abs(balW()-v)<.01?"on":""}" data-act="bal" data-v="${v}" aria-pressed="${Math.abs(balW()-v)<.01}">${l}</button>`).join("")}</div><span class="note" style="display:block;margin-top:6px">${balW()>.6?"Mostly your interests, with your CV as a tiebreak.":balW()<.4?"Mostly what your CV shows, with your interests as a tiebreak.":"Your interests and your CV count equally."}</span></div>`:`<p class="note">${HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""}</p>`}
-  <p class="note" style="margin-top:18px">Tick the ones you want to apply to, as many as you like, then make all their CVs and emails together. Tap a name for details, or Not for me to hide it. The order learns from both.</p>
-</aside><section>${S.list.length?`<div class="slbar"><b>${S.list.length} selected.</b><a class="btn small" href="#batch">Make their CVs and emails</a>${show.some(x=>!S.list.includes(x.id))?`<button class="link m" data-act="selShown">Select all ${show.length} shown</button>`:""}<span class="note">Add the next</span>${[10,50,100].map(n=>`<button class="link m" data-act="slTop" data-n="${n}">${n}</button>`).join("")}<button class="link m" data-act="slClear">Clear</button></div>`:`<div class="slbar">Tick every organisation you want to apply to, then make all their CVs and emails in one go. <button class="link m" data-act="selShown">Select all ${show.length} shown</button><span class="note">Select the top</span>${[10,50,100].map(n=>`<button class="link m" data-act="slTop" data-n="${n}">${n}</button>`).join("")}</div>`}<div class="ftabs">${tabs}</div>${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}<hr class="k">
-  ${show.map(row).join("")}
-  ${L.length>f.n?`<p style="margin-top:22px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
-  <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
-  <p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
-  <div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
-  <div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}
-</section></div>`;};
+const nSh=show.filter(x=>S.list.includes(x.id)).length,allL=L.length&&L.every(x=>S.list.includes(x.id)),nF=(f.type?1:0)+(f.sub?1:0);
+const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-row${S.sel===c.id?" cur":""}${on?" on":""}" tabindex="0" data-act="sel" data-id="${c.id}"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><span class="cf-rt"><b>${esc(c.name)}</b><span>${TYPE[c.type]} · ${indL(c.ind)}</span></span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div>`;};
+const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected. <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`}</div>`:"";
+const vw=CF_V.includes(f.view)?f.view:"list";
+return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"><div><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p></div>
+<div class="cf-vs" role="tablist" aria-label="How to show them">${CF_V.map((k,i)=>`<button role="tab" aria-selected="${vw===k}" class="${vw===k?"on":""}" data-act="cfView" data-k="${k}"><span aria-hidden="true">${CF_VI[i]}</span> ${CF_VL[i]}</button>`).join("")}</div></div>
+<div class="ftabs cf-tabs">${tabs}</div>
+<div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
+<div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
+<label><span class="lab">${fld==="gov"?"Kind":"Subcategory"}</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></label>
+${HAVE.i&&HAVE.c?`<div class="cf-rank"><span class="lab">Rank by</span><div class="seg" role="group" aria-label="Rank by">${BAL.map(([v,l])=>`<button class="${Math.abs(balW()-v)<.01?"on":""}" data-act="bal" data-v="${v}" aria-pressed="${Math.abs(balW()-v)<.01}">${l}</button>`).join("")}</div><span class="note" style="display:block;margin-top:6px">${balW()>.6?"Mostly your interests, with your CV as a tiebreak.":balW()<.4?"Mostly what your CV shows, with your interests as a tiebreak.":"Your interests and your CV count equally."}</span></div>`:`<p class="note">${HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""}</p>`}
+${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
+<span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
+${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
+${vw==="pick"?cfPick(L):`<div class="${vw==="list"?"cf-split":"cf-wide"}"><div class="cf-main">${vw==="list"?`<div class="cf-list">${show.length?`<div class="cf-lh"><button class="cf-ck${nSh?nSh===show.length?" on":" part":""}" data-act="cfAll" role="checkbox" aria-checked="${nSh===show.length?"true":nSh?"mixed":"false"}" aria-label="Select all shown">${nSh===show.length?"✓":nSh?"–":""}</button><span>Organisation</span><span>Fit</span></div>`:""}${gm}${show.map(row).join("")}</div>`:vw==="area"&&!f.sub?cfArea(L):`<div class="cf-grid">${show.map(c=>cfCard(c)).join("")}</div>`}
+${vw==="area"&&!f.sub&&CF.areas<cfGroups(L).length?"":`${L.length>f.n&&!(vw==="area"&&!f.sub)?`<p style="margin-top:16px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
+<div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
+<p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
+<div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
+<div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}`}</div>
+<aside class="cf-side">${cfDet(cur)}</aside></div>`}${cfTray()}</div>`;};
 
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
@@ -1690,7 +1954,11 @@ ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth
 </aside></div>`;};
 
 const today=()=>new Date().toISOString().slice(0,10);
-V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),n=S.log.filter(l=>l.date.slice(0,10)===today()).length,cap=n>=10;
+/* Sending limits for every user: 40 logged sends a day and 100 in total. */
+const DAY_CAP=40,TOTAL_CAP=100,sentToday=()=>S.log.filter(l=>l.date.slice(0,10)===today()).length,sendLeft=()=>Math.max(0,Math.min(DAY_CAP-sentToday(),TOTAL_CAP-S.log.length));
+function capMsg(){return S.log.length>=TOTAL_CAP?`You've sent ${TOTAL_CAP}, the most the app allows. Follow up on the ones in your tracker.`:sentToday()>=DAY_CAP?`That's ${DAY_CAP} today. Come back tomorrow.`:"";}
+const capLine=()=>`${sentToday()} of ${DAY_CAP} sends logged today, ${S.log.length} of ${TOTAL_CAP} in total`;
+V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),cap=!!capMsg();
 const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 const ready=K.approved&&A.mailOk&&(viaForm(c)||A.to.trim());
 return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
@@ -1702,7 +1970,7 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     <p class="${K.approved?"":"bad"}">${K.approved?"CV approved.":`CV not approved. <a href="#cv">Review it</a>`}</p>
     <p class="${A.mailOk?"":"bad"}">${A.mailOk?"Email approved.":`Email not approved. <a href="#email">Review it</a>`}</p>
     ${viaForm(c)?"":`<p class="${A.to.trim()?"":"bad"}">${A.to.trim()?"Contact pasted by you.":`No contact yet. <a href="#email">Add one</a>`}</p>`}
-    <p class="${cap?"bad":""}">${n} of 10 sends logged today.${cap?" That's the daily limit. Come back tomorrow.":""}</p>
+    <p class="${cap?"bad":""}">${capLine()}.${cap?" "+capMsg():""}</p>
   </div>
   ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
   ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px"><button class="btn ghost" data-act="pdf">Save CV as PDF</button> <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
@@ -1715,7 +1983,7 @@ const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body
 /* ============ Gmail sending (optional) ============
    With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
-   "Delete my data". Nothing is sent without a press on Send. The daily cap of 10 still applies. Setup: docs/gmail-setup.md. */
+   "Delete my data". Nothing is sent without a press on Send. The daily cap (DAY_CAP) and total cap (TOTAL_CAP) still apply. Setup: docs/gmail-setup.md. */
 const GMAIL_CLIENT_ID="1004374665541-b05665egnpt4vndaauigjpkj42nd16cq.apps.googleusercontent.com";
 const GM={tok:"",exp:0,busy:false,ask:false,err:""};
 const gmOn=()=>!!GMAIL_CLIENT_ID&&!GM.err;
@@ -1735,7 +2003,7 @@ const okAddr=a=>/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a);
 /* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
   if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
-  if(!okAddr(to))return "That contact doesn't look like an email address.";if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10)return "That's 10 today. Come back tomorrow.";
+  if(!okAddr(to))return "That contact doesn't look like an email address.";if(capMsg())return capMsg();
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
   let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
   const p=P(),fn=((p.name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,""),bd="if"+uid()+uid();
@@ -1758,7 +2026,7 @@ V.batch=()=>{const L=S.list.map(co).filter(Boolean);
 if(!L.length)return `<h1>Nothing selected yet.</h1><p class="sub">On the Companies page, tick each organisation you want to write to, or select all the ones shown in one go. Then make their CVs and emails here, together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
 if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const G={};L.forEach(c=>(G[cvKey(c)]=G[cvKey(c)]||[]).push(c));const keys=Object.keys(G),cvOk=keys.filter(k=>(S.cvs[k]||{}).approved).length;
-const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-n);
+const left=sendLeft();
 const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailOk&&(viaForm(c)||A.to.trim());});
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
@@ -1778,10 +2046,10 @@ return `<h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p cl
 <div class="field" style="margin-top:12px"><span class="lab">A line about you, added to every email (optional)</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I enjoy working with people and I am a quick learner, so I hope I can be useful at {company}. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
 ${L.filter(c=>!app(c.id).mailOk&&!mailProblems(c).length).length>1?`<p style="margin-top:12px"><button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button></p>`:""}
 ${L.map(row).join("")}
-<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${n} of 10 sends logged today${left?`, ${left} left`:". That's the daily limit. Come back tomorrow"}. ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
+<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${capLine()}${left?`, ${left} left.`:". "+capMsg()} ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
 ${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style="margin-top:14px">${GM.ask?`<b>Send ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} emails from your Gmail now?</b> Each goes to its own organisation with your CV attached. <button class="btn small" data-act="gAll">Yes, send them</button><button class="link m" data-act="gAllNo">Not yet</button>`:`<button class="btn small" data-act="gAllAsk">Send all ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} from my Gmail</button>`}${gmBox()}</div>`:""}
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
-${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready for tomorrow.</p>`:""}`;};
+${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready${S.log.length+left>=TOTAL_CAP?`, but that reaches the limit of ${TOTAL_CAP} in total`:" for tomorrow"}.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
 V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got and a reminder a week later.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
 const due=l=>l.status==="Waiting"&&Date.now()-new Date(l.date)>=7*864e5,nd=L.filter(due).length;
@@ -1865,13 +2133,14 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
   if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
-function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="home")lpFX();}
+function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;const h=LINKS.includes(t.dataset.bind)&&$("#lh-"+t.dataset.bind);if(h){const m=linkBad(t.dataset.bind,t.value);h.textContent=m;h.hidden=!m;}
     const HF={statement:stHint,skills:skHint,soft:sfHint}[t.dataset.bind],hh=HF&&$("#h-"+t.dataset.bind);if(hh){const m=HF(t.value);hh.innerHTML=m?"<b>Tip:</b> "+esc(m):"";hh.hidden=!m;}pvSoon();}
+  else if(t.dataset.vo){VO.t=t.value;const b=$("[data-act=voSort]");if(b)b.disabled=words(VO.t)<3;}
   else if(t.dataset.talk!=null){if(t.dataset.talk==="m")S.ob.more=t.value;else S.ob.talk[+t.dataset.talk]=t.value;save();const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=!(t.dataset.talk==="m"?t.value.trim():S.ob.talk.some(x=>(x||"").trim()));}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;const h=$("#h-"+id);if(h&&!coachOf(en)){const m=entHint(k,en),v=hushed(en,m)?"":m;h.innerHTML=tipHTML(id,v);h.hidden=!v;}pvSoon();}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
@@ -1880,7 +2149,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
   else if(t.id==="body"){const A=app(S.sel);A.body=t.value;A.edited=true;A.mailOk=false;save();}
   else if(t.id==="q"){S.filt.q=t.value;S.filt.n=12;save();clearTimeout(window._q);window._q=setTimeout(()=>{render();const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},350);}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
+document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))return;if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
   else if(e.key==="Enter"&&e.target.matches&&e.target.matches(".wzm input.in")&&S.ob.path==="steps"&&S.ob.step<6){e.preventDefault();const n=$(".navb .btn[data-act=obNext]");if(n)n.click();}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
@@ -1889,6 +2158,34 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
+document.addEventListener("click",e=>{if(CF.menu&&!e.target.closest(".cf-menu")){CF.menu=0;if(!e.target.closest("[data-act]"))render();}},true);
+/* Press and drag down the tick boxes (rows or cards) to tick or untick many at once, on phones and with a mouse. One drag is one Undo step and doesn't teach the ranking. */
+const DR={on:0,ids:[],skip:0};
+document.addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest(".cf-ck[data-id]");if(!k||e.button)return;DR.on=1;DR.to=!S.list.includes(k.dataset.id);DR.ids=[k.dataset.id];DR.first=k;});
+document.addEventListener("pointermove",e=>{if(!DR.on)return;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest(".cf-row,.cf-card"),k=r&&r.querySelector(".cf-ck[data-id]");
+  if(k&&!DR.ids.includes(k.dataset.id)){DR.ids.push(k.dataset.id);[DR.first,k].forEach(x=>{x.classList.toggle("on",DR.to);x.textContent=DR.to?"✓":"";});r.classList.add("drg");}
+  if(DR.ids.length>1){if(e.clientY>innerHeight-70)scrollBy(0,14);else if(e.clientY<70)scrollBy(0,-14);}});
+const drEnd=()=>{if(!DR.on)return;DR.on=0;if(DR.ids.length>1){DR.skip=1;if(DR.to)slOp(DR.ids,[]);else slOp([],DR.ids);save();render();toast(`${DR.to?"Selected":"Unselected"} ${DR.ids.length}`);setTimeout(()=>DR.skip=0,400);}};
+document.addEventListener("pointerup",drEnd);document.addEventListener("pointercancel",drEnd);
+document.addEventListener("click",e=>{if(DR.skip&&e.target.closest&&e.target.closest(".cf-ck")){e.stopPropagation();e.preventDefault();DR.skip=0;}},true);
+/* Quick pick: swipe the card right to select, left for not for me */
+const SW={x:0,el:null};
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".cf-big[data-id]");if(!c||e.target.closest("a,button"))return;SW.el=c;SW.x=e.clientX;});
+document.addEventListener("pointermove",e=>{if(!SW.el)return;const dx=e.clientX-SW.x;SW.el.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;SW.el.style.transition="none";});
+document.addEventListener("pointerup",e=>{if(!SW.el)return;const dx=e.clientX-SW.x,el=SW.el;SW.el=null;el.style.transition="";el.style.transform="";if(Math.abs(dx)>90){const b=$(`[data-act=${dx>0?"pkYes":"pkNo"}]`);if(b)b.click();}});
+/* Companies page keys: Ctrl/Cmd+A selects all shown, Esc closes the menu, filters or details, arrows move between rows, Space ticks, Enter opens */
+function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,select");
+  if(e.key==="Escape"){if(CF.menu)CF.menu=0;else if(CF.flt)CF.flt=0;else if(S.sel)S.sel="";else return false;save();render();return true;}
+  if(typing)return false;
+  if(S.filt.view==="pick"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const m={ArrowRight:"pkYes",ArrowLeft:"pkNo",ArrowDown:"pkSkip",Backspace:"pkBack"}[e.key],b=m&&$(`[data-act=${m}]`);if(b){e.preventDefault();b.click();return true;}return false;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"&&S.filt.view==="area")return false;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){e.preventDefault();const n=slOp(cfIds("shown"),[]);toast(n?`Selected ${n}`:"They're all selected");save();render();return true;}
+  const r=t.closest&&t.closest(".cf-row,.cf-card");if(!r)return false;
+  if(e.key===" "){e.preventDefault();const b=r.querySelector(".cf-ck");b.click();return true;}
+  if(e.key==="Enter"){e.preventDefault();r.click();return true;}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=e.key==="ArrowDown"?r.nextElementSibling:r.previousElementSibling;if(n&&n.matches(".cf-row,.cf-card"))n.focus();return true;}
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=e.key==="ArrowRight"?r.nextElementSibling:r.previousElementSibling;if(n&&n.matches(".cf-card")){e.preventDefault();n.focus();return true;}}
+  return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
     case "bal":S.filt.bal=+d.v;S.filt.n=12;retrain();break;
@@ -1907,10 +2204,17 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       else{L.push({id:uid(),title:"",detail:"",k:d.k});S.ob.kinds[d.k]=1;}break;}
     case "skAdd1":{const p=P();if(d.t&&!toolRe(d.t).test(p.skills))p.skills=[p.skills.trim().replace(/,$/,""),d.t].filter(Boolean).join(", ");scoreDirty=true;break;}
     case "sdEdit":{if(S.stDraft){P().statement=S.stDraft.t;S.stDraft=null;scoreDirty=true;}save();render();const x=$("textarea[data-bind=statement]");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);}return;}
-    case "talkMic":if(TALK.on)talkStop();else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.only!=null&&S.ob.only!==""?"m":S.ob.ti||0);}return;
+    case "talkMic":if(TALK.on){talkStop();micHelp("");}else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.only!=null&&S.ob.only!==""?"m":S.ob.ti||0);}return;
     case "talkGo":talkStop();S.ob.ti=Math.max(0,Math.min(TQN-1,+d.i));break;
     case "talkMore":talkStop();S.ob.only=String(tq(d.s));S.ob.more="";S.ob.path="talk";save();render();window.scrollTo(0,0);setTimeout(()=>{const t=$("#talkTx");if(t&&!SR)t.focus();},30);return;
     case "talkBack":talkStop();S.ob.only="";S.ob.more="";S.ob.path="review";break;
+  case"talkReload":location.reload();return;
+  case"fixUndo":{const i=+d.i,n=+d.n,F=(S.ob.fx||{})[i]||[],f=F[n];if(f){const a=S.ob.talk;a[i]=(a[i]||"").replace(f[1],f[0]);F.splice(n,1);S.ob.nofix=S.ob.nofix||{};S.ob.nofix[f[0].toLowerCase()]=1;save();const ta=$("#talkTx");if(ta){ta.value=a[i];grow(ta);}const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}return;}
+  case"voOpen":if(TALK.on)talkStop();MIC.h="";Object.assign(VO,{s:d.s,step:"rec",t:"",ids:[],how:""});render();setTimeout(()=>{const ta=$("#talkTx");if(ta&&!SR)ta.focus();},30);return;
+  case"voMic":if(TALK.on){talkStop();micHelp("");}else talkStart(-1,voSink);return;
+  case"voSort":await voSort();return;
+  case"voMore":Object.assign(VO,{step:"rec",t:"",ids:[],how:""});MIC.h="";render();return;
+  case"voClose":talkStop();MIC.h="";VO.s=null;save();render();return;
     case "talkSort":await talkSort();return;
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
     case "rvDone":S.ob.done=true;S.ob.path="";S.open="";save();render();window.scrollTo(0,0);return;
@@ -1935,15 +2239,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
     case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
-    case "field":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.sel="";break;
-    case "sub":S.filt.sub=d.k;S.filt.n=12;S.sel="";break;
+    case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
+    case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
     case "type":S.filt.type=S.filt.type===d.k?"":d.k;S.filt.n=12;break;
     case "clearF":S.filt=blank().filt;S.filt.field="all";break;
     case "more":S.filt.n+=12;break;
-    case "sel":S.sel=d.id;app(d.id);break;
+    case "sel":S.sel=d.id;app(d.id);CF.foc=d.id;break;
     case "unsel":S.sel="";break;
-    case "no":S.fb[d.id]=-1;S.sel="";retrain();toast("Hidden. The ranking learns from this.");break;
+    case "no":S.fb[d.id]=-1;S.list=S.list.filter(x=>x!==d.id);S.sel="";retrain();toast("Hidden. The ranking learns from this.");break;
     case "mkcv":S.fb[d.id]=1;retrain();save();location.hash="cv";return;
     case "addCo":{const n=$("#ncName").value.trim();if(!n){toast("Type the company name first");return;}const id="own-"+slug(n);if(!co(id)){const nc={id,name:n,ind:$("#ncInd").value,type:"M",note:"Added by you.",src:"own"};S.custom.push(nc);COS.push(nc);}S.sel=id;app(id);S.filt.q="";retrain();break;}
     case "objNew":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=false;b.disabled=true;b.textContent="Writing…";await genObj(x,true);save();render();return;}
@@ -1952,7 +2256,24 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cvUpd":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=true;cvSnap(x);toast("Updated with your latest profile");break;}
     case "cvOpen":S.sel=d.id;app(d.id);save();location.hash="cv";return;
     case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
-    case "selShown":{const f=S.filt;let k=0;listed().slice(0,f.n).forEach(x=>{if(!S.list.includes(x.id)){S.list.push(x.id);app(x.id);S.fb[x.id]=1;k++;}});retrain();toast(k?`Selected ${k} more`:"They're all selected");break;}
+    case "selShown":{const k=slOp(cfIds("shown"),[]);toast(k?`Selected ${k} more`:"They're all selected");break;}
+    case "cfPick":{CF.menu=0;const k=d.k;if(k==="unshown"){const n=slOp([],cfIds("unshown"));toast(n?`Unselected ${n}`:"Nothing to unselect");break;}const ids=cfIds(k),n=slOp(ids,[]);toast(n?`Selected ${n}. Undo is in the bar below.`:"They're already selected");break;}
+    case "cfAll":{const sh=listed().slice(0,S.filt.n),on=sh.filter(x=>S.list.includes(x.id));if(on.length===sh.length)slOp([],on.map(x=>x.id));else slOp(sh.map(x=>x.id),[]);break;}
+    case "tick":{const on=S.list.includes(d.id),sh=listed().slice(0,S.filt.n).map(x=>x.id),i=sh.indexOf(d.id),j=sh.indexOf(CF.last);
+      if(e.shiftKey&&i>=0&&j>=0&&i!==j){const r=sh.slice(Math.min(i,j),Math.max(i,j)+1);if(on)slOp([],r);else slOp(r,[]);toast(`${on?"Unselected":"Selected"} ${r.length} in a row`);}
+      else if(on)slOp([],[d.id]);else slOp([d.id],[],true);CF.last=d.id;CF.foc=d.id;break;}
+    case "cfUndo":slUndo();toast("Undone");break;
+    case "cfView":S.filt.view=d.k;CF.menu=0;if(d.k==="pick")S.sel="";break;
+    case "cfAreas":CF.areas+=8;break;
+    case "cfGrp":{const a=(cfGroups(listed()).find(g=>g[0]===d.k)||[0,[]])[1].map(x=>x.id),n=+d.n;if(n<0){slOp([],a);toast("Unselected "+a.length);break;}const u=a.filter(id=>!S.list.includes(id)),add=n?u.slice(0,n):u;slOp(add,[]);toast(`Selected ${add.length}. Undo is in the bar below.`);break;}
+    case "pkYes":case "pkNo":case "pkSkip":{const P_=CF.pk;if(!P_)return;const id=P_.ids[P_.i];if(!id)return;P_.seen.add(id);
+      if(a==="pkYes"){slOp([id],[],true);P_.res[id]="y";}else if(a==="pkNo"){if(S.list.includes(id))slOp([],[id]);S.fb[id]=-1;CF.dirty=1;P_.res[id]="n";}else P_.res[id]="m";P_.i++;break;}
+    case "pkBack":{const P_=CF.pk;if(!P_||!P_.i)return;P_.i--;const id=P_.ids[P_.i],v=P_.res[id];if(v==="y"){S.list=S.list.filter(x=>x!==id);if(S.fb[id]===1)delete S.fb[id];}else if(v==="n"&&S.fb[id]===-1)delete S.fb[id];delete P_.res[id];P_.seen.delete(id);break;}
+    case "pkMaybe":{const P_=CF.pk;const m=P_.ids.filter(id=>P_.res[id]==="m"&&co(id));slOp(m,[],true);toast("Selected "+m.length);break;}
+    case "pkNext":{CF.dirty=0;retrain();pkRound();break;}
+    case "cfMenu":CF.menu=!CF.menu;render();if(CF.menu){const m=$(".cf-mi");if(m)m.focus();}return;
+    case "cfFlt":CF.flt=!CF.flt;render();return;
+    case "cfReset":S.filt.type="";S.filt.sub="";S.filt.q="";S.filt.n=12;break;
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
     case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,x=>cvFile(x).replace(/\.pdf$/,"-plain.pdf"));return;}
     case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,y=>cvFile(y).replace(/\.pdf$/,"-plain.pdf"));return;}
@@ -1963,17 +2284,17 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "approveMail":{const A=app(S.sel);A.mailOk=true;save();location.hash=S.list.includes(S.sel)?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
-    case "slist":{const i=S.list.indexOf(d.id);if(i<0){S.list.push(d.id);app(d.id);S.fb[d.id]=1;retrain();toast("Selected");}else S.list.splice(i,1);break;}
-    case "slTop":{const r=topMix(+(d.n||10));r.pick.forEach(x=>{S.list.push(x.id);app(x.id);S.fb[x.id]=1;});retrain();toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
-    case "slClear":S.list=[];break;
+    case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
+    case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
+    case "slClear":{const n=slOp([],[...S.list]);if(n)toast(`Cleared ${n}. Undo brings them back.`);break;}
     case "bCv":S.sel=d.id;save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
-    case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
-    case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
+    case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
+    case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
     case "sgNo":{const K=cvSt(co(d.id));(K.sugg||[]).splice(+d.i,1);break;}
