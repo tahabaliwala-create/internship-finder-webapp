@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-SG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mic test · Internship Finder</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:#1b1b1b;color:#eee;margin:0;padding:24px;max-width:760px}
+h1{font-size:24px;margin:0 0 6px}p{color:#bbb}
+button{font:600 15px system-ui;padding:12px 16px;margin:6px 6px 6px 0;border-radius:10px;border:0;background:#E0B46C;color:#1b1b1b;cursor:pointer}
+button.g{background:#333;color:#eee}
+#log{background:#111;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;min-height:160px;margin-top:14px}
+#heard{background:#262626;border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
+label{display:inline-block;margin:6px 14px 6px 0;color:#ccc}
+</style></head><body>
+<h1>Mic test</h1>
+<p>This page only checks whether your browser can turn speech into text. Nothing is recorded or sent to us. Tap a button, speak, then send a screenshot of the log.</p>
+<label><input type="checkbox" id="cont"> Keep listening (continuous)</label>
+<label>Language <select id="lang"><option value="">Browser default</option><option>en-SG</option><option>en-US</option><option>en-GB</option></select></label><br>
+<button id="go">1. Start speech to text</button><button class="g" id="mic">2. Test the microphone only</button><button class="g" id="stop">Stop</button><button class="g" id="clr">Clear log</button>
+<div id="heard">What we heard appears here.</div>
+<div id="log"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),t0=Date.now(),log=m=>{$("#log").textContent+=((Date.now()-t0)/1000).toFixed(1)+"s  "+m+"\n";};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let r=null;
+log("Browser: "+navigator.userAgent);
+log("Language: "+navigator.language+" · secure page: "+window.isSecureContext+" · in a frame: "+(window.top!==window));
+log("Speech to text available: "+(SR?(window.SpeechRecognition?"SpeechRecognition":"webkitSpeechRecognition"):"NO"));
+log("Microphone API available: "+!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia));
+if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"microphone"}).then(p=>{log("Microphone permission for this site: "+p.state);p.onchange=()=>log("Microphone permission changed to: "+p.state);}).catch(e=>log("Can't read microphone permission: "+e.message));
+$("#go").onclick=()=>{if(!SR){log("No speech to text in this browser.");return;}
+  try{r=new SR();}catch(e){log("new SpeechRecognition failed: "+e.name+" "+e.message);return;}
+  const L=$("#lang").value;if(L)r.lang=L;r.continuous=$("#cont").checked;r.interimResults=true;
+  log("start() · lang="+(r.lang||"(default)")+" · continuous="+r.continuous);
+  ["start","audiostart","soundstart","speechstart","speechend","soundend","audioend","end","nomatch"].forEach(ev=>r.addEventListener(ev,()=>log("event: "+ev)));
+  r.onerror=e=>log("ERROR: "+e.error+(e.message?" · "+e.message:""));
+  r.onresult=e=>{let s="";for(let k=0;k<e.results.length;k++)s+=e.results[k][0].transcript+(e.results[k].isFinal?" ✓ ":" … ");$("#heard").textContent=s;log("result ("+e.results.length+")");};
+  try{r.start();}catch(e){log("start() threw: "+e.name+" "+e.message);}};
+$("#mic").onclick=()=>{if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){log("No microphone API.");return;}log("Asking for the microphone…");
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{log("Microphone OK: "+s.getAudioTracks().map(x=>x.label||"(unnamed)").join(", "));s.getTracks().forEach(x=>x.stop());}).catch(e=>log("Microphone ERROR: "+e.name+" · "+e.message));};
+$("#stop").onclick=()=>{if(r){try{r.stop();log("stop()");}catch(e){}}};
+$("#clr").onclick=()=>{$("#log").textContent="";};
+</script></body></html>
