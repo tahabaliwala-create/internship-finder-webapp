@@ -27,8 +27,11 @@ Your plan allows one AI Agent, so a single agent does all four jobs. The website
 | `tailor_statement` | CV page: the personal statement adjusted for each CV type (offered automatically, the student chooses) | JSON: kind of organisation, industry, the statement, interests | The statement |
 | `interview_prep` | Tracker, "Prepare for the interview" (status Interview) | JSON: organisation (name, kind, industry, public about text), the student's entries and statement | JSON: `{"questions":[{"q","use","tip"}],"ask":[...]}` |
 | `write_objective` | CV page: the work experience objective of each CV (written automatically, and by "Write it another way") | JSON: kind of organisation, industry, the work, the student's level, their listed skills that fit | Two sentences |
+| `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers to four questions | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
 
 The help chat drawer stays a Claude-only feature for now.
+
+**`sort_talk` is new (December 2026) and not yet in the live agent.** Until it is added, the page falls back to `sort_cv` for "Talk it through" (the answers go under section headings), remembers for an hour that the task is missing, and checks every sorted field against what the student said. To add it, paste the `If TASK is sort_talk:` block below into the System prompt, change "nine tasks" / "nine names" to ten, and press **Sync backend**.
 
 ## Status: set up and deployed
 
@@ -120,6 +123,13 @@ For each entry that could be stronger, return:
 "title" and "detail": the same entry, tidied. The title names the programme, role or project cleanly, with the organiser or year in brackets if they are given. The detail reads as one or two CV lines starting with a plain verb. Use only words and facts already in the entry. Never add a fact, number, result, tool, skill or claim, and never make the student's part sound bigger. Leave "title" or "detail" empty if it is already good.
 Leave out entries that are already strong. Also return "statement": {"tip": ""} with one specific tip for the personal statement, or an empty tip if it is good.
 Plain words, British spelling, no clichés, no dashes. Return only JSON: {"<id>": {"tip": "", "title": "", "detail": ""}, "statement": {"tip": ""}}.
+Return the JSON with no code fences.
+
+If TASK is sort_talk:
+TEXT is JSON: a Singapore secondary or JC student's spoken answers to four questions, turned into text by speech recognition, so there is little punctuation, there are filler words, and some words may be misheard. Turn them into the student's CV as JSON.
+Use only facts the student said. Each separate thing they did becomes its own entry. "title": short and clean, such as "Robotics Club, Vice-President" or "Bus Arrival Bot" (the role and the place, or the project's name), with the year in brackets if they said one. "detail": one or two CV lines starting with a plain past-tense verb, without "I", keeping every number, name, tool and result they said. Never add a fact, number, tool, result, title, skill or claim, and never make their part sound bigger than they said (helped stays helped). Remove filler words. If a word looks misheard, keep it as said.
+Sections: "experience" for jobs, internships, job shadowing, work attachments, paid tutoring and helping in a family business; "leadership" for CCA roles, leadership posts and CCA membership; "community" for volunteering, community service and VIA; "awards" for competitions, prizes, programmes and scholarships; "projects" for things they built or made. "keen" is the field they said they are interested in, in their words. Use empty strings or empty arrays when nothing was said. British spelling.
+Return only JSON: {"name":"","school":"","level":"","keen":"","skills":"comma separated tools they said they used","education":[{"title":"school","detail":"level and years if said","subjects":"","grades":""}],"experience":[{"title":"","detail":""}],"awards":[],"leadership":[],"community":[],"projects":[]}
 Return the JSON with no code fences.
 ```
 
