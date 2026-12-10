@@ -628,17 +628,22 @@ const ai=()=>!!(sample||momen);
 /* "Why this company": the same rules as the Momen agent's why_company task (keep the two in step, see docs/momen-setup.md) */
 const WHY_NOTE="Uses only your notes above, your profile and the company's listing. Nothing about the company is made up. Make it sound like you.";
 const WHY_PROMPT=`TEXT is JSON with "company" (name, kind, industry, note from a public directory), "student" (their interests, level and projects) and "notes" (what the student wrote about the company, possibly empty). Write the "why this company" paragraph of the student's internship enquiry email: 2 to 3 sentences, first person, warm but plain, as a Singapore secondary or JC student would write, in British spelling. Base it on the student's notes and on how the company's industry connects to the student's own interests and projects. State facts about the company ONLY if they are in "company" or "notes": never invent its products, clients, achievements, size, history, values or anything else. If the notes are empty, keep what you say about the company general (its industry and kind of organisation). The same goes for the student: never claim how they found the company, what they have read, followed or done, or how long they have been interested, unless it is in "notes". Never add a number that is not in TEXT. Do not mention the student's projects; they are listed elsewhere in the email. Return only the paragraph.`;
-async function mGql(query,variables){const r=await fetch(MOMEN.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});const j=await r.json();if(!r.ok||j.errors||!j.data)throw new Error("momen");return j.data;}
+/* Momen answers 429 (Too Many Requests) when two requests arrive together, so requests go one at a time, a little apart, and a 429 is retried. */
+let MQ=Promise.resolve();
+function mGql(query,variables){const go=async()=>{for(let i=0;;i++){const r=await fetch(MOMEN.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});
+    if(r.status===429&&i<6){await new Promise(z=>setTimeout(z,700*(i+1)));continue;}const j=await r.json();if(!r.ok||j.errors||!j.data)throw new Error("momen");return j.data;}};
+  const p=MQ.then(go);MQ=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,250)));return p;}
 async function mOpen(k,hex){const by=new Uint8Array((hex.match(/../g)||[]).map(h=>parseInt(h,16)));for(let i=0;i<by.length;i+=32){const b=new Uint8Array(36);b.set(k);new DataView(b.buffer).setUint32(32,i/32);const ks=new Uint8Array(await crypto.subtle.digest("SHA-256",b));for(let j=0;j<32&&i+j<by.length;j++)by[i+j]^=ks[j];}return new TextDecoder().decode(by);}
 /* Optional free backend: our own Cloudflare Worker (worker/ai-worker.js, setup in docs/ai-backend.md). Same tasks and prompts as
    the Momen agent; tried first, then Momen. Leave empty to use Momen only. */
 const AI_URL="";
 const AI_NAME=()=>AI_URL?"our AI service":"Momen, our AI service, which uses Claude";
 async function workerTask(task,text){if(!AI_URL)return null;try{const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,text})});if(!r.ok)return null;const j=await r.json(),o=String(j.result||"").trim();return o&&!/^unsupported/i.test(o)?o:null;}catch(e){return null;}}
-async function momenTask(task,text,quiet){if(!momen)return null;const w=await workerTask(task,text);if(w)return w;try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
+const MUNS={};/* tasks Momen answered UNSUPPORTED (not set up), as opposed to a failed request */
+async function momenTask(task,text,quiet){if(!momen)return null;delete MUNS[task];const w=await workerTask(task,text);if(w)return w;try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
   const id=(await mGql(`mutation($task:String,$text:String,$key:String){${MOMEN.af}(task:$task,text:$text,key:$key)}`,{task,text,key}))[MOMEN.af];
   for(let t=0;t<70;t++){await new Promise(r=>setTimeout(r,t?1500:2500));const s=(await mGql(`query($id:bigint!){${MOMEN.af}_result(taskId:$id){status output}}`,{id}))[MOMEN.af+"_result"];
-    if(s&&s.status==="FAILED")break;if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;break;}}
+    if(s&&s.status==="FAILED")break;if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;if(out==="UNSUPPORTED")MUNS[task]=1;break;}}
  }catch(e){}if(!quiet)toast("AI help is not available right now.");return null;}
 
 /* ============ recommender (TensorFlow.js, trained in the browser) ============ */
@@ -757,7 +762,7 @@ const NO_TASK=(()=>{try{const j=JSON.parse(localStorage.getItem("if_notask")||"{
 const noTask=t=>{NO_TASK[t]=1;try{const j=JSON.parse(localStorage.getItem("if_notask")||"{}");j[t]=Date.now();localStorage.setItem("if_notask",JSON.stringify(j));}catch(e){}};
 async function aiRun(task,prompt,inp){if(!sample&&(!momen||NO_TASK[task]))return null;const txt=JSON.stringify(inp);let r=null;
   try{r=sample?await ask(prompt+"\n\nTEXT:\n"+txt,{modelTier:"quick"}):await momenTask(task,txt,true);}catch(e){r=null;}
-  if(!sample&&(!r||/^\s*unsupported/i.test(r))){noTask(task);return null;}return r;}
+  if(!sample&&(r&&/^\s*unsupported/i.test(r)||!r&&MUNS[task])){noTask(task);return null;}return r||null;}
 const pJSON=r=>{if(typeof r!=="string")return null;try{return JSON.parse(r.trim().replace(/^```(?:json)?\s*|\s*```$/g,""));}catch(e){const m=r.match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null;}catch(_){return null;}}};
 const CLAIM=/\b(won|wins|winner|award\w*|champion\w*|first place|top \w+|led|leads|leading|managed|founded|co-founded|launched|published|patent\w*|presented|certified|qualified|national|international|record|award-winning|best)\b/gi;
 const AI_SLOP=new RegExp(OBJ_SLOP.source.replace(/\)\\b$/,"|spearhead\\w*|results-driven|go-getter|driven|detail-oriented|self-starter|proven|expert\\w*|world-class)\\b"),"i");
@@ -818,7 +823,7 @@ async function aiPrep(i){const l=S.log[i];if(!l)return "";const c=co(l.id),p=P()
 const withAvail=t=>{const d=(P().dates||"").trim().replace(/\.$/,"");if(!d||!t||t.includes(d))return t;return t+` I am available ${/^(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|this|next|end|early|mid|late)/i.test(d)&&!/holiday/i.test(d)?"from "+d:"during "+(/^(the|my|our|this|next|school|term)\b/i.test(d)?"":"the ")+d}.`;};
 const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:0);};
 async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
-  if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp),true);if(!sample&&(!r||/^unsupported/i.test(r.trim())))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
+  if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp),true);if(!sample&&(r&&/^unsupported/i.test(r.trim())||!r&&MUNS.write_objective))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
   K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 /* ---- Tailoring helpers. None of these add words: they only rank, order, measure and label the student's own entries ---- */
 /* 1. Meaning, not just keywords: each subcategory gets a word profile from the descriptions of every organisation in it
@@ -1295,7 +1300,7 @@ function ruleStmt(){const p=P(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1),first
   const who=p.level||p.school?`I am a${p.level?" "+p.level:""} student${p.school?" at "+p.school:""}${subs.length?", taking "+andJ(subs):""}.`:"";
   const ints=(p.keen||"").trim()||p.interests.slice(0,2).map(indL).join(" and ");
   const ents=["projects","experience","leadership","community","awards"].flatMap(k=>p[k].filter(e=>e.title.trim()&&words(e.detail)>=5&&actOf(e.detail)&&!/^(i |we )?helped( with| out)?\b/i.test(e.detail.trim())).map(e=>({k,e,r:(proofOf(e)?1:0)+words(e.detail)/40+(k==="projects"||k==="experience"?.5:0)}))).sort((a,b)=>b.r-a.r);
-  const did=ents.slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
+  const did=ents.filter(x=>!/\b(it|this|that|them|they|there)\b/i.test(first(x.e.detail).split(/\s+/).slice(0,5).join(" "))).slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
   const tools=(p.skills||"").split(/\s*,\s*/).map(x=>x.trim()).filter(x=>x&&!GENERIC.test(x)&&!x.match(SOFT)).slice(0,3);
   const goal=`I am looking for a short internship where I can see how ${ints?"work in "+ints:"this kind of work"} is done day to day, and help where I can.`;
   const build=(n,t)=>[who,ints?`I am especially interested in ${ints}.`:"",did[0]?did[0]+".":"",n>1&&did[1]?"I also "+lc(did[1].slice(2))+".":"",t&&tools.length?`I am comfortable using ${andJ(tools)}.`:"",did[0]||ints?goal:""].filter(Boolean).join(" ");
