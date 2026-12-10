@@ -170,6 +170,7 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .cf-stack{display:flex}.cf-stack .cf-mo{width:28px;height:28px;font-size:12px;margin-left:-8px;border:2px solid #2b2b2b}.cf-stack .cf-mo:first-child{margin-left:0}
 .cf-tt{flex:1;min-width:0;display:flex;flex-direction:column}.cf-tt b{white-space:nowrap}.cf-n{font-size:12.5px;color:var(--mute)}
 .cf-tray .btn{white-space:nowrap}
+.cf-tray.nar .cf-stack{display:none}.cf-tray.nar .cf-tt .cf-n{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 body:has(.cf-tray) .toast{bottom:104px}
 .cf-top{display:flex;align-items:flex-end;gap:10px 24px;flex-wrap:wrap}.cf-top>div:first-child{flex:1;min-width:280px}
 .cf-vs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}.cf-vs button{padding:8px 13px;border-radius:9px;font:inherit;font-size:13.5px;color:var(--mute);background:none;border:0;cursor:pointer;white-space:nowrap}.cf-vs button span{color:var(--quiet)}.cf-vs .on{background:var(--s3);color:var(--ink)}.cf-vs .on span{color:var(--acc)}
@@ -660,11 +661,17 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
 .fnt small{font:400 11.5px var(--sans);color:var(--mute)}
 .fnt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--frame);background:var(--sw);box-shadow:0 0 0 1px var(--rule);cursor:pointer;padding:0}
-.sw button:first-child{width:auto;border-radius:999px;padding:0 11px;color:#fff;font:500 12px var(--sans)}
-.sw button.on{box-shadow:0 0 0 2px var(--acc)}
-.swc{display:inline-flex;align-items:center;gap:6px;font:400 13px var(--sans);color:var(--mute);cursor:pointer}
-.swc input{width:30px;height:30px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;cursor:pointer}
+.sw button{position:relative;width:32px;height:32px;border-radius:50%;border:0;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 0 1px rgba(255,255,255,.08);cursor:pointer;padding:0;transition:transform .12s}
+.sw button:hover{transform:scale(1.08)}
+.sw button:first-child{width:auto;height:32px;border-radius:999px;padding:0 12px 0 30px;color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--rule);font:500 12.5px var(--sans)}
+.sw button:first-child::before{content:"";position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sw button.on{box-shadow:0 0 0 2px var(--frame),0 0 0 4px var(--acc)}
+.sw button.on:not(:first-child)::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 14px var(--sans);text-shadow:0 0 2px rgba(0,0,0,.6)}
+.swc{display:inline-flex;align-items:center;gap:7px;font:400 13px var(--sans);color:var(--mute);cursor:pointer;padding:3px 10px 3px 3px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule)}
+.swc.on{box-shadow:0 0 0 2px var(--frame),0 0 0 4px var(--acc);color:var(--ink)}
+.swc input{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;overflow:hidden}
+.swc input::-webkit-color-swatch-wrapper{padding:0}.swc input::-webkit-color-swatch{border:0;border-radius:50%}.swc input::-moz-color-swatch{border:0;border-radius:50%}
+.swn{margin:8px 0 14px}
 .dz select.in{width:100%}
 .dzt{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn)}.dzt p+p{margin-top:6px}
 @media (max-width:900px){.three.dz2{grid-template-columns:1fr}.three.dz2>div:first-child{position:static;max-height:none}.thg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}}
@@ -1289,14 +1296,14 @@ function coPara(c){if(isRes(c))return "";const p=P(),h=hsh(c.id),v=a=>a[Math.flo
   const end=v(["is something I find genuinely exciting.","really caught my attention.","is something I would love to learn more about."]);
   if(f&&f.how==="in")f.x=f.x.replace(/^speciali[sz]ing in /,"");const s1=!f?`${cap(posS(N))} work in ${WORK[c.ind]||indL(c.ind)} ${end}`:f.how==="np"?`As ${f.x}, ${N} ${v(["does exactly the kind of work I find genuinely exciting.","is doing the kind of work I would love to learn more about.","stood out to me straight away."])}`:`${cap(posS(N))} work ${f.how} ${f.x} ${end}`;
   const pr=["projects","experience","awards","leadership"].flatMap(k=>(p[k]||[]).map(e=>({...e,k}))).filter(e=>e.title&&e.title.trim()).map(e=>({e,h:kwHits(e.title.toLowerCase(),c.ind)*2+kwHits((e.detail||"").toLowerCase(),c.ind)})).filter(x=>x.h>=2).sort((a,b)=>b.h-a.h).map(x=>x.e)[0];
-  const pt=pr?pr.title.trim().replace(/[.!?]$/,""):"",tie=pr?(pr.k==="awards"?` Having taken part in ${pt}, `:pr.k==="leadership"?` From my time in ${pt.split(/\s*[,–—-]\s*/)[0]}, `:` Having worked on ${pt}, `)+"I would love to see how this kind of work is done for real.":p.interests.includes(c.ind)?` It ties in closely with my own interest in ${WORK[c.ind]||indL(c.ind)}.`:"";
+  const pt=pr?pr.title.trim().replace(/[.!?]$/,""):"",tie=pr?(pr.k==="awards"?` Having taken part in ${pt}, `:pr.k==="leadership"?` From my time in ${pt.split(/\s*[,–—-]\s*/)[0]}, `:pr.k==="experience"?` From my ${pt.split(/\s*[,(–—-]\s*/)[0].replace(/^[A-Z](?![A-Z])/,x=>x.toLowerCase())}${/experience$/i.test(pt.split(/\s*[,(–—-]\s*/)[0])?"":" experience"}, `:` Having worked on my own project, ${pt}, `)+"I would love to see how this kind of work is done for real.":p.interests.includes(c.ind)?` It ties in closely with my own interest in ${WORK[c.ind]||indL(c.ind)}.`:"";
   const k=coKind(c),s3=v([`The idea of experiencing how ${k} operates is exactly the kind of firsthand learning I am looking for.`,`Seeing how ${k} works from the inside would be exactly the kind of firsthand learning I am hoping for.`,`Experiencing how ${k} runs day to day is the kind of hands-on learning I am looking for.`]);
   return s1+tie+" "+s3;}
 const whyPara=c=>A_why(c)||[coPara(c),!isRes(c)&&S.shared.trim()?S.shared.trim().replace(/\{company\}/gi,c.name):""].filter(Boolean).join(" ");
 const A_why=c=>app(c.id).why.trim();
 function draft(c){
   const p=P(),A=app(c.id),friendly=A.tone==="friendly";
-  const keen=p.keen.trim()||p.interests.map(i=>indL(i)).slice(0,2).join(" and ")||"[your field of interest]";
+  const keen=p.keen.trim()||p.interests.map(i=>indL(i).replace(/ & /g," and ")).slice(0,2).join(", as well as ")||"[your field of interest]";
   const lines=topLines(c);
   const subject=`Internship Enquiry - ${p.level||"[Your level]"} Student${p.dates?" | "+p.dates:""}`;
   const body=[
@@ -1554,7 +1561,8 @@ ${Object.keys(FKIND).map(g=>`<p class="note" style="margin-top:10px">${FKIND[g]}
 <div class="lab" style="margin-top:18px">Margins</div>${seg("margin",[["narrow","Narrow 15 mm"],["normal","Normal 20 mm"],["wide","Wide 25 mm"]])}
 <div class="lab" style="margin-top:18px">Line spacing</div>${seg("space",[["compact","Compact"],["normal","Normal"],["relaxed","Relaxed"]])}
 <div class="lab" style="margin-top:22px">Colour</div>
-<div class="sw"><button class="${acc?"":"on"}" data-act="lkSet" data-f="acc" data-v="" title="The theme's own colour" aria-pressed="${!acc}" style="--sw:${R.t.acc}"><span>Theme</span></button>${SWATCH.map(([h,l])=>`<button class="${acc.toLowerCase()===h.toLowerCase()?"on":""}" data-act="lkSet" data-f="acc" data-v="${h}" title="${l}" aria-label="${l}" aria-pressed="${acc.toLowerCase()===h.toLowerCase()}" style="--sw:${h}"></button>`).join("")}<label class="swc" title="Pick any colour"><input type="color" data-lk="acc" value="${R.acc}" aria-label="Pick any colour">Other</label></div>
+<div class="sw"><button class="${acc?"":"on"}" data-act="lkSet" data-f="acc" data-v="" title="The theme's own colour" aria-pressed="${!acc}" style="--sw:${R.t.acc}"><span>Theme</span></button>${SWATCH.map(([h,l])=>`<button class="${acc.toLowerCase()===h.toLowerCase()?"on":""}" data-act="lkSet" data-f="acc" data-v="${h}" title="${l}" aria-label="${l}" aria-pressed="${acc.toLowerCase()===h.toLowerCase()}" style="--sw:${h}"></button>`).join("")}${(()=>{const own=!!acc&&!SWATCH.some(([h])=>h.toLowerCase()===acc.toLowerCase());return `<label class="swc${own?" on":""}" title="Pick any colour"><input type="color" data-lk="acc" value="${R.acc}" aria-label="Pick any colour">${own?"Your colour":"Any colour…"}</label>`;})()}</div>
+<p class="note swn">${acc?`Using ${esc((SWATCH.find(([h])=>h.toLowerCase()===acc.toLowerCase())||[0,"your own colour"])[1])} for headings and lines.`:`Using ${esc(R.t.l)}'s own colour.`} Dark colours print best.</p>
 <label class="field" style="margin-top:18px"><span class="lab">Section headings</span>${sel("hs",HSL,"The theme's own ("+HSL[R.t.hs]+")")}</label>
 <label class="field"><span class="lab">Name and contact details</span>${sel("hd",HDL,"The theme's own ("+HDL[R.t.hd]+")")}</label>
 <label class="field"><span class="lab">Each entry</span>${sel("ent",ENTL,"The theme's own ("+ENTL[R.t.ent]+")")}</label>
@@ -1562,6 +1570,14 @@ ${tips.length?`<div class="dzt">${tips.map(t=>`<p>${esc(t)}</p>`).join("")}</div
 <p class="note" style="margin-top:16px">Every theme follows common CV advice: one column, 10 to 12 pt text, margins of at least half an inch and dark, quiet colours, on one or two A4 pages.</p>
 <p style="margin-top:12px"><button class="link m" data-act="lkReset">Back to Classic in Times New Roman</button></p></div>`;}
 
+/* Redraw only the preview (while the colour picker is being dragged, so the picker stays open); a full render follows on change */
+function cvRepaint(c){const st=document.querySelector(".stage .sheets");if(!st)return;const K=cvSt(c),t=tailor(c),chg=cvChanged(c),lk=lkOf(c),
+  secs=CVUI.view==="master"?masterSecs(c):K.approved?K.snap.secs:t.secs,sh=cvSheet(secs,lk,CVUI.view==="master"||(K.approved&&chg)?null:t.marks);
+  st.outerHTML=sh.html;const ch=document.querySelector(".dchip");if(ch)ch.style.setProperty("--sw",lkR(lk).acc);}
+/* Companies list view on desktop: the selection bar sits under the list column, so it never covers the details pane */
+function trayFit(){const t=document.querySelector(".cf-tray"),m=document.querySelector(".cf-split .cf-main");if(!t)return;
+  if(!m||window.innerWidth<=900){t.style.left=t.style.width="";t.classList.remove("nar");return;}const r=m.getBoundingClientRect();t.style.left=(r.left+r.width/2)+"px";t.style.width=Math.min(r.width,880)+"px";t.classList.toggle("nar",r.width<640);}
+window.addEventListener("resize",()=>{if(route()==="companies")trayFit();});
 /* ============ CV import (PDF, Word .docx, text) ============ */
 const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",PDFJS_WORKER="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",MAMMOTH="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js";
 async function fileText(f){const n=f.name.toLowerCase();
@@ -2526,7 +2542,7 @@ const row=c=>{const A=ensureDraft(c),pr=mailProblems(c),id=c.id,f=viaForm(c);ret
 <p class="note">${esc(cvLabel(c))}${f?" · applies through the official form":""}</p>
 ${isRes(c)?`<p class="note" style="margin-top:6px">Research organisation: write to one scientist about work you read. <button class="link" data-act="bEdit" data-id="${id}">Open the full editor</button> for the steps.</p>`:""}
 <div class="two">${f?"":`<div class="field" style="margin:0"><span class="lab">Their email</span><input class="in" placeholder="Paste a contact you found" value="${esc(A.to)}" data-bapp="${id}.to" data-rerender="1"></div>`}<div class="field" style="margin:0"><span class="lab">Who you are writing to</span><input class="in" placeholder="Leave empty for Hiring Team" value="${esc(A.toName)}" data-bapp="${id}.toName" data-rerender="1"></div></div>
-<div class="field" style="margin-top:10px"><span class="lab">Why ${esc(c.name)}${isRes(c)?", in your words":" (optional: we fill one in for you)"}</span><textarea class="in" rows="2" data-bapp="${id}.why" data-rerender="1" placeholder="${esc(isRes(c)?"What you saw of their work and why it interests you":coPara(c))}">${esc(A.why)}</textarea></div>
+<div class="field" style="margin-top:10px"><span class="lab">Why ${esc(c.name)}${isRes(c)?", in your words":" (optional: we fill one in for you)"}</span><textarea class="in" rows="4" data-bapp="${id}.why" data-rerender="1" placeholder="${esc(isRes(c)?"What you saw of their work and why it interests you":coPara(c))}">${esc(A.why)}</textarea></div>
 ${pr.length?`<p class="bad" style="margin-top:6px">${esc(pr.join("; "))}.</p>`:""}
 <details><summary>Read the email${A.edited?" (edited by you)":""}</summary><p style="margin-top:8px"><b>Subject</b> ${esc(A.subject)}</p><pre>${esc(A.body)}</pre><p><button class="link m" data-act="bMailPdf" data-id="${id}">Save this email as PDF</button></p></details>
 <div class="row" style="margin-top:10px">${A.mailOk?"":`<button class="btn small" data-act="bOk" data-id="${id}" ${pr.length?"disabled":""}>Approve this email</button>`}<button class="link m" data-act="bEdit" data-id="${id}">Edit in full</button><button class="link m" data-act="slist" data-id="${id}">Unselect</button></div></div>`;};
@@ -2552,10 +2568,13 @@ ${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5
 </tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
 
 const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};const growAll=()=>document.querySelectorAll("textarea.grow").forEach(grow);window.addEventListener("resize",()=>growAll());
-/* keep horizontal scroll of tab/chip rows across re-renders (so a click doesn't jump the bar back to the start) */
+/* keep scroll across re-renders: sideways for tab/chip rows, up-down for panels that scroll on their own (the CV design
+   sidebar, the companies details pane) and the page itself, so a click never jumps back to the start or the top */
 const hKey=e=>e.className+"|"+[...document.querySelectorAll("."+String(e.className).split(" ")[0])].indexOf(e);
-function hSave(){const m={};document.querySelectorAll("#app *, nav *, header *").forEach(e=>{if(e.scrollLeft>0&&e.className)m[hKey(e)]=e.scrollLeft;});return m;}
-function hLoad(m){for(const k in m){const [c,i]=k.split("|"),e=document.querySelectorAll("."+c.split(" ")[0])[+i];if(e)e.scrollLeft=m[k];}}
+function hSave(){const m={},v={};document.querySelectorAll("#app *, nav *, header *").forEach(e=>{if(!e.className||typeof e.className!=="string")return;if(e.scrollLeft>0)m[hKey(e)]=e.scrollLeft;if(e.scrollTop>0)v[hKey(e)]=e.scrollTop;});return {m,v,r:route(),y:window.scrollY};}
+function hLoad(h){const get=k=>{const [c,i]=k.split("|");return document.querySelectorAll("."+c.split(" ")[0])[+i];};
+  for(const k in h.m){const e=get(k);if(e)e.scrollLeft=h.m[k];}
+  if(h.r!==route())return;for(const k in h.v){const e=get(k);if(e)e.scrollTop=h.v[k];}if(Math.abs(window.scrollY-h.y)>1)window.scrollTo(0,h.y);}
 /* ============ Google sign-in: save progress to the student's own Google Drive (optional) ============
    Uses the same Google client ID as Gmail sending. Scope drive.appdata (plus email, to show who is signed in): the app can
    only see its own hidden file (GD_FILE) in the student's Drive, never their other files. The whole state S is saved there
@@ -2624,7 +2643,7 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
   if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
-function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"&&route()!=="mix"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();}
+function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"&&route()!=="mix"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();if(r==="companies")trayFit();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -2642,6 +2661,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
 });
 document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))return;if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
   else if(e.key==="Enter"&&e.target.matches&&e.target.matches(".wzm input.in")&&S.ob.path==="steps"&&S.ob.step<6){e.preventDefault();const n=$(".navb .btn[data-act=obNext]");if(n)n.click();}});
+document.addEventListener("input",e=>{const t=e.target;if(t.type==="color"&&t.dataset&&t.dataset.lk){const c=co(S.sel);if(!c||route()!=="cv")return;lkT(c)[t.dataset.lk]=t.value;cvRepaint(c);}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
@@ -2755,7 +2775,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cvPg":CVUI.pg=Math.max(0,(CVUI.pg||0)+(+d.k));render();return;
     case "cvZoom":CVUI.zoom=d.k;render();return;
     case "pdfMenu":CVUI.pdf=CVUI.pdf?0:1;render();return;
-    case "cvTab":CVUI.tab=d.k==="design"?"design":"chg";if(CVUI.view==="both")CVUI.view="tailored";render();if(window.innerWidth<900){const x=document.querySelector(".tabs2");if(x)x.scrollIntoView({block:"start"});}return;
+    case "cvTab":CVUI.tab=d.k==="design"?"design":"chg";if(CVUI.view==="both")CVUI.view="tailored";render();{const sd=document.querySelector(".cvside");if(sd)sd.scrollTop=0;}if(window.innerWidth<900){const x=document.querySelector(".tabs2");if(x)x.scrollIntoView({block:"start"});}return;
     case "lkSet":{if(!c)return;const T=lkT(c);T[d.f]=d.f==="size"?+d.v:d.v;break;}
     case "lkTheme":{if(!c)return;const T=lkT(c);T.theme=d.k;T.acc=T.hs=T.hd=T.ent="";break;}
     case "lkScope":{if(!c)return;const K=cvSt(c);if(d.k==="one")K.look=Object.assign({},lkOf(c));else delete K.look;toast(d.k==="one"?"This CV now has its own design.":"This CV now uses the shared design.");break;}
