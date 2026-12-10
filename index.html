@@ -1321,9 +1321,9 @@ function draft(c){
 function resHelp(c){const q=encodeURIComponent(c.name.replace(/\s*\(.*?\)/g,""));return `<div class="resbox"><b>Write to a scientist, not the general inbox.</b> Research internships are usually offered by individual scientists and professors, so a general email to ${esc(c.name)} rarely gets an answer.<ol><li>Find its research groups or "People" pages (<a href="https://www.google.com/search?q=${q}+research+groups+people" target="_blank" rel="noopener">search</a>).</li><li>Pick one scientist whose work you understand, and read the summary of one recent paper or project (<a href="https://scholar.google.com/scholar?q=${q}+Singapore" target="_blank" rel="noopener">Google Scholar</a>).</li><li>Email them at the address on their own staff page, and say which work interested you and why.</li></ol>Paste their name and email here. We never guess addresses.</div>`;}
 function ensureDraft(c){const A=app(c.id);if(!A.edited){const d=draft(c);A.subject=d.subject;A.body=d.body;}return A;}
 function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.linkedin,p.github,p.site,p.dates,p.programme,c.name,about(c)].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
-/* Follow-ups: day 4 and day 7 after sending (FU_DAYS), each at least 3 days after the one before, only while the row is
+/* Follow-ups: day 7 and day 14 after sending (FU_DAYS), each at least 3 days after the one before, only while the row is
    still Waiting and the email didn't bounce. n = which follow-up (0 first, 1 last). The first one re-attaches the CV. */
-const FU_DAYS=[4,7];
+const FU_DAYS=[7,14];
 function followUp(l,n){const p=P(),sig=`\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`,to=`Dear ${l.toName||"Hiring Team"},\n\n`;n=n==null?fuNext(l)?fuNext(l).k:0:n;
   return n?`${to}I am writing once more about my email of ${fmtD(l.date)} on a short internship with ${l.name}. If someone else would be the right person to ask, I would be grateful if you could let me know.\n\nThank you for your time, and I hope to hear from you.${sig}`
   :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV again in case it is useful.\n\nThank you for your time.${sig}`;}
@@ -2620,7 +2620,7 @@ ${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style=
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
 ${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready${S.log.length+left>=TOTAL_CAP?`, but that reaches the limit of ${TOTAL_CAP} in total`:" for tomorrow"}.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
-/* Tracker. Follow-ups are due on day 4 and day 7 (fuNext). Rows sent from the app link to their Gmail conversation and
+/* Tracker. Follow-ups are due on day 7 and day 14 (fuNext). Rows sent from the app link to their Gmail conversation and
    send follow-ups into it; others link to a Gmail search for that address. Stats come from the statuses (and, with the
    optional reply check, from Gmail). */
 function trkStats(L){const heard=L.filter(l=>l.status!=="Waiting"),fuN=L.reduce((n,l)=>n+(l.fu||[]).filter(f=>!f.skip).length,0),
