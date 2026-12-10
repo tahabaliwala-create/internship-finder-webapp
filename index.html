@@ -1411,7 +1411,7 @@ function pfStep(){const n=S.ob.step||1,p=P();let body="";
 const pvHTML=()=>{const s=masterSecs();return cvHTML(P().name,contact(" · "),s)+(s.length?"":`<p class="note" style="margin-top:14px">Your sections appear here as you fill them in.</p>`);};
 async function sdAuto(){if(SD_BUSY)return;SD_BUSY=true;render();const r=await aiStmtDraft();SD_BUSY=false;if(r.msg)S.ob.sdMsg=r.msg;save();if(route()==="profile"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 /* Path: talk it through */
-function pfTalk(){const i=S.ob.ti||0,Q=TALKQ[i],a=S.ob.talk||[];return `<div class="talk"><div class="wzh"><div class="dots"><span>Question ${i+1} of 4</span>${[0,1,2,3].map(x=>`<i class="${x<=i?"on":""}"></i>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button></div>
+function pfTalk(){talkPrep();const i=S.ob.ti||0,Q=TALKQ[i],a=S.ob.talk||[];return `<div class="talk"><div class="wzh"><div class="dots"><span>Question ${i+1} of 4</span>${[0,1,2,3].map(x=>`<i class="${x<=i?"on":""}"></i>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button></div>
   <h1 class="q">${SR?"Talk it through":"In your own words"}</h1>
   <div class="qcard"><div class="n">QUESTION ${i+1}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
   ${SR?`<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="talkMic" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div><div id="micHelp" aria-live="polite">${micHelpHTML()}</div>`:`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
@@ -1458,48 +1458,59 @@ async function talkLocal(){if(TALK.local!==null)return TALK.local;TALK.local=fal
   const pv=$("#priv span");if(pv)pv.textContent=privTxt();return TALK.local;}
 function micUI(){const m=$("#mic"),st=$("#micSt"),sb=$("#micSub"),w=$("#wave");if(m){m.classList.toggle("on",TALK.on);m.setAttribute("aria-label",TALK.on?"Stop listening":"Start talking");}if(w)w.classList.toggle("on",TALK.on);
   if(st)st.innerHTML=TALK.on?`<i class="rec"></i>Listening · ${Math.floor((Date.now()-TALK.t0)/60000)}:${String(Math.floor((Date.now()-TALK.t0)/1000)%60).padStart(2,"0")}`:"Tap the mic and start talking";if(sb)sb.textContent=TALK.on?"Tap to pause. Take your time.":"Or just type in the box below.";}
-/* Microphone permission. Tapping the mic asks through the browser's own prompt (getUserMedia, stopped at once; nothing is recorded),
-   with a note first saying to choose Allow. Blocked: steps for this browser and Try again; the Permissions API notices when it is
-   allowed in settings. Inside a frame that doesn't allow the microphone (e.g. some embeds), it offers the page in its own tab. */
-const MIC={h:"",ps:null};
-const micBrowser=()=>{const u=navigator.userAgent;return /edg\//i.test(u)?"edge":/firefox|fxios/i.test(u)?"firefox":/crios|chrome/i.test(u)?"chrome":/iphone|ipad/i.test(u)?"ios":/safari/i.test(u)?"safari":"other";};
+/* Microphone permission. Speech recognition is started straight from the tap, with nothing awaited first: Safari (and Chrome)
+   only show their Allow prompt, or allow speech at all, when start() runs inside the tap. The browser's own prompt does the asking;
+   a note says to choose Allow. Only a real refusal shows the steps for this browser (MIC_FIX); Safari remembers a refusal until the
+   page is reloaded, so it gets a Reload button. Safari also needs Dictation on (service-not-allowed). A refusal after listening has
+   started (Safari won't restart without a tap) is a pause, not a block. Inside a frame that doesn't allow the microphone, it offers
+   the page in its own tab. permissions.query only picks the note; it never stops the browser from asking. */
+const MIC={h:"",st:null,ps:null};
+const micBrowser=()=>{const u=navigator.userAgent;return /edg\//i.test(u)?"edge":/firefox|fxios/i.test(u)?"firefox":/crios|chrome|android/i.test(u)?"chrome":/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)?"ios":/safari/i.test(u)?"safari":"other";};
+const isSafari=()=>/^(safari|ios)$/.test(micBrowser());
 const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or a lock), switch Microphone on, then tap the mic again.",
   edge:"Click the lock just left of the web address, open Permissions for this site, set Microphone to Allow, then tap the mic again.",
-  safari:"In the menu bar choose Safari, then Settings for this Website, set Microphone to Allow, then tap the mic again.",
-  ios:"Tap aA (or the page icon) in the address bar, then Website Settings, set Microphone to Allow, then tap the mic again. If Safari itself has no microphone access, turn it on in Settings, then Safari.",
+  safari:"In the menu bar choose Safari, then Settings for this Website, and set Microphone to Allow or Ask. Then reload the page and tap the mic.",
+  ios:"Tap aA (or the page icon) in the address bar, then Website Settings, and set Microphone to Allow or Ask. Also check Settings, then Apps, then Safari, then Microphone. Then reload the page and tap the mic.",
   firefox:"Click the microphone or lock icon just left of the web address, clear the Blocked setting, then tap the mic again.",
-  other:"Open your browser's settings for this site, allow the microphone, then tap the mic again."};
-function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`;
-  if(h==="ask")return B("<b>Your browser will ask to use your microphone.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.");
+  other:"Open your browser's settings for this site, allow the microphone, then reload the page and tap the mic."};
+const SPEECH_FIX={ios:"Turn on Dictation: open Settings, then General, then Keyboard, and switch on Enable Dictation. Then reload the page and tap the mic.",
+  safari:"Turn on Dictation: open System Settings, then Keyboard, and switch Dictation on. Then reload the page and tap the mic."};
+function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
+  again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
+  row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
+  if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ok")return B("Microphone allowed. Tap the mic and start talking.");
-  if(h==="dismissed")return B("You closed the browser's question. Tap the mic again and choose <b>Allow</b>, or just type below.");
-  if(h==="denied")return B(`<b>The microphone is blocked for this site.</b> ${esc(MIC_FIX[micBrowser()])} If it still doesn't work, reload the page.<div class="row" style="margin-top:8px;gap:16px"><button class="btn small" data-act="talkMic">Try again</button><span class="note">Or just type your answer below.</span></div>`);
+  if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
+  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}`);
+  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
   if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
+  if(h==="net")return B("Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.");
   return B("The microphone couldn't start. Tap the mic to try again, or type below.");}
 function micHelp(h){MIC.h=h;const el=$("#micHelp");if(el)el.innerHTML=micHelpHTML();}
-async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});
-  if(!MIC.ps){MIC.ps=p;p.onchange=()=>{if(p.state==="granted"&&(MIC.h==="denied"||MIC.h==="dismissed"))micHelp("ok");else if(p.state==="denied"&&!TALK.on)micHelp("denied");};}return p.state;}}catch(e){}return null;}
-async function micAsk(){
-  if(window.top!==window){const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature("microphone")){micHelp("frame");return false;}}catch(e){}}
-  if(!window.isSecureContext){micHelp("insecure");return false;}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return true;
-  const st=await micState();if(st==="denied"){micHelp("denied");return false;}
-  if(st!=="granted")micHelp("ask");
-  try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());micHelp("");return true;}
-  catch(e){const n=e&&e.name;if(n==="NotFoundError"||n==="OverconstrainedError"){micHelp("none");return false;}
-    if(n==="NotAllowedError"||n==="SecurityError"||n==="PermissionDeniedError"){micHelp((await micState())==="prompt"?"dismissed":"denied");return false;}
-    micHelp("");return true;}}
-function talkStop(){TALK.on=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
-async function talkStart(i){if(!SR)return;if(TALK.asking)return;TALK.asking=true;let ok;try{ok=await micAsk();}finally{TALK.asking=false;}if(!ok)return;await talkLocal();if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}
-  const r=new SR();r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});MIC.st=p.state;
+  if(!MIC.ps){MIC.ps=p;p.onchange=()=>{MIC.st=p.state;if(p.state==="granted"&&MIC.h==="denied")micHelp("ok");};}}}catch(e){}return MIC.st;}
+/* Checks that need waiting run ahead of the tap (when the talk screen opens), never between the tap and start() */
+function talkPrep(){if(!SR||TALK.prepped)return;TALK.prepped=true;micState();talkLocal();}
+function talkStop(){TALK.on=false;TALK.live=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
+function talkStart(i){if(!SR)return;
+  if(window.top!==window){const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature("microphone")){micHelp("frame");return;}}catch(e){}}
+  if(!window.isSecureContext){micHelp("insecure");return;}
+  let r;try{r=new SR();}catch(e){micHelp("error");return;}
+  r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
   r.onresult=e=>{let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
     if(fin.trim()){const a=S.ob.talk;a[i]=((a[i]||"").trimEnd()+" "+fin.trim()).trim();save();const ta=$("#talkTx");if(ta&&+ta.dataset.talk===i){ta.value=a[i];grow(ta);}if(!$(".navb [data-act=talkSort]")&&route()==="profile")render();}
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;TALK.on=false;const m=$("#talkMsg");if(e.error==="not-allowed"){micHelp("denied");micUI();return;}if(e.error==="audio-capture"){micHelp("none");micUI();return;}if(m)m.textContent=e.error==="service-not-allowed"?"Speech to text is turned off in this browser. Type your answer instead.":e.error==="network"?"Speech needs an internet connection in this browser. Type your answer instead.":e.error==="audio-capture"?"No microphone found. Type your answer instead.":"Speech stopped working. Tap the mic to try again, or type.";micUI();};
-  r.onend=()=>{if(TALK.on&&TALK.rec===r){try{r.start();return;}catch(e){}}if(TALK.rec===r)talkStop();};
-  try{r.start();}catch(e){return;}TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();}
+  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;const was=TALK.live;talkStop();
+    if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
+    else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
+  r.onend=()=>{if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
+  if(MIC.st!=="granted")micHelp("ask");
+  TALK.live=false;try{r.start();}catch(e){micHelp("error");return;}
+  TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();
+  if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}}
 /* Spoken text: drop fillers, tidy spaces, capitals and full stops */
 function cleanSpeech(t){t=String(t||"").replace(/\s+/g," ").trim();
   t=t.replace(/\b(um+|uh+|erm+|er|hmm+|ah+)\b[,.]?/gi," ").replace(/\b(you know|i mean|kind of like|sort of like)\b,?/gi," ").replace(/,\s*like,/gi,",").replace(/\blike,\s*/gi,"").replace(/\blike\s+(?=\d|about\b|around\b|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred)\b)/gi,"").replace(/\b(\w+) \1\b/gi,"$1");
@@ -1859,7 +1870,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       else{L.push({id:uid(),title:"",detail:"",k:d.k});S.ob.kinds[d.k]=1;}break;}
     case "skAdd1":{const p=P();if(d.t&&!toolRe(d.t).test(p.skills))p.skills=[p.skills.trim().replace(/,$/,""),d.t].filter(Boolean).join(", ");scoreDirty=true;break;}
     case "sdEdit":{if(S.stDraft){P().statement=S.stDraft.t;S.stDraft=null;scoreDirty=true;}save();render();const x=$("textarea[data-bind=statement]");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);}return;}
-    case "talkMic":if(TALK.on)talkStop();else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.ti||0);}return;
+    case "talkMic":if(TALK.on){talkStop();micHelp("");}else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.ti||0);}return;
+  case"talkReload":location.reload();return;
     case "talkGo":talkStop();S.ob.ti=Math.max(0,Math.min(3,+d.i));break;
     case "talkSort":await talkSort();return;
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
