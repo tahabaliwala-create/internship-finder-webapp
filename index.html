@@ -583,6 +583,54 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
   .meter{align-items:flex-start}.meter .seg i{width:38px}
   .nb{flex-wrap:wrap;font-size:14.5px}.nb .btn{margin-left:0}
 }
+
+/* CV design: SVG pages, tabs and the Design panel */
+.sheets{display:grid;gap:14px}
+.sheet{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 24px 60px -28px rgba(0,0,0,.7);background:#fff}
+.three.dz2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.three.dz2>div:first-child{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+.sw+.field,.dz .sw{margin-bottom:4px}
+.tabs2{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--rule);border-radius:12px;margin-bottom:20px}
+.tabs2 button{flex:1;background:none;border:0;border-radius:9px;padding:9px 10px;font:500 14px var(--sans);color:var(--mute);cursor:pointer}
+.tabs2 button.on{background:var(--s3);color:var(--ink)}
+.dz .lab .note{text-transform:none;letter-spacing:0;margin-left:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg button{background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:7px 13px;font:400 13.5px var(--sans);color:var(--ink);cursor:pointer}
+.seg button.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:10px}
+.thc{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:7px 7px 8px;cursor:pointer;color:var(--ink);font:400 13px var(--sans);text-align:center}
+.thc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.thc>span:last-child{display:block;margin-top:6px}
+.thm{display:block;position:relative;height:64px;background:#fff;border-radius:4px;padding:7px 8px;overflow:hidden;text-align:left}
+.thm i{display:block;height:4px;border-radius:2px;background:#cfcfcf}
+.thm .n{width:52%;height:6px;background:#222}.thm .c{width:70%;height:3px;margin-top:3px;background:#b5b5b5}
+.thm b{display:block;margin-top:6px}.thm .h{width:38%;height:4px;background:var(--ta)}.thm .l{width:96%;height:3px;margin-top:3px}.thm .l.s{width:72%}
+.thm.hd-centre .n,.thm.hd-centre .c,.thm.hd-caps .n,.thm.hd-caps .c{margin-left:auto;margin-right:auto}
+.thm.hd-caps .n{height:4px;width:60%;background:repeating-linear-gradient(90deg,#222 0 4px,transparent 4px 5px)}
+.thm.hd-rule .n{background:var(--ta)}.thm.hd-rule .c{box-shadow:0 3px 0 -1px var(--ta)}
+.thm.hd-block{padding-top:0}.thm.hd-block .n{background:#fff;margin-top:6px}.thm.hd-block .c{background:rgba(255,255,255,.65)}.thm.hd-block::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--ta)}.thm.hd-block>*{position:relative}.thm.hd-block b:first-of-type{margin-top:10px}
+.thm.hs-line .h{box-shadow:0 3px 0 -1px #ccc;width:100%;background:linear-gradient(90deg,var(--ta) 38%,transparent 38%)}
+.thm.hs-bold .h{width:100%;background:linear-gradient(90deg,#222 38%,transparent 38%);box-shadow:0 3px 0 -1px var(--ta)}
+.thm.hs-plain .h{background:#222}
+.thm.hs-title .h{height:5px;width:46%}
+.thm.hs-band .h{width:100%;height:6px;background:linear-gradient(90deg,var(--ta) 0 34%,var(--tt) 34%)}
+.thm.hs-bar .h{width:40%;background:linear-gradient(90deg,var(--ta) 0 3px,transparent 3px 5px,#222 5px)}
+.thm.hs-centre .h{width:100%;background:linear-gradient(90deg,#ccc 0 28%,transparent 28% 32%,var(--ta) 32% 68%,transparent 68% 72%,#ccc 72%);height:3px}
+.thm.hs-under .h{box-shadow:0 2px 0 0 var(--ta)}
+.thm.hs-side b{display:grid;grid-template-columns:26% 1fr;column-gap:5px}.thm.hs-side .h{grid-row:span 3;width:100%}.thm.hs-side .l{margin-top:0;margin-bottom:3px}
+.fng{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
+.fnt{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:16px;text-align:left;cursor:pointer;line-height:1.2}
+.fnt small{font:400 11.5px var(--sans);color:var(--mute)}
+.fnt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--frame);background:var(--sw);box-shadow:0 0 0 1px var(--rule);cursor:pointer;padding:0}
+.sw button:first-child{width:auto;border-radius:999px;padding:0 11px;color:#fff;font:500 12px var(--sans)}
+.sw button.on{box-shadow:0 0 0 2px var(--acc)}
+.swc{display:inline-flex;align-items:center;gap:6px;font:400 13px var(--sans);color:var(--mute);cursor:pointer}
+.swc input{width:30px;height:30px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;cursor:pointer}
+.dz select.in{width:100%}
+.dzt{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn)}.dzt p+p{margin-top:6px}
+@media (max-width:900px){.three.dz2{grid-template-columns:1fr}.three.dz2>div:first-child{position:static;max-height:none}.thg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}}
 </style>
 </head>
 <body>
@@ -689,10 +737,10 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","",""],ti:0,chk:{},kinds:{},og:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
-function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=["","","",""];}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
+function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=["","","",""];}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
 try{loadState(JSON.parse(localStorage.getItem("if_state_v1")||"null"));}catch(e){COS.length=BASE_N;S=blank();}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}try{gdQueue();}catch(e){}}
 const P=()=>S.profile;
@@ -940,16 +988,11 @@ const thinOf=e=>(e.detail||"").trim().split(/\s+/).filter(Boolean).length<4;
 /* 7. Dates in titles or details ("(Dec 2025)", "2023 to 2025", "to present"): the latest one, as months */
 function whenOf(e){const t=e.title+" "+e.detail;let best=0;for(const m of t.matchAll(DATE_RE)){const v=+m[2]*12+(m[1]?MONS.indexOf(m[1].slice(0,3).toLowerCase())+1:6);if(v>best)best=v;}
   if(best&&/\b(present|now|current|ongoing)\b/i.test(t))best=99999;return best;}
-/* 3. Measure the CV as the PDF lays it out (Helvetica 10.5pt, 170 mm wide), so page counts are real, not guessed */
+/* 3. Measure text as the PDF lays it out (canvas widths in the CV's own font); the layout itself is cvLay() in the design section */
 let MCTX=null;const MW=new Map();
-function mmW(t,bold,pt){pt=pt||10.5;const key=(bold?"b":"n")+t;let w=MW.get(key);if(w===undefined){if(MCTX===null){try{MCTX=document.createElement("canvas").getContext("2d")||false;}catch(e){MCTX=false;}}
-  if(MCTX){MCTX.font=(bold?"bold ":"")+"100px Helvetica, Arial, sans-serif";w=MCTX.measureText(t).width/100*25.4/72;}else w=t.length*.5*25.4/72;if(MW.size>20000)MW.clear();MW.set(key,w);}return w*pt;}
-function wrapN(text,first,rest,bold,pt){const ws=(text||"").split(/\s+/).filter(Boolean);if(!ws.length)return 0;let n=1,cap=first,cur=0;const sp=mmW(" ",bold,pt);
-  for(const w of ws){const ww=mmW(w,bold,pt);if(cur&&cur+sp+ww>cap){n++;cap=rest;cur=ww;}else cur+=(cur?sp:0)+ww;}return n;}
+function mmW(t,bold,pt,fam){pt=pt||10.5;fam=fam||"Helvetica, Arial, sans-serif";const key=fam+(bold?"|b|":"|n|")+t;let w=MW.get(key);if(w===undefined){if(MCTX===null){try{MCTX=document.createElement("canvas").getContext("2d")||false;}catch(e){MCTX=false;}}
+  if(MCTX){const f=(bold?"700 ":"400 ")+"100px "+fam;if(MCTX.font!==f)MCTX.font=f;w=MCTX.measureText(t).width/100*25.4/72;}else w=t.length*.5*25.4/72;if(MW.size>40000)MW.clear();MW.set(key,w);}return w*pt;}
 const pdfHead=()=>{const p=P();return [p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  ");};
-function cvPages(secs){const W=170,BOT=284;let y=31+4.6*Math.max(1,wrapN(pdfHead(),W,W,false,10))+4.4,page=1;const room=h=>{if(y+h>BOT){page++;y=22;}};
-  for(const s of secs){room(14);y+=7.3;for(const e of s.items){const head=e.title?e.title+(e.detail?". ":""):"",hw=head?mmW(head,true):0,n=e.detail?wrapN(e.detail,W-hw,W):1,more=Math.max(0,n-1);room(5+more*5);y+=5+more*5+.4;}y+=4;}
-  return page;}
 /* 5. Subjects that fit the field come first */
 const SUBJ={tech:/comput|math|physic|infocomm|electronic|design (and|&) tech/i,eng:/physic|math|chem|comput|design (and|&) tech|electronic/i,med:/bio|chem|math|physic|psych|science/i,fin:/econ|math|account|principles of accounts|business/i,law:/literature|history|english|general paper|knowledge (and|&) inquiry|geograph|econ/i,biz:/econ|business|account|principles of accounts|math|geograph/i,arts:/\bart|music|literature|drama|theatre|design|media|food (and|&) consumer/i,soc:/geograph|history|social studies|literature|econ|general paper|english|chinese|malay|tamil/i};
 function subjFor(sub,c){const parts=(sub||"").split(/\s*[,;]\s*/).filter(Boolean);if(parts.length<2)return sub;const re=SUBJ[subField(c.ind)],hit=x=>(re&&re.test(x))||kwHits(x.toLowerCase(),c.ind);
@@ -991,11 +1034,11 @@ function tailor(c){
   /* 3. Fit: one full page when the strong entries fill it, two pages at most otherwise. The weakest go first: thin, no result, far from the field */
   const cands=ss=>{const out=[];ss.forEach((sec,si)=>{if(PROTECT.includes(sec.k))return;sec.items.forEach((e,j)=>{if(j<1||K.keep[e.id])return;const sc=SC[e.id]!==undefined?SC[e.id]:.5;out.push({si,id:e.id,e,k:sec.k,w:sc-si*.05,weak:sec.k!=="experience"&&(thinOf(e)||(sc<.5&&!proofOf(e)))});});});return out.sort((x,y)=>x.w-y.w);};
   const without=(ss,ids)=>ss.map(sec=>({...sec,items:sec.items.filter(e=>!ids.has(e.id))})).filter(sec=>sec.items.length);
-  let final=secs,pages=cvPages(secs),cut=[],why="";
-  if(pages>1){const weak=Object.values(K.keep).some(Boolean)?[]:cands(secs).filter(x=>x.weak),ids=new Set();let ok=false;/* once they put something back, they have chosen two pages */for(const x of weak){ids.add(x.id);if(cvPages(without(secs,ids))===1){ok=true;break;}}
+  let final=secs,pages=cvPages(secs,lkOf(c)),cut=[],why="";
+  if(pages>1){const weak=Object.values(K.keep).some(Boolean)?[]:cands(secs).filter(x=>x.weak),ids=new Set();let ok=false;/* once they put something back, they have chosen two pages */for(const x of weak){ids.add(x.id);if(cvPages(without(secs,ids),lkOf(c))===1){ok=true;break;}}
     if(ok){cut=weak.filter(x=>ids.has(x.id));why="left off so your strongest entries fill one page";}
-    else if(pages>2){const all=cands(secs),ids2=new Set();for(const x of all){ids2.add(x.id);if(cvPages(without(secs,ids2))<=2)break;}cut=all.filter(x=>ids2.has(x.id));why="cut to keep it to two pages";}}
-  if(cut.length){const ids=new Set(cut.map(x=>x.id));final=without(secs,ids);pages=cvPages(final);cut.forEach(x=>removed.push({id:x.id,k:x.k,title:x.e.title,why}));
+    else if(pages>2){const all=cands(secs),ids2=new Set();for(const x of all){ids2.add(x.id);if(cvPages(without(secs,ids2),lkOf(c))<=2)break;}cut=all.filter(x=>ids2.has(x.id));why="cut to keep it to two pages";}}
+  if(cut.length){const ids=new Set(cut.map(x=>x.id));final=without(secs,ids);pages=cvPages(final,lkOf(c));cut.forEach(x=>removed.push({id:x.id,k:x.k,title:x.e.title,why}));
     if(pages===1)notes.push({t:"One page.",d:"Your strongest entries fill one page, so "+cut.length+" weaker "+(cut.length>1?"ones were":"one was")+" left off. Put any back below if you'd rather go to two pages."});}
   const core=x=>x!=="statement"&&x!=="objective",first=(final.find(s=>core(s.k))||{}).k,firstMaster=SECS.filter(core).find(k=>secItems(k).length);
   if(first&&first!==firstMaster)notes.unshift({t:"Reordered.",d:"The "+SECL[first].toLowerCase()+" section now comes first. "+a.why});
@@ -1146,39 +1189,240 @@ async function saveBlob(blob,filename){if(downloads){await downloads.save({filen
 const cvFile=c=>`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,mailFile=c=>`email-${slug(c.name)}.pdf`;
 async function savePdf(make,c,file){try{await saveBlob(await make(c),file(c));toast("Saved to your device");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here. Use the copy button instead.");}}
 /* The email as a PDF, for the student's own records: To, subject and body as they are now */
-async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),A=ensureDraft(c),L=20,W=170,BOT=280;let y=24;
+async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),A=ensureDraft(c),L=20,W=170,BOT=280;let y=24,F="times";const R=lkR(lkOf(c));/* same font and colour as the student's CV */
+  try{await fontLoad(R.f);F=await pdfFont(d,R.f);}catch(e){F="times";}
   const line=(t,h)=>{if(y+h>BOT){d.addPage();y=22;}d.text(t,L,y);y+=h;};
-  d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(207,63,18);d.text("EMAIL TO "+c.name.toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=6;
+  d.setFont(F,"bold");d.setFontSize(9);d.setTextColor(...hexRGB(R.acc));d.text("EMAIL TO "+c.name.toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=6;
   d.setFontSize(10.5);d.setTextColor(30);
   const to=viaForm(c)?"Official application page: "+c.link:(A.to?(A.toName?A.toName+" <"+A.to+">":A.to):"(no contact yet)");
-  for(const [k,v] of [["To",to],["Subject",A.subject],["Attach","Your "+cvLabel(c)]]){d.setFont("helvetica","bold");d.text(k,L,y);d.setFont("helvetica","normal");const ls=d.splitTextToSize(v||"",W-20);d.text(ls,L+20,y);y+=ls.length*5+1;}
-  y+=5;d.setFont("helvetica","normal");
+  for(const [k,v] of [["To",to],["Subject",A.subject],["Attach","Your "+cvLabel(c)]]){d.setFont(F,"bold");d.text(k,L,y);d.setFont(F,"normal");const ls=d.splitTextToSize(v||"",W-20);d.text(ls,L+20,y);y+=ls.length*5+1;}
+  y+=5;d.setFont(F,"normal");
   for(const para of (A.body||"").split("\n")){const ls=para.trim()?d.splitTextToSize(para,W):[""];for(const l of ls)line(l,5.2);}
   return d.output("blob");}
-async function cvPDF(c,plain){
-  const jsPDF=await jsPdfLib();
-  const d=new jsPDF({unit:"mm",format:"a4"}),p=P(),t={secs:cvSecs(c)},L=20,W=170,BOT=284;let y=24,page=1;
-  const room=h=>{if(y+h<=BOT)return true;if(page>=2)return false;d.addPage();page++;y=22;return true;};
-  d.setFont("helvetica","bold");d.setFontSize(20);d.text(p.name||"",L,y);y+=7;
-  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(110);if(plain)d.setTextColor(30);{const ls=d.splitTextToSize(pdfHead(),W);d.text(ls,L,y);y+=4.6*ls.length+4.4;}
-  out:for(const s of t.secs){
-    if(!room(14))break;
-    d.setFont("helvetica","bold");d.setFontSize(9);if(plain){d.setTextColor(0);d.text(SECL[s.k].toUpperCase(),L,y);y+=7.3;}else{d.setTextColor(207,63,18);d.text((s.l||SECL[s.k]).toUpperCase(),L,y);y+=1.8;d.setDrawColor(200);d.line(L,y,L+W,y);y+=5.5;}
-    d.setTextColor(30);d.setFontSize(10.5);
-    for(const e of s.items){
-      const head=e.title?e.title+(e.detail?". ":""):"";
-      d.setFont("helvetica","bold");const w=head?d.getTextWidth(head):0;d.setFont("helvetica","normal");
-      const first=e.detail?d.splitTextToSize(e.detail,W-w):[""],firstLine=first[0]||"",more=e.detail.length>firstLine.length?d.splitTextToSize(e.detail.slice(firstLine.length).trim(),W):[];
-      if(!room(5+more.length*5))break out;
-      if(head){d.setFont("helvetica","bold");d.text(head.trim(),L,y);d.setFont("helvetica","normal");}
-      if(firstLine)d.text(firstLine,L+w,y);y+=5;
-      if(more.length){d.text(more,L,y);y+=more.length*5;}
-      y+=.4;
+/* ============ CV design: themes, fonts and layout ============
+   One layout engine (cvLay) places every line of the CV. It draws into the PDF (jsPDF) or into an SVG preview, and with no
+   output it only counts pages, so the preview, the page count tailor() uses and the PDF all agree. Widths are measured on a
+   canvas in the chosen font. Fonts other than Times New Roman and Arial (built into jsPDF) are embedded in the PDF from
+   jsDelivr's Fontsource copies (latin subset, 400 and 700), fetched only when a CV in that font is shown or saved.
+   Guidance followed (CV guides from NUS, NTU, JobStreet, Seek, Jobscan): one clear font, 10 to 12 pt text, margins of at
+   least half an inch, black, dark grey, navy or other muted colours, one column so application systems can read it, one or
+   two A4 pages. Every theme keeps to that. Changing the design never changes the words, so an approved CV stays approved. */
+const FONTS={
+  times:{l:"Times New Roman",k:"serif",pdf:"times",css:'"Times New Roman",Times',fs:"tinos"},
+  garamond:{l:"EB Garamond",k:"serif",fs:"eb-garamond"},
+  georgia:{l:"Gelasio (like Georgia)",k:"serif",fs:"gelasio"},
+  cambria:{l:"Caladea (like Cambria)",k:"serif",fs:"caladea"},
+  baskerville:{l:"Libre Baskerville",k:"serif",fs:"libre-baskerville"},
+  lora:{l:"Lora",k:"serif",fs:"lora"},
+  merri:{l:"Merriweather",k:"serif",fs:"merriweather"},
+  sserif:{l:"Source Serif",k:"serif",fs:"source-serif-4"},
+  crimson:{l:"Crimson Pro",k:"serif",fs:"crimson-pro"},
+  ptserif:{l:"PT Serif",k:"serif",fs:"pt-serif"},
+  plexserif:{l:"IBM Plex Serif",k:"serif",fs:"ibm-plex-serif"},
+  noto:{l:"Noto Serif",k:"serif",fs:"noto-serif"},
+  spectral:{l:"Spectral",k:"serif",fs:"spectral"},
+  arial:{l:"Arial",k:"sans",pdf:"helvetica",css:"Arial,Helvetica",fs:"arimo"},
+  calibri:{l:"Carlito (like Calibri)",k:"sans",fs:"carlito"},
+  lato:{l:"Lato",k:"sans",fs:"lato"},
+  opensans:{l:"Open Sans",k:"sans",fs:"open-sans"},
+  roboto:{l:"Roboto",k:"sans",fs:"roboto"},
+  ssans:{l:"Source Sans",k:"sans",fs:"source-sans-3"},
+  inter:{l:"Inter",k:"sans",fs:"inter"},
+  plexsans:{l:"IBM Plex Sans",k:"sans",fs:"ibm-plex-sans"},
+  nunito:{l:"Nunito Sans",k:"sans",fs:"nunito-sans"},
+  worksans:{l:"Work Sans",k:"sans",fs:"work-sans"},
+  raleway:{l:"Raleway",k:"sans",fs:"raleway"},
+  montserrat:{l:"Montserrat",k:"sans",fs:"montserrat"},
+  playfair:{l:"Playfair Display",k:"display",fs:"playfair-display"},
+  cormorant:{l:"Cormorant Garamond",k:"display",fs:"cormorant-garamond"}};
+const FKIND={serif:"Serif (classic)",sans:"Sans serif (clean)",display:"Best for headings only"};
+/* Themes: layout and colour only. The font stays the student's choice (Times New Roman to start); sf is the font each theme was drawn with, offered as a suggestion.
+   hd name and contact: left, centre, caps (spaced capitals), rule (line under), block (colour band). hs headings: line, bold, plain, title, band, bar, centre, under, side. ent entries: inline (title then text) or stack (title on its own line). */
+const CVTH={
+  classic:{l:"Classic",acc:"#111111",hd:"centre",hs:"bold",ent:"inline",sf:"times",d:"Black and centred. Safe for any organisation."},
+  navy:{l:"Navy",acc:"#1F3A5F",hd:"left",hs:"line",ent:"inline",sf:"times",d:"Navy headings over a light rule."},
+  ivy:{l:"Ivy",acc:"#111111",hd:"caps",hs:"plain",ent:"stack",sf:"garamond",d:"Spaced capitals, plain headings, very traditional."},
+  oxford:{l:"Oxford",acc:"#6B1F2A",hd:"centre",hs:"centre",ent:"stack",sf:"garamond",d:"Centred, with deep red headings."},
+  executive:{l:"Executive",acc:"#1F3A5F",hd:"rule",hs:"under",ent:"inline",sf:"baskerville",d:"A rule under your name, underlined headings."},
+  counsel:{l:"Counsel",acc:"#2B2B2B",hd:"centre",hs:"centre",ent:"inline",sf:"garamond",d:"Quiet and formal. Suits law and government."},
+  banker:{l:"Banker",acc:"#111111",hd:"caps",hs:"bold",ent:"inline",sf:"cambria",d:"Dense and orderly, like a finance CV."},
+  heritage:{l:"Heritage",acc:"#5C4033",hd:"centre",hs:"line",ent:"inline",sf:"georgia",d:"Warm brown headings, centred name."},
+  scholar:{l:"Scholar",acc:"#2F5233",hd:"left",hs:"title",ent:"stack",sf:"sserif",d:"Readable headings in normal case. Good for research."},
+  forest:{l:"Forest",acc:"#2E5E4E",hd:"left",hs:"line",ent:"inline",sf:"lora",d:"Dark green headings."},
+  claret:{l:"Claret",acc:"#7A2E3A",hd:"left",hs:"under",ent:"inline",sf:"crimson",d:"Wine-red underlined headings."},
+  sage:{l:"Sage",acc:"#4A6B52",hd:"caps",hs:"under",ent:"stack",sf:"ptserif",d:"Soft green, spaced capitals."},
+  elegant:{l:"Elegant",acc:"#7A6236",hd:"caps",hs:"centre",ent:"stack",sf:"spectral",d:"Bronze, centred headings with fine lines."},
+  corporate:{l:"Corporate",acc:"#1F4E79",hd:"rule",hs:"line",ent:"inline",sf:"arial",d:"Blue, with a rule under your details."},
+  consulting:{l:"Consulting",acc:"#0B2545",hd:"left",hs:"bold",ent:"inline",sf:"calibri",d:"Strong navy rules. Crisp and compact."},
+  civic:{l:"Civic",acc:"#111111",hd:"left",hs:"plain",ent:"inline",sf:"arial",d:"Black and plain. The easiest for online forms to read."},
+  minimal:{l:"Minimal",acc:"#444444",hd:"left",hs:"plain",ent:"stack",sf:"inter",d:"Grey headings, lots of white space."},
+  modern:{l:"Modern",acc:"#1D6F72",hd:"left",hs:"bar",ent:"stack",sf:"lato",d:"Teal marker beside each heading."},
+  engineer:{l:"Engineer",acc:"#2E3A87",hd:"rule",hs:"bar",ent:"inline",sf:"plexsans",d:"Indigo markers, technical feel."},
+  harbour:{l:"Harbour",acc:"#1E5A82",hd:"centre",hs:"bar",ent:"inline",sf:"opensans",d:"Sea blue, centred name."},
+  slate:{l:"Slate",acc:"#3E4C59",hd:"left",hs:"band",ent:"stack",sf:"ssans",d:"Headings on a light grey band."},
+  care:{l:"Care",acc:"#1B6A8A",hd:"centre",hs:"band",ent:"inline",sf:"nunito",d:"Calm blue bands. Suits health and care."},
+  charcoal:{l:"Charcoal",acc:"#333333",hd:"left",hs:"side",ent:"stack",sf:"plexsans",d:"Headings in a left column."},
+  studio:{l:"Studio",acc:"#8A4B38",hd:"caps",hs:"side",ent:"stack",sf:"worksans",d:"Left-column headings in terracotta. Suits design."},
+  gallery:{l:"Gallery",acc:"#5B3A6B",hd:"caps",hs:"title",ent:"stack",sf:"raleway",d:"Plum headings for arts and media."},
+  founder:{l:"Founder",acc:"#14213D",hd:"block",hs:"line",ent:"stack",sf:"inter",d:"Your name on a dark band. Suits startups."},
+  mono:{l:"Monochrome",acc:"#222222",hd:"block",hs:"band",ent:"stack",sf:"roboto",d:"Black band and grey heading bands."}};
+const HSL={line:"Coloured, light rule under",bold:"Bold, strong rule under",plain:"Bold capitals, no rule",title:"Normal case, coloured",band:"On a tinted band",bar:"Marker on the left",centre:"Centred, lines either side",under:"Underlined",side:"In a left column"};
+const HDL={left:"Left",centre:"Centred",caps:"Centred, spaced capitals",rule:"Left, line underneath",block:"On a colour band"};
+const ENTL={inline:"Title, then text on the same line",stack:"Title on its own line"};
+const SWATCH=[["#111111","Black"],["#333333","Charcoal"],["#3E4C59","Slate"],["#1F3A5F","Navy"],["#1F4E79","Blue"],["#1E5A82","Sea blue"],["#1D6F72","Teal"],["#2E5E4E","Forest"],["#4A6B52","Sage"],["#6B1F2A","Burgundy"],["#5B3A6B","Plum"],["#5C4033","Brown"],["#7A6236","Bronze"],["#8A4B38","Terracotta"]];
+const LK0={theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""};
+const MARG={narrow:15,normal:20,wide:25},SPACE={compact:1.22,normal:1.35,relaxed:1.5};
+/* The design a CV uses: its own (S.cvs[key].look, "Only this CV") or the one shared by all CVs (S.look) */
+const lkOf=c=>{const K=c&&S.cvs[cvKey(c)];return Object.assign({},LK0,S.look||{},K&&K.look||{});};
+const lkT=c=>{const K=c&&S.cvs[cvKey(c)];return K&&K.look?K.look:(S.look=Object.assign({},LK0,S.look||{}));};
+function lkR(lk){const t=CVTH[lk.theme]||CVTH.classic,f=FONTS[lk.font]?lk.font:"times",h=FONTS[lk.head]?lk.head:f,acc=/^#[0-9a-f]{6}$/i.test(lk.acc||"")?lk.acc:t.acc;
+  return {t,f,h,acc,hs:HSL[lk.hs]?lk.hs:t.hs,hd:HDL[lk.hd]?lk.hd:t.hd,ent:ENTL[lk.ent]?lk.ent:t.ent,size:Math.min(12,Math.max(9.5,+lk.size||11)),M:MARG[lk.margin]||20,sp:SPACE[lk.space]||1.35,plain:!!lk.plain};}
+const lkName=lk=>{const R=lkR(lk);return R.t.l+" · "+FONTS[R.f].l.replace(/ \(.*\)$/,"")+" "+R.size+" pt";};
+const cssFam=k=>{const f=FONTS[k]||FONTS.times;return (f.css?f.css+",":"")+`"cvf-${k}",`+(f.k==="sans"?"Arial,sans-serif":"Georgia,serif");};
+/* Fonts for the preview and for measuring: @font-face rules are added once (the browser fetches a face only when it's used) */
+const FL={};
+function fontFace(k){const f=FONTS[k];if(!f||document.getElementById("ff-"+k))return;const s=document.createElement("style");s.id="ff-"+k;
+  s.textContent=[400,700].map(w=>`@font-face{font-family:"cvf-${k}";font-weight:${w};font-display:swap;src:url(https://cdn.jsdelivr.net/fontsource/fonts/${f.fs}@latest/latin-${w}-normal.woff2) format("woff2")}`).join("");document.head.appendChild(s);}
+function fontLoad(k){if(!FONTS[k])return Promise.resolve();if(FL[k])return FL[k];fontFace(k);
+  return FL[k]=Promise.all([400,700].map(w=>document.fonts.load(`${w} 20px "cvf-${k}"`))).then(()=>{MW.clear();},()=>{});}
+const lkFonts=lk=>{const R=lkR(lk);return Promise.all([fontLoad(R.f),fontLoad(R.h)]);};
+/* On the CV pages: load the fonts in use, then measure again and redraw once they are in */
+const FOK={};
+function lkNeed(lk){const R=lkR(lk);[R.f,R.h].forEach(k=>{if(FOK[k])return;FOK[k]=1;fontLoad(k).then(()=>{if(["cv","cvs","batch"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();});});}
+/* Embeds a font in a jsPDF document; Times New Roman and Arial are built in */
+const FB={};
+async function pdfFont(d,k){const f=FONTS[k]||FONTS.times;if(f.pdf)return f.pdf;const n="cvf-"+k;
+  for(const w of [400,700]){const id=n+"-"+w;if(!FB[id]){const r=await fetch(`https://cdn.jsdelivr.net/fontsource/fonts/${f.fs}@latest/latin-${w}-normal.ttf`);if(!r.ok)throw new Error("font");FB[id]=await blob64(await r.blob());}
+    if(!d.getFileFromVFS||!d.getFileFromVFS(id+".ttf"))d.addFileToVFS(id+".ttf",FB[id]);d.addFont(id+".ttf",n,w===700?"bold":"normal");}
+  return n;}
+const PT=.3528,INK="#1E1E1E",GREYT="#555555",RULE="#C8C8C8";
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const tint=(h,a)=>"#"+hexRGB(h).map(v=>Math.round(255-(255-v)*a).toString(16).padStart(2,"0")).join("");
+const lum=h=>{const [r,g,b]=hexRGB(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
+const onWhite=h=>1.05/(lum(h)+.05);
+/* Width in mm of text in a font role at pt size, with extra letter spacing cs (mm) */
+const tw=(t,b,pt,fam,cs)=>mmW(t,b,pt,fam)+(cs?cs*Math.max(0,t.length-1):0);
+function wrapL(text,first,rest,b,pt,fam){const ws=String(text||"").split(/\s+/).filter(Boolean),out=[];let cur="",cap=first;const sp=mmW(" ",b,pt,fam);let cw=0;
+  const push=()=>{out.push(cur);cur="";cw=0;cap=rest;};
+  for(let w of ws){let ww=mmW(w,b,pt,fam);
+    if(cur&&cw+sp+ww>cap)push();
+    while(!cur&&ww>cap&&w.length>1){let i=w.length-1;while(i>1&&mmW(w.slice(0,i),b,pt,fam)>cap)i--;cur=w.slice(0,i);push();w=w.slice(i);ww=mmW(w,b,pt,fam);}/* a long link: break it */
+    cur+=(cur?" ":"")+w;cw+=(cw?sp:0)+ww;}
+  if(cur)out.push(cur);return out;}
+/* The layout. dd draws (or is NODD to only count). o.max stops after that many pages; o.marks shows ↑ ✎ ⇅ in the margin (preview only); o.std uses the standard section names. */
+const NODD={text(){},line(){},rect(){},page(){},mark(){}};
+function cvLay(secs,R,dd,o){o=o||{};const p=P(),M=R.M,L=M,W=210-2*M,BOT=297-Math.max(13,M-6),fs=R.size,lh=fs*PT*R.sp,F={b:cssFam(R.f),h:cssFam(R.h)};
+  const ink=R.plain?"#000000":INK,acc=R.plain?"#000000":R.acc,grey=R.plain?"#000000":GREYT;
+  let y=0,pg=1,done=true;
+  const T=(s,x,yy,r,b,pt,col,cs)=>dd.text(s,x,yy+pt*PT*.8,{r,b,pt,col,cs});
+  const room=h=>{if(y+h<=BOT)return true;if(o.max&&pg>=o.max){done=false;return false;}dd.page();pg++;y=M;return true;};
+  /* name and contact */
+  const nm0=p.name||"Your name",caps=R.hd==="caps",name=caps?nm0.toUpperCase():nm0,nSz=fs*(caps?1.75:1.95),nm=nSz*PT,ncs=caps?nm*.09:0,ctr=R.hd==="centre"||R.hd==="caps",band=R.hd==="block";
+  const cSz=fs*.9,cm=cSz*PT,cls=wrapL(pdfHead(),W,W,0,cSz,F.b);
+  y=band?11:Math.max(10,M-5);
+  if(band){const hh=y+nm*1.12+cls.length*cm*1.4+7;dd.rect(0,0,210,hh,acc);}
+  const nw=tw(name,1,nSz,F.h,ncs),nx=ctr?105-nw/2:L;T(name,nx,y,"h",1,nSz,band?"#FFFFFF":R.hd==="rule"?acc:ink,ncs);y+=nm*1.12;
+  for(const l of cls){T(l,ctr?105-tw(l,0,cSz,F.b)/2:L,y,"b",0,cSz,band?tint("#FFFFFF",.85):grey);y+=cm*1.4;}
+  if(band)y+=7;else if(R.hd==="rule"){y+=1.5;dd.line(L,y,L+W,y,.5,acc);y+=1.5;}else if(ctr&&!R.plain){y+=1.2;}
+  y+=lh*.8;
+  const SIDE=R.hs==="side"&&!R.plain,SW=36;
+  out:for(const s of secs){
+    const hs=R.plain?"plain":R.hs,title=o.std?SECL[s.k]:(s.l||SECL[s.k]),cap=hs!=="title",hSz=hs==="title"?fs*1.18:fs*.9,hm=hSz*PT,hcs=cap?hm*.05:0,ht=cap?title.toUpperCase():title;
+    if(!room(hm*2.2+lh*2))break;
+    const x0=SIDE?L+SW+2:L,cw=SIDE?W-SW-2:W;let hEnd=y;
+    if(hs==="line"){T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.2,RULE);y+=lh*.45;}
+    else if(hs==="bold"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.55,acc);y+=lh*.45;}
+    else if(hs==="plain"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15+lh*.3;}
+    else if(hs==="title"){T(ht,L,y,"h",1,hSz,acc,0);y+=hm*1.2+lh*.2;}
+    else if(hs==="band"){dd.rect(L-1.6,y-1.1,W+3.2,hm+2.2,tint(acc,.12));T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm+1.1+lh*.45;}
+    else if(hs==="bar"){dd.rect(L,y-.2,1.1,hm*1.05,acc);T(ht,L+3.2,y,"h",1,hSz,ink,hcs);y+=hm*1.15+lh*.3;}
+    else if(hs==="centre"){const w=tw(ht,1,hSz,F.h,hcs),x=105-w/2,ym=y+hm*.42;T(ht,x,y,"h",1,hSz,acc,hcs);if(x-3>L){dd.line(L,ym,x-3,ym,.2,RULE);dd.line(x+w+3,ym,L+W,ym,.2,RULE);}y+=hm*1.15+lh*.35;}
+    else if(hs==="under"){const w=tw(ht,1,hSz,F.h,hcs);T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.05;dd.line(L,y,L+w,y,.4,acc);y+=lh*.5;}
+    else if(SIDE){const hl=wrapL(ht,SW,SW,1,hSz,F.h);let yy=y+(lh-hm)*.6;for(const l of hl){T(l,L,yy,"h",1,hSz,acc,0);yy+=hm*1.25;}hEnd=yy;}
+    for(const [i,e] of s.items.entries()){
+      const stack=R.ent==="stack"&&!R.plain&&e.title&&e.detail,head=e.title?e.title+(e.detail&&!stack?".":""):"";
+      let tl=[],dl=[],hw=0;
+      if(stack){tl=wrapL(head,cw,cw,1,fs,F.b);dl=wrapL(e.detail,cw,cw,0,fs,F.b);}
+      else if(head){hw=tw(head+" ",1,fs,F.b);if(hw>cw*.8){tl=wrapL(head,cw,cw,1,fs,F.b);dl=wrapL(e.detail,cw,cw,0,fs,F.b);hw=0;}else dl=wrapL(e.detail,cw-hw,cw,0,fs,F.b);}
+      else dl=wrapL(e.detail,cw,cw,0,fs,F.b);
+      const n=tl.length+Math.max(head&&!tl.length?1:0,dl.length);
+      if(!room(n*lh))break out;
+      if(o.marks&&o.marks[e.id])dd.mark(o.marks[e.id],x0-4.6,y+fs*PT*.8);
+      for(const l of tl){T(l,x0,y,"b",1,fs,ink);y+=lh;}
+      if(hw)T(head,x0,y,"b",1,fs,ink);
+      dl.forEach((l,j)=>{T(l,j===0&&hw?x0+hw:x0,y,"b",0,fs,ink);y+=lh;});
+      if(hw&&!dl.length)y+=lh;
+      y+=stack?lh*.3:lh*.12;
     }
-    y+=4;
+    y=Math.max(y,hEnd)+lh*.55;
   }
-  return d.output("blob");
-}
+  return {pages:pg,done};}
+const layN=(secs,R,std)=>cvLay(secs,R,NODD,{std}).pages;
+/* Pages at a design, for tailor(): measured, not guessed */
+function cvPages(secs,lk){return layN(secs,lkR(lk||LK0));}
+/* If a design would run past two pages (an approved CV shown at a bigger size), text and margins shrink a little until it fits */
+function lkFit(secs,lk,std){let R=lkR(lk),n=layN(secs,R,std);const R0=R;
+  while(n>2&&R.size>9.5){R={...R,size:R.size-.5};n=layN(secs,R,std);}
+  if(n>2&&R.M>15){R={...R,M:15};n=layN(secs,R,std);}
+  if(n>2&&R.sp>1.22){R={...R,sp:1.22};n=layN(secs,R,std);}
+  return {R,n:Math.min(n,2),shr:R!==R0,R0};}
+function svgDD(){const pages=[[]],cur=()=>pages[pages.length-1],f=v=>(+v).toFixed(2);let R0=null;
+  return {pages,set R(v){R0=v;},
+    text(s,x,y,o){cur().push(`<text x="${f(x)}" y="${f(y)}" font-family="${esc(cssFam(o.r==="h"?R0.h:R0.f))}" font-size="${(o.pt*PT).toFixed(3)}" font-weight="${o.b?700:400}" fill="${o.col}"${o.cs?` letter-spacing="${o.cs.toFixed(3)}"`:""}>${esc(s)}</text>`);},
+    line(x1,y1,x2,y2,w,col){cur().push(`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${w}"/>`);},
+    rect(x,y,w,h,col){cur().push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${col}"/>`);},
+    page(){pages.push([]);},
+    mark(k,x,y){const m={up:["↑","moved up"],rw:["✎","reworded for this CV"],ord:["⇅","reordered for this field"]}[k];if(m)cur().push(`<text x="${f(x)}" y="${f(y)}" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#B07A1E"><title>${m[1]}</title>${m[0]}</text>`);}};}
+function pdfDD(d,fn){const rgb=h=>hexRGB(h);
+  return {text(s,x,y,o){d.setFont(fn[o.r]||fn.b,o.b?"bold":"normal");d.setFontSize(o.pt);d.setTextColor(...rgb(o.col));d.text(s,x,y,o.cs?{charSpace:o.cs}:undefined);},
+    line(x1,y1,x2,y2,w,col){d.setLineWidth(w);d.setDrawColor(...rgb(col));d.line(x1,y1,x2,y2);},
+    rect(x,y,w,h,col){d.setFillColor(...rgb(col));d.rect(x,y,w,h,"F");},
+    page(){d.addPage();},mark(){}};}
+/* The CV as it will print, as SVG pages */
+function cvSheet(secs,lk,marks){const {R,n,shr}=lkFit(secs,lk),dd=svgDD();dd.R=R;cvLay(secs,R,dd,{marks});
+  return {n,shr,R,html:`<div class="sheets">${dd.pages.map((pg,i)=>`<svg class="sheet" viewBox="0 0 210 297" role="img" aria-label="Page ${i+1} of your CV"><rect width="210" height="297" fill="#fff"/>${pg.join("")}</svg>`).join("")}</div>`};}
+async function cvPDF(c,plain){
+  const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"});let lk=lkOf(c);
+  if(plain)lk={...lk,plain:true,hs:"plain",hd:"left",ent:"inline"};
+  const fn={};try{await lkFonts(lk);const R=lkR(lk);fn.b=await pdfFont(d,R.f);fn.h=await pdfFont(d,R.h);}
+  catch(e){lk={...lk,font:"times",head:""};fn.b=fn.h="times";toast("That font couldn't load, so this PDF uses Times New Roman.");}
+  const {R}=lkFit(cvSecs(c),lk,plain);cvLay(cvSecs(c),R,pdfDD(d,fn),{max:2,std:plain});
+  d.setProperties({title:(P().name||"CV")+" CV",subject:cvLabel(c),creator:"Internship Finder"});
+  return d.output("blob");}
+/* ---- The Design panel on the CV page ---- */
+const CVUI={tab:"chg"};
+function thumb(k){const t=CVTH[k];return `<span class="thm hd-${t.hd} hs-${t.hs}" style="--ta:${t.acc};--tt:${tint(t.acc,.14)}" aria-hidden="true"><i class="n"></i><i class="c"></i><b><i class="h"></i><i class="l"></i><i class="l s"></i></b><b><i class="h"></i><i class="l"></i></b></span>`;}
+function designPanel(c,sheet){const lk=lkOf(c),R=lkR(lk),K=S.cvs[cvKey(c)]||{},one=!!K.look,acc=lk.acc||"";
+  Object.keys(FONTS).forEach(fontFace);
+  const seg=(f,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(lk[f])===String(v)?"on":""}" data-act="lkSet" data-f="${f}" data-v="${v}" aria-pressed="${String(lk[f])===String(v)}">${l}</button>`).join("")}</div>`;
+  const sel=(f,map,own)=>`<select class="in" data-lk="${f}"><option value="">${own}</option>${Object.keys(map).map(k=>`<option value="${k}"${lk[f]===k?" selected":""}>${esc(map[k])}</option>`).join("")}</select>`;
+  const tips=[];
+  if(onWhite(R.acc)<4.5)tips.push("This colour is light. Headings in it can be hard to read when printed, so pick a darker one.");
+  if(FONTS[R.h].k!==FONTS[R.f].k&&R.h!==R.f)tips.push("Most CV guides suggest one font family. A serif with a sans serif can look busy.");
+  if(FONTS[R.f].k==="display")tips.push(FONTS[R.f].l+" is made for headings. For the text, a plainer font is easier to read.");
+  if(R.hs==="side"||R.hd==="block")tips.push("Online application forms read plain layouts best. Use the Plain PDF when a site asks you to upload your CV.");
+  if(sheet.shr)tips.push(`At this size your CV would run past two pages, so the PDF uses ${sheet.R.size} pt text${sheet.R.M<R.M?" and narrow margins":""}.`);
+  const sug=R.t.sf!==R.f?`<p class="note" style="margin-top:8px">${esc(R.t.l)} was drawn with ${esc(FONTS[R.t.sf].l)}. <button class="link" data-act="lkSet" data-f="font" data-v="${R.t.sf}">Try it</button></p>`:"";
+  return `<div class="dz">
+<div class="lab">Use this design for</div>${`<div class="seg"><button class="${one?"":"on"}" data-act="lkScope" data-k="all" aria-pressed="${!one}">All my CVs</button><button class="${one?"on":""}" data-act="lkScope" data-k="one" aria-pressed="${one}">Only this CV</button></div>`}
+<p class="note" style="margin-top:6px">${one?`Only your ${esc(cvLabel(c))} looks like this. The others keep the shared design.`:"Every CV you make uses this design, unless you give one its own."} Changing the design never changes your words, so an approved CV stays approved.</p>
+<div class="lab" style="margin-top:22px">Theme <span class="note">${Object.keys(CVTH).length} to choose from</span></div>
+<div class="thg">${Object.keys(CVTH).map(k=>`<button class="thc${lk.theme===k?" on":""}" data-act="lkTheme" data-k="${k}" aria-pressed="${lk.theme===k}" title="${esc(CVTH[k].d)}">${thumb(k)}<span>${esc(CVTH[k].l)}</span></button>`).join("")}</div>
+<p class="note" style="margin-top:8px"><b>${esc(R.t.l)}.</b> ${esc(R.t.d)}</p>${sug}
+<div class="lab" style="margin-top:22px">Font <span class="note">${esc(FONTS[R.f].l)}</span></div>
+${Object.keys(FKIND).map(g=>`<p class="note" style="margin-top:10px">${FKIND[g]}</p><div class="fng">${Object.keys(FONTS).filter(k=>FONTS[k].k===g).map(k=>`<button class="fnt${R.f===k?" on":""}" data-act="lkSet" data-f="font" data-v="${k}" aria-pressed="${R.f===k}" style="font-family:${esc(cssFam(k))}">${esc(FONTS[k].l)}${k==="times"?" <small>(default)</small>":""}</button>`).join("")}</div>`).join("")}
+<label class="field" style="margin-top:16px"><span class="lab">Headings and name in</span><select class="in" data-lk="head"><option value="">The same font as the text</option>${Object.keys(FONTS).map(k=>`<option value="${k}"${lk.head===k?" selected":""}>${esc(FONTS[k].l)}</option>`).join("")}</select></label>
+<div class="lab" style="margin-top:22px">Text size</div>${seg("size",[[10,"10"],[10.5,"10.5"],[11,"11"],[11.5,"11.5"],[12,"12 pt"]])}
+<div class="lab" style="margin-top:18px">Margins</div>${seg("margin",[["narrow","Narrow 15 mm"],["normal","Normal 20 mm"],["wide","Wide 25 mm"]])}
+<div class="lab" style="margin-top:18px">Line spacing</div>${seg("space",[["compact","Compact"],["normal","Normal"],["relaxed","Relaxed"]])}
+<div class="lab" style="margin-top:22px">Colour</div>
+<div class="sw"><button class="${acc?"":"on"}" data-act="lkSet" data-f="acc" data-v="" title="The theme's own colour" aria-pressed="${!acc}" style="--sw:${R.t.acc}"><span>Theme</span></button>${SWATCH.map(([h,l])=>`<button class="${acc.toLowerCase()===h.toLowerCase()?"on":""}" data-act="lkSet" data-f="acc" data-v="${h}" title="${l}" aria-label="${l}" aria-pressed="${acc.toLowerCase()===h.toLowerCase()}" style="--sw:${h}"></button>`).join("")}<label class="swc" title="Pick any colour"><input type="color" data-lk="acc" value="${R.acc}" aria-label="Pick any colour">Other</label></div>
+<label class="field" style="margin-top:18px"><span class="lab">Section headings</span>${sel("hs",HSL,"The theme's own ("+HSL[R.t.hs]+")")}</label>
+<label class="field"><span class="lab">Name and contact details</span>${sel("hd",HDL,"The theme's own ("+HDL[R.t.hd]+")")}</label>
+<label class="field"><span class="lab">Each entry</span>${sel("ent",ENTL,"The theme's own ("+ENTL[R.t.ent]+")")}</label>
+${tips.length?`<div class="dzt">${tips.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`:""}
+<p class="note" style="margin-top:16px">Every theme follows common CV advice: one column, 10 to 12 pt text, margins of at least half an inch and dark, quiet colours, on one or two A4 pages.</p>
+<p style="margin-top:12px"><button class="link m" data-act="lkReset">Back to Classic in Times New Roman</button></p></div>`;}
 
 /* ============ CV import (PDF, Word .docx, text) ============ */
 const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",PDFJS_WORKER="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",MAMMOTH="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js";
@@ -1835,11 +2079,12 @@ ${vw==="area"&&!f.sub&&CF.areas<cfGroups(L).length?"":`${L.length>f.n&&!(vw==="a
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const t=tailor(c),K=cvSt(c),gone={},share=COS.filter(x=>cvKey(x)===cvKey(c)).length;t.removed.forEach(r=>gone[r.id]=1);
-if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length;
+if(!K.obj)genObj(c);if(ai())aiStmt(c);if(K.approved&&!K.snap){cvSnap(c);save();}const chg=cvChanged(c),secs=K.approved?K.snap.secs:t.secs,nSaved=savedCVs().length,dz=CVUI.tab==="design",lk=lkOf(c);lkNeed(lk);const sh=cvSheet(secs,lk,!K.approved||!chg?t.marks:null);
+const btns=`<div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button><button class="btn ghost" data-act="pdf">Save CV as PDF</button><button class="link m" data-act="pdfPlain" title="Black and white, one plain layout, standard section names: easier for online application forms to read">Plain PDF for online forms</button>${downloads?"":`<button class="link m" data-act="copyCv">Copy CV text</button>`}</div>`;
 return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All my saved CVs (${nSaved})</a></p>`:""}<h1>Your ${esc(t.label)}</h1><p class="sub">One CV for every ${t.a.label} in ${indL(c.ind)}: ${share} on file, including ${esc(c.name)}. Approve it once and it's reused for all of them. Only the email is written for ${esc(c.name)}. Same facts as your master CV, nothing added: one full page, or two if your strongest entries need it.</p>
-<div class="three"><div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>
-<div><div class="lab a" style="margin-bottom:12px">${esc(t.label)}</div><div class="cv dark">${cvHTML(p.name,contact(" · "),secs,null,!K.approved||!chg?t.marks:null)}</div><p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}${(K.approved?K.snap.pages:t.pages)>1?"Two pages":"One page"} as a PDF.${Object.keys(t.marks).length&&(!K.approved||!chg)?" ↑ moved up · ✎ reworded for this CV · ⇅ reordered for this field.":""}</p>${statLine(cvStats(cvKey(c)))?`<p class="note">${statLine(cvStats(cvKey(c)))}</p>`:""}</div>
-<div class="chg">${chg?`<div class="bgrp" style="margin:0 0 18px"><b>Your profile has changed since you saved this CV.</b><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}${(()=>{const lk=looksFor(c),n=lk.filter(x=>x.by).length;return `<div class="bgrp looks" style="margin:0 0 18px"><b>What ${esc(t.a.label.replace(/y$/,"ie"))}s look for</b> <span class="note">${n} of ${lk.length} on your CV</span>${lk.map(x=>x.by?`<p class="ok">✓ ${esc(x.l)}: <i>${esc(x.by)}</i></p>`:`<p class="no">○ ${esc(x.l)}<span class="note"> ${esc(x.tip)}</span></p>`).join("")}<p class="note" style="margin-top:6px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>`;})()}<h2>What changed</h2>
+<div class="three${dz?" dz2":""}">${dz?"":`<div><div class="lab" style="margin-bottom:12px">Your master CV</div><div class="cv" style="box-shadow:none">${cvHTML(p.name,"",masterSecs(),gone)}</div></div>`}
+<div><div class="lab a" style="margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>${esc(t.label)}</span><span class="note" style="text-transform:none;letter-spacing:0">${esc(lkName(lk))}</span></div>${sh.html}<p class="note" style="margin-top:10px">${K.approved?`Saved ${esc(fmtD(K.snap.at))}. `:""}${sh.n>1?"Two pages":"One page"}, exactly as the PDF will look.${Object.keys(t.marks).length&&(!K.approved||!chg)?" ↑ moved up · ✎ reworded for this CV · ⇅ reordered for this field.":""}</p>${statLine(cvStats(cvKey(c)))?`<p class="note">${statLine(cvStats(cvKey(c)))}</p>`:""}</div>
+<div class="chg"><div class="tabs2" role="tablist"><button role="tab" class="${dz?"":"on"}" aria-selected="${!dz}" data-act="cvTab" data-k="chg">What changed</button><button role="tab" class="${dz?"on":""}" aria-selected="${dz}" data-act="cvTab" data-k="design">Themes and fonts</button></div>${dz?designPanel(c,sh)+btns:`${chg?`<div class="bgrp" style="margin:0 0 18px"><b>This CV would come out differently now.</b> <span class="note">Your profile, or a design that changes how much fits on a page, has changed since you saved it.</span><p class="note" style="margin-top:4px">The saved version is still the one used, so nothing you've approved changes behind your back.</p><div class="row" style="margin-top:10px"><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update it with my new profile</button></div></div>`:""}${(()=>{const lk=looksFor(c),n=lk.filter(x=>x.by).length;return `<div class="bgrp looks" style="margin:0 0 18px"><b>What ${esc(t.a.label.replace(/y$/,"ie"))}s look for</b> <span class="note">${n} of ${lk.length} on your CV</span>${lk.map(x=>x.by?`<p class="ok">✓ ${esc(x.l)}: <i>${esc(x.by)}</i></p>`:`<p class="no">○ ${esc(x.l)}<span class="note"> ${esc(x.tip)}</span></p>`).join("")}<p class="note" style="margin-top:6px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>`;})()}<h2>What changed</h2>
   ${K.stmt&&K.stmt.from===(p.statement||"").trim()&&K.stmt.use===null?`<div class="bgrp" style="margin:0 0 16px"><b>Personal statement, adjusted for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}</b><p style="margin-top:6px">${esc(K.stmt.t)}</p><p class="note" style="margin-top:4px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row" style="margin-top:8px"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
   ${K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()?`<p><b>Statement adjusted.</b> Using the AI version on this CV. <button class="link" data-act="stNo" data-id="${c.id}">Go back to mine</button></p>`:""}
   ${t.notes.map(n=>`<p><b>${n.t}</b> ${esc(n.d)}</p>`).join("")||"<p>Nothing needed moving.</p>"}
@@ -1848,7 +2093,8 @@ return `${nSaved?`<p style="margin-bottom:14px"><a class="link" href="#cvs">All 
   ${[...new Set(t.removed.map(r=>r.why))].map(w=>{const rs=t.removed.filter(r=>r.why===w);return rs.length<3?rs.map(r=>`<p><b>Removed.</b> ${esc(r.title||SECL[r.k])} (${w}). <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></p>`).join(""):`<div style="margin-top:10px"><p><b>Removed ${rs.length}</b> (${w}):</p><ul class="rmv">${rs.map(r=>`<li>${esc(r.title||SECL[r.k])} <button class="link" data-act="keep" data-id="${r.id}">Put it back</button></li>`).join("")}</ul></div>`;}).join("")}
   <p><b>Objective.</b> ${OBJ_PEND[cvKey(c)]?"Being written for this CV…":`Written for ${esc(t.a.label.replace(/y$/,"ie"))}s in ${indL(c.ind)}${K.obj&&K.obj.by==="ai"?" by AI, from the kind of organisation, the industry and your skills only":", from the kind of organisation, the industry and your skills only"}.`} <button class="link" data-act="objNew" data-id="${c.id}">Write it another way</button></p>
   <p class="note">This version is matched to the kind of organisation and the industry, not to one company's posting. If a posting lists a skill you really have, add it to your profile.</p>
-  <div class="row" style="margin-top:22px"><button class="btn" data-act="approveCv">${K.approved?(S.list.includes(c.id)?"Saved ✓ Back to your selection":"Saved ✓ Next: email"):"Approve and save this CV"}</button><button class="btn ghost" data-act="pdf">Save CV as PDF</button><button class="link m" data-act="pdfPlain" title="Black and white, standard section names: easier for online application forms to read">Plain PDF for online forms</button>${downloads?"":`<button class="link m" data-act="copyCv">Copy CV text</button>`}</div>
+  <p class="note" style="margin-top:8px">Want a different look? <button class="link" data-act="cvTab" data-k="design">Choose a theme and font</button></p>
+  ${btns}`}
 </div></div>`;};
 
 V.email=()=>{const c=co(S.sel);if(!c)return needSel("An email");const A=ensureDraft(c),bad=strayNumbers(A.body,c),w=words(A.body),ph=/\[[^\]]+\]/.test(A.body);
@@ -1935,8 +2181,8 @@ const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
 V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><p class="sub">When you approve a CV it's saved here, sorted by field, and reused for every organisation of the same kind and industry. You never have to make it again.</p><p style="margin-top:24px"><a class="btn" href="#companies">Choose organisations</a></p>`;
 const used=k=>[...new Set([...S.list,...S.log.map(l=>l.id)])].map(co).filter(c=>c&&cvKey(c)===k);
 const card=k=>{const c=cvEx(k),K=S.cvs[k],u=used(k),chg=cvChanged(c),all=COS.filter(x=>cvKey(x)===k).length;return `<div class="bgrp"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${chg?"chipbad":"chipok"}">${chg?"Profile changed":"Saved ✓"}</span></div>
-<p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${K.snap?K.snap.pages:"?"} page${K.snap&&K.snap.pages>1?"s":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.${statLine(cvStats(k))?" "+statLine(cvStats(k)):""}</p>
-<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button><button class="link m" data-act="bPdfPlain" data-id="${c.id}">Plain PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
+<p class="note" style="margin-top:4px">Saved ${esc(fmtD(K.snap?K.snap.at:""))} · ${(n=>n+" page"+(n>1?"s":""))(K.snap?lkFit(K.snap.secs,lkOf(c)).n:1)} · ${esc(lkName(lkOf(c)))}${K.look?" (its own design)":""} · fits all ${all} ${esc(ARCH[archOf(c)].label.replace(/y$/,"ie"))}s in ${indL(c.ind)} on file${u.length?`. Used for ${u.slice(0,3).map(x=>esc(x.name)).join(", ")}${u.length>3?` and ${u.length-3} more`:""}`:""}.${statLine(cvStats(k))?" "+statLine(cvStats(k)):""}</p>
+<div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="cvOpen" data-id="${c.id}">Open</button><button class="btn ghost small" data-act="cvOpen" data-k="design" data-id="${c.id}">Design</button>${chg?`<button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button>`:""}<button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button><button class="link m" data-act="bPdfPlain" data-id="${c.id}">Plain PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}<button class="link m" data-act="cvDel" data-id="${c.id}">Remove</button></div></div>`;};
 const G={};ks.forEach(k=>{const f=fieldOf(cvEx(k));(G[f]=G[f]||[]).push(k);});
 return `<h1>My CVs</h1><p class="sub">${ks.length} saved CV${ks.length>1?"s":""}, sorted by field. Each one is made once for a kind of organisation and an industry, then reused for every organisation that fits. If you change your profile, the saved CVs stay as they are until you update them.</p>
 ${[...FK,"gov","other"].filter(f=>G[f]).map(f=>`<div class="cvsec"><h2><i style="background:${FIELD[f].c}"></i>${esc(FIELD[f].l)} <span class="note">(${G[f].length})</span></h2>${G[f].map(card).join("")}</div>`).join("")}`;};
@@ -2069,7 +2315,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
 });
 document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))return;if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
   else if(e.key==="Enter"&&e.target.matches&&e.target.matches(".wzm input.in")&&S.ob.path==="steps"&&S.ob.step<6){e.preventDefault();const n=$(".navb .btn[data-act=obNext]");if(n)n.click();}});
-document.addEventListener("change",e=>{const t=e.target;
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
@@ -2169,7 +2415,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "keep":{const K=cvSt(c);K.keep[d.id]=1;delete K.drop[d.id];K.approved=false;break;}
     case "approveCv":{const K=cvSt(c);if(K.approved&&!cvChanged(c)){location.hash=S.list.includes(S.sel)?"batch":"email";return;}K.approved=true;cvSnap(c);save();render();toast("Saved. It's reused for every "+ARCH[archOf(c)].label+" in "+indL(c.ind)+".");return;}
     case "cvUpd":{const x=co(d.id)||c;if(!x)return;cvSt(x).approved=true;cvSnap(x);toast("Updated with your latest profile");break;}
-    case "cvOpen":S.sel=d.id;app(d.id);save();location.hash="cv";return;
+    case "cvOpen":{S.sel=d.id;app(d.id);CVUI.tab=d.k==="design"?"design":"chg";save();if(location.hash==="#cv"){render();window.scrollTo(0,0);}else location.hash="cv";return;}/* My CVs also shows at #cv when nothing is open, where setting the same hash would do nothing */
+    case "cvTab":CVUI.tab=d.k==="design"?"design":"chg";render();if(window.innerWidth<900){const x=document.querySelector(".tabs2");if(x)x.scrollIntoView({block:"start"});}return;
+    case "lkSet":{if(!c)return;const T=lkT(c);T[d.f]=d.f==="size"?+d.v:d.v;break;}
+    case "lkTheme":{if(!c)return;const T=lkT(c);T.theme=d.k;T.acc=T.hs=T.hd=T.ent="";break;}
+    case "lkScope":{if(!c)return;const K=cvSt(c);if(d.k==="one")K.look=Object.assign({},lkOf(c));else delete K.look;toast(d.k==="one"?"This CV now has its own design.":"This CV now uses the shared design.");break;}
+    case "lkReset":{if(!c)return;Object.assign(lkT(c),LK0);break;}
     case "cvDel":{const x=co(d.id);if(x){const K=cvSt(x);K.approved=false;delete K.snap;}toast("Removed from My CVs. It will be made again from your profile when you need it.");break;}
     case "selShown":{const k=slOp(cfIds("shown"),[]);toast(k?`Selected ${k} more`:"They're all selected");break;}
     case "cfPick":{CF.menu=0;const k=d.k;if(k==="unshown"){const n=slOp([],cfIds("unshown"));toast(n?`Unselected ${n}`:"Nothing to unselect");break;}const ids=cfIds(k),n=slOp(ids,[]);toast(n?`Selected ${n}. Undo is in the bar below.`:"They're already selected");break;}
@@ -2257,6 +2508,7 @@ $("#aiForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("#
   try{const r=await sample(chat,{cache:false,onText:({text})=>{out.textContent=text;box.scrollTop=box.scrollHeight;}});out.textContent=r.text;chat.push({role:"assistant",content:r.text});}catch(err){chat.pop();out.textContent="AI help is not available right now.";}
 });
 render();
+if(hasData(S))lkFonts(Object.assign({},LK0,S.look)).catch(()=>{});/* so page counts use the CV's own font from the start */
 </script>
 </body>
 </html>
