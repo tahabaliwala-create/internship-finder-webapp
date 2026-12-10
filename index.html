@@ -1453,7 +1453,7 @@ const pvSoon=(()=>{let t;return ()=>{clearTimeout(t);t=setTimeout(()=>{const el=
 /* ============ talk it through: speech to text, then sorted into the profile ============
    Speech: the browser's SpeechRecognition. Where Chrome can recognise on the device (processLocally, Chrome 139+), it does, and the
    page says so; otherwise the page says the browser's own service (Google in Chrome, Apple in Safari) turns speech into text.
-   Nothing is recorded. Sorting: AI task sort_talk (spoken answers to CV entries, same facts) inside Claude or the Worker; where Momen
+   Nothing is recorded. Sorting: AI task sort_talk (spoken answers to CV entries, same facts) inside Claude, the Worker or Momen; where Momen
    lacks it, the answers go to sort_cv under section headings; without AI, rules. Every AI field is checked with newFacts against
    what the student said (spoken numbers count), and anything with a new fact is dropped. */
 const TALK={rec:null,on:false,local:null,i:0,tm:0};
@@ -1527,7 +1527,9 @@ async function talkSort(){talkStop();const A=(S.ob.talk||[]).map(cleanSpeech),sr
   if(ai()){j=checkSorted(pJSON(await aiRun("sort_talk",TALK_PROMPT,{answers:TALKQ.map((q,i)=>({question:q.q,answer:A[i]})).filter(x=>x.answer)})),src);
     if(!j&&momen&&!sample){const head=`${A[0]}\n\nPROJECTS\n${A[1]}\n\nLEADERSHIP, COMMUNITY SERVICE AND ACHIEVEMENTS\n${A[2]}\n\nWORK EXPERIENCE\n${A[3]}`;j=checkSorted(pJSON(await momenTask("sort_cv",head,true)),src);}
     if(j)how="ai";}
-  const R=talkRules(A);if(!j)j=R;else ["name","school","level","keen"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});if(j!==R)LISTS.forEach(k=>{if(!j[k].length&&R[k].length)j[k]=R[k];});S.ob.cut=j.cut||0;delete j.cut;
+  const R=talkRules(A);if(!j)j=R;else ["name","school","level","keen"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});if(j!==R)LISTS.forEach(k=>{if(!j[k].length&&R[k].length)j[k]=R[k];
+    /* an AI title that added words was swapped for the detail's opening ("Built a Telegram bot…"): use the rule sorter's title for the same entry instead */
+    const wd=x=>new Set(String(x||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]);j[k].forEach(e=>{if(!/…$/.test(e.title||""))return;const W=wd(e.detail);let best=null,bn=2;R[k].forEach(r=>{if(/…$/.test(r.title))return;const n=[...wd(r.detail)].filter(w=>W.has(w)).length;if(n>bn){bn=n;best=r;}});if(best)e.title=best.title;});});S.ob.cut=j.cut||0;delete j.cut;
   const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;delete j.statement;delete j.objective;
   const n=mergeImport(j);S.ob.from="talk";S.ob.how=how;S.ob.chk={};S.ob.path="review";retrain();save();render();window.scrollTo(0,0);
   toast(n?"Sorted "+n+" item"+(n>1?"s":"")+" into your profile":"Nothing new to add. Boxes you'd already filled were left alone.");if(n)afterImport();}
