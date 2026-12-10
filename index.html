@@ -410,6 +410,15 @@ details.opt[open] summary{margin-bottom:4px}
 .qcard .hn{color:var(--mute);margin-top:10px;font-size:15px}
 .micw{display:flex;align-items:center;gap:26px;margin:30px 0 24px}
 #micHelp:not(:empty){margin:-8px 0 22px}
+.fixn{font-size:13.5px;color:var(--mute);margin-top:6px}.fixn b{color:var(--ink);font-weight:500}
+.mi{display:inline-flex;align-items:center;gap:5px}.mi svg{width:15px;height:15px}
+.vo-bg{position:fixed;inset:0;background:#000b;z-index:90}
+.vo{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 32px));max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border:1px solid #333;border-radius:20px;padding:26px 28px;box-shadow:0 30px 80px #000c}
+.vo .voh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.vo .voh h2{font:400 30px/1.1 var(--serif);flex:1}
+.vo .x{width:34px;height:34px;border-radius:50%;border:1px solid #444;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.vo .qcard{margin-top:0}.vo .micw{margin:22px 0 18px}
+.vo .ok{background:#1d2a1f;color:var(--ok);border-radius:10px;padding:10px 14px;font-size:14.5px;margin-bottom:12px}
+@media(max-width:900px){.vo{top:auto;bottom:0;transform:translateX(-50%);border-radius:20px 20px 0 0;width:100%;max-height:92vh;padding:20px 18px 28px}}
 .mic{width:96px;height:96px;border-radius:50%;background:var(--acc);border:0;display:grid;place-items:center;color:var(--onacc);flex:none;cursor:pointer;transition:box-shadow .3s}
 .mic svg{width:38px;height:38px}
 .mic.on{box-shadow:0 0 0 10px rgba(224,180,108,.14),0 0 0 22px rgba(224,180,108,.06);animation:micp 1.6s ease-in-out infinite}
@@ -507,6 +516,7 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
 <script src="companies2.js"></script>
 <script src="companies3.js"></script>
 <script src="companies_info.js"></script>
+<script src="schools.js"></script>
 <script>
 "use strict";
 /* ============ constants ============ */
@@ -1313,7 +1323,7 @@ const coachOf=e=>{const x=(S.coach||{})[e.id];return x&&x.from===e.title+"\u0001
 function coachBox(k,e,x){return `<div class="hint"><b>AI tip:</b> ${esc(x.tip||"This one reads well. A tidier version is below.")}${x.title||x.detail?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)"><span class="note">Tidier wording, same facts:</span><br><b style="color:var(--ink)">${esc(x.title||e.title)}</b>${(x.detail||e.detail)?" · "+esc(x.detail||e.detail):""}<br><button class="link" data-act="coUse" data-k="${k}" data-id="${e.id}">Use this wording</button> <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`:` <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button>`}</div>`;}
 function entRows(k,ph1,ph2){const L=P()[k],H=L.map(e=>{if(coachOf(e))return "";const h=entHint(k,e);return hushed(e,h)?"":h;}),cnt={};H.forEach(h=>{if(h)cnt[h]=(cnt[h]||0)+1;});const grp=Object.keys(cnt).filter(h=>cnt[h]>=3);
   return grp.map(h=>`<p class="hint" style="margin-top:10px"><b>Tip for ${cnt[h]} of these:</b> ${esc(h)}</p>`).join("")+L.map((e,i)=>{const cx=coachOf(e),hint=grp.includes(H[i])?"":H[i];
-  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[ph1])[0]}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[0,ph2])[1]}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button></p>`;}
+  return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[ph1])[0]}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[0,ph2])[1]}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button>${voBtn(k,1)}</p>`;}
 /* ============ profile: three ways in (CV import, talk it through, step by step), one page to come back to ============
    S.ob = {path: "" | "cv" | "steps" | "talk" | "review", step, done, talk: [4 answers], ti: question, chk: {section: 1}, kinds: {kind: 1}, og: open interest group}.
    S.open is the section open on the "profile at a glance" page. Old saves with data start on the glance page (loadState). */
@@ -1414,19 +1424,21 @@ async function sdAuto(){if(SD_BUSY)return;SD_BUSY=true;render();const r=await ai
 function pfTalk(){talkPrep();const i=S.ob.ti||0,Q=TALKQ[i],a=S.ob.talk||[];return `<div class="talk"><div class="wzh"><div class="dots"><span>Question ${i+1} of 4</span>${[0,1,2,3].map(x=>`<i class="${x<=i?"on":""}"></i>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button></div>
   <h1 class="q">${SR?"Talk it through":"In your own words"}</h1>
   <div class="qcard"><div class="n">QUESTION ${i+1}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
-  ${SR?`<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="talkMic" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div><div id="micHelp" aria-live="polite">${micHelpHTML()}</div>`:`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
+  ${SR?micBlock("talkMic"):`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
   <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"Your answer"}</span>
-  <textarea class="in tr grow" id="talkTx" data-talk="${i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(a[i]||"")}</textarea><p class="live" id="talkLive"></p>
+  <textarea class="in tr grow" id="talkTx" data-talk="${i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(a[i]||"")}</textarea><p class="live" id="talkLive"></p><div id="talkFix">${fixHTML(i)}</div>${SR&&i===0?`<p class="fixn">Names often come out wrong. Check yours in the box, and type it if you need to. School names are matched to MOE\'s school list.</p>`:""}
   ${SR?`<p class="priv" id="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
   <div class="navb"><span>${i?`<button class="link m" data-act="talkGo" data-i="${i-1}">← Previous</button>`:""}</span><div class="r">${i<3?`<button class="link m" data-act="talkGo" data-i="${i+1}">Skip this one</button>`:""}${a.some(x=>(x||"").trim())?`<button class="btn ${i<3?"ghost":""}" data-act="talkSort">Done, sort it ✓</button>`:""}${i<3?`<button class="btn" data-act="talkGo" data-i="${i+1}">Next question →</button>`:""}</div></div>
   <p class="note" id="talkMsg" style="margin-top:12px"></p></div>`;}
+/* The mic, its status and the permission note; one on screen at a time (talk page or the "say it" panel) */
+function micBlock(act){return `<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="${act}" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div><div id="micHelp" aria-live="polite">${micHelpHTML()}</div>`;}
 /* After an import or talk: check each part */
 const RVS=["about","interests","education","projects","leadership","community","awards","experience","skills","statement"];
 function pfReview(){const ck=S.ob.chk||{},rows=RVS.filter(s=>s!=="skills"||P().skills.trim()),n=rows.filter(s=>ck[s]).length,how=S.ob.how,talk=(S.ob.talk||[]).some(x=>(x||"").trim())&&S.ob.from==="talk";
   return `<div class="banner${how==="rules"?" warnb":""}">${ICO.chk} ${how==="ai"?`Sorted. We put what you ${talk?"said":"imported"} into your profile.`:`Sorted as well as we could without AI. Check each part carefully.`}</div>
   <h1>Check each part</h1><p class="sub">Tick it once it looks right. ${S.ob.cut&&how==="ai"?`We checked the AI's sorting against what you ${talk?"said":"wrote"} and left out ${S.ob.cut} bit${S.ob.cut>1?"s":""} you didn't ${talk?"say":"write"}, so make sure nothing is missing.`:`Nothing was added that you didn't ${talk?"say":"write"}.`}</p>
   <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${
-    v?`<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
+    v?`${voBtn(s)}<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${voBtn(s)}<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
   ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
   <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>`;}
 /* The page students come back to */
@@ -1437,9 +1449,9 @@ function pfGlance(){const p=P(),nb=nextBest(),op=S.open;return `<div class="gl">
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
   <p class="sm">${gdLive()?"Saved in this browser and in your Google Drive.":"Saved in this browser only."}${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="obReset">Start again another way</button> · <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
   <p class="sm" style="margin-top:6px">The work experience objective at the end of each CV is written for you, to suit the kind of organisation and industry it goes to. You'll see it on the CV page.</p></div>`;}
-V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk")talkStop();
-  if(o.path==="cv")return pfImport();if(o.path==="steps")return pfStep();if(o.path==="talk")return pfTalk();if(o.path==="review")return pfReview();
-  return o.done?pfGlance():pfDoor();};
+V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk"&&!VO.s)talkStop();
+  const v=o.path==="cv"?pfImport():o.path==="steps"?pfStep():o.path==="talk"?pfTalk():o.path==="review"?pfReview():o.done?pfGlance():pfDoor();
+  return v+(VO.s?voPanel():"");};
 /* Entering a step: the school step starts with one empty school to fill in */
 function obEnter(n){const p=P();if(n===3&&!p.education.length)p.education.push({id:uid(),title:"",detail:"",subjects:"",grades:""});}
 /* After opening a section, put the cursor in its first empty box (or the newly added entry) */
@@ -1493,17 +1505,73 @@ async function micState(){try{if(navigator.permissions&&navigator.permissions.qu
   if(!MIC.ps){MIC.ps=p;p.onchange=()=>{MIC.st=p.state;if(p.state==="granted"&&MIC.h==="denied")micHelp("ok");};}}}catch(e){}return MIC.st;}
 /* Checks that need waiting run ahead of the tap (when the talk screen opens), never between the tap and start() */
 function talkPrep(){if(!SR||TALK.prepped)return;TALK.prepped=true;micState();talkLocal();}
+/* School names: speech recognition knows nothing about Singapore schools, so final results are matched to MOE's list (schools.js)
+   plus the polytechnics and ITE in the organisation list. Near misses ("Raffle Institution") are corrected and shown with Undo;
+   common short forms ("RI", "ACS(I)") become the full name only in the sorted school field (schoolCanon). */
+const SCH_ALIAS={ri:"Raffles Institution",rgs:"Raffles Girls' School (Secondary)",hci:"Hwa Chong Institution",nygh:"Nanyang Girls' High School",acsi:"Anglo-Chinese School (Independent)","acs i":"Anglo-Chinese School (Independent)",acjc:"Anglo-Chinese Junior College",sji:"St. Joseph's Institution",scgs:"Singapore Chinese Girls' School",dhs:"Dunman High School",vjc:"Victoria Junior College",tjc:"Temasek Junior College",njc:"National Junior College",sajc:"St Andrew's Junior College",cjc:"Catholic Junior College",nyjc:"Nanyang Junior College",ejc:"Eunoia Junior College",jpjc:"Jurong Pioneer Junior College",asrjc:"Anderson Serangoon Junior College",tmjc:"Tampines Meridian Junior College",yijc:"Yishun Innova Junior College",sota:"School of the Arts, Singapore",sst:"School of Science and Technology, Singapore","nus high":"NUS High School of Mathematics and Science",nush:"NUS High School of Mathematics and Science",rvhs:"River Valley High School",chs:"Catholic High School",mgs:"Methodist Girls' School (Secondary)",tkgs:"Tanjong Katong Girls' School",mi:"Millennia Institute",np:"Ngee Ann Polytechnic",sp:"Singapore Polytechnic",tp:"Temasek Polytechnic",rp:"Republic Polytechnic",nyp:"Nanyang Polytechnic"};
+let SCHV=null;const snrm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+function schVariants(){if(SCHV)return SCHV;const L=(window.SCHOOLS||[]).concat(COS.filter(c=>c.type==="G"&&/polytechnic|\bITE\b|institute of technical education/i.test(c.name)).map(c=>c.name.replace(/\s*\([^)]*\)\s*$/,"")));SCHV=[];
+  [...new Set(L)].forEach(n=>{const v=new Set([snrm(n),snrm(n.replace(/\s*\([^)]*\)/g,"")),snrm(n.replace(/\s+school$/i,"")),snrm(n.replace(/\s*,\s*singapore$/i,"")),snrm(n.replace(/polytechnic$/i,"Poly"))]);v.forEach(x=>{const w=x.split(" ");if(w.length>=2&&x.length>=8)SCHV.push({n,x,w:w.length,c:x[0]});});});return SCHV;}
+function levR(a,b){if(a===b)return 1;const m=a.length,n=b.length;if(!m||!n)return 0;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return 1-p[n]/Math.max(m,n);}
+function schoolFix(t){const V=schVariants(),T=[...String(t).matchAll(/[A-Za-z0-9][A-Za-z0-9'.&-]*/g)],no=S.ob.nofix||{},hits=[];if(!V.length||T.length<2)return {t,fx:[]};
+  for(let a=0;a<T.length;a++){const c0=T[a][0][0].toLowerCase();for(const v of V){if(v.c!==c0)continue;for(let k=Math.max(2,v.w-1);k<=v.w+1&&a+k<=T.length;k++){
+    const span=snrm(T.slice(a,a+k).map(m=>m[0]).join(" "));if(Math.abs(span.length-v.x.length)>v.x.length*.25)continue;const r=levR(span,v.x);if(r>=.84)hits.push({a,k,r,n:v.n,exact:r===1});}}}
+  hits.sort((x,y)=>y.r-x.r||y.k-x.k);const used=new Set(),fx=[];let out=String(t);const pick=[];
+  hits.forEach(h=>{for(let z=h.a;z<h.a+h.k;z++)if(used.has(z))return;for(let z=h.a;z<h.a+h.k;z++)used.add(z);pick.push(h);});
+  pick.sort((x,y)=>y.a-x.a).forEach(h=>{const st=T[h.a].index,en=T[h.a+h.k-1].index+T[h.a+h.k-1][0].length,from=out.slice(st,en);if(from===h.n||no[from.toLowerCase()])return;
+    if(snrm(from)!==snrm(h.n).slice(0,snrm(from).length)||!h.exact)fx.unshift([from,h.n]);out=out.slice(0,st)+h.n+out.slice(en);});
+  return {t:out,fx:fx.filter(([f,n])=>snrm(f)!==snrm(n))};}
+function schoolCanon(x){const k=snrm(x).replace(/\b([a-z]) (?=[a-z]\b)/g,"$1");if(SCH_ALIAS[k])return SCH_ALIAS[k];if(SCH_ALIAS[k.replace(/ /g,"")])return SCH_ALIAS[k.replace(/ /g,"")];const f=schoolFix(x);return f.t;}
+function fixHTML(i){const F=((S.ob.fx||{})[i]||[]);return F.length?`<p class="fixn">Matched to MOE's school list: ${F.map(([a,b],n)=>`<b>${esc(a)}</b> → <b>${esc(b)}</b> <button class="link m" data-act="fixUndo" data-i="${i}" data-n="${n}">Undo</button>`).join(" · ")}</p>`:"";}
+/* Words the recogniser should expect (Chrome's contextual biasing, where offered): the student's name and school, and school names on question 1 */
+function bias(i,sink){const p=P(),B=[];if(p.name.trim())B.push([p.name.trim(),5]);if(p.school.trim())B.push([p.school.trim(),4]);if(i===0&&!sink)(window.SCHOOLS||[]).forEach(n=>B.push([n,2]));return B.slice(0,200);}
+
+/* "Say it": add one entry to a section by talking. One recording, one entry (say another for the next project); then the entry with
+   its tip. Sorted by the same sort_talk task (one answer) and checked with checkSorted, else by the rule sorter. Not saved until sorted. */
+const VO={s:null,step:"rec",t:"",ids:[],how:""};
+const VOQ={projects:["Tell me about one project. What was it, what did you do, and did anyone use it?","School projects count. Apps, art, videos, robots, events: anything."],
+  leadership:["Tell me about one CCA or leadership role. What was your role, and what did you do?","Say the CCA or club, your role, and roughly how long or how many people, if you know."],
+  community:["Tell me about one time you volunteered. Where was it, and what did you do?","VIA, CIP, clean-ups, befriending, fundraising: say roughly how long or how often, if you know."],
+  awards:["Tell me about one competition, award or programme. What was it, when, and how did you do?","Say the year and the result if you know. Taking part counts."],
+  experience:["Tell me about one job, internship, job shadowing or time you helped out. Where, when, and what did you do?","Part-time work, tutoring and a family business all count."]};
+const VOT={projects:"a project",leadership:"a role or CCA",community:"some volunteering",awards:"an achievement",experience:"some experience"};
+const voBtn=(s,big)=>RANKED.includes(s)?`<button class="link${big?" m":""} mi" data-act="voOpen" data-s="${s}" aria-label="Add ${VOT[s]} by talking">${ICO.mic}${SR?"Say it":"Describe it"}</button>`:"";
+function voSink(t){const f=schoolFix(t);VO.t=((VO.t||"").trimEnd()+" "+f.t).trim();const ta=$("#talkTx");if(ta&&ta.dataset.vo){ta.value=VO.t;grow(ta);}const b=$("[data-act=voSort]");if(b)b.disabled=words(VO.t)<3;}
+function voPanel(){const s=VO.s,q=VOQ[s]||["Tell me about it.",""],p=P();let body;
+  if(VO.step==="done"){const E=p[s].filter(e=>VO.ids.includes(e.id));
+    body=`<div class="ok">${ICO.chk} Added to ${esc((GSEC.find(x=>x[0]===s)||[,""])[1])}. ${VO.how==="ai"?"Sorted with AI from what you said; nothing was added.":"Nothing was added that you didn't say."} Fix anything below.</div>
+    ${E.map(e=>{const h=entHint(s,e),v=hushed(e,h)?"":h;return `<div class="ent" style="grid-template-columns:1fr"><textarea class="in grow" rows="1" data-ent="${s}.${e.id}.title" data-one="1" placeholder="Title">${esc(e.title)}</textarea><textarea class="in grow" rows="2" data-ent="${s}.${e.id}.detail" placeholder="What you did">${esc(e.detail)}</textarea></div><p class="hint" id="h-${e.id}"${v?"":" hidden"}>${tipHTML(e.id,v)}</p>${v?"":`<p class="fixn" style="color:var(--ok)">✓ This reads well: it says what you did${/\d/.test(e.detail)?" and has a number":""}.</p>`}`;}).join("")||`<p class="note">Nothing could be sorted from that. Try again, or add it by typing.</p>`}
+    <div class="row" style="margin-top:20px;gap:16px"><button class="btn" data-act="voClose">Done</button><button class="btn ghost mi" data-act="voMore">${ICO.mic}Add another</button></div>`;}
+  else body=`<div class="qcard"><div class="qq" style="font-size:24px">${esc(q[0])}</div><p class="hn">${esc(q[1])}</p></div>
+    ${SR?micBlock("voMic"):`<p class="note" style="margin:16px 0 8px">This browser can't turn speech into text, so type it. A sentence or two is plenty.</p>`}
+    <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"In your words"}</span><textarea class="in tr grow" id="talkTx" data-vo="1" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type it here."}">${esc(VO.t)}</textarea><p class="live" id="talkLive"></p>
+    ${SR?`<p class="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
+    <div class="row" style="margin-top:18px;gap:16px"><button class="btn" data-act="voSort"${words(VO.t)<3?" disabled":""}>Add it</button><button class="link m" data-act="voClose">Cancel</button><span class="note" id="voMsg"></span></div>`;
+  return `<div class="vo-bg" data-act="voClose"></div><div class="vo" role="dialog" aria-modal="true" aria-label="Add ${VOT[s]||"it"} by talking"><div class="voh"><h2>Add ${VOT[s]||"it"}${SR?" by talking":""}</h2><button class="x" data-act="voClose" aria-label="Close">×</button></div>${body}</div>`;}
+async function voSort(){talkStop();const s=VO.s,txt=cleanSpeech(VO.t);if(words(txt)<3){toast("Say or type a little more first");return;}
+  const b=$("[data-act=voSort]"),m=$("#voMsg");if(b){b.disabled=true;b.textContent="Adding…";}if(m&&ai())m.textContent="Sorting it. This can take up to a minute…";
+  const take=j=>j?RANKED.flatMap(k=>(j[k]||[])).filter(e=>e&&(String(e.title||"").trim()||String(e.detail||"").trim())):[];let E=[],how="rules";
+  if(ai()){let j=checkSorted(pJSON(await aiRun("sort_talk",TALK_PROMPT,{answers:[{question:VOQ[s][0],answer:txt}]})),txt);
+    if(!take(j).length&&momen&&!sample){const H={projects:"PROJECTS",leadership:"LEADERSHIP AND CCA",community:"COMMUNITY SERVICE",awards:"ACHIEVEMENTS",experience:"WORK EXPERIENCE"}[s];j=checkSorted(pJSON(await momenTask("sort_cv",H+"\n"+txt,true)),txt);}
+    E=take(j);if(E.length)how="ai";}
+  if(!E.length){const A=["",s==="projects"?txt:"",["leadership","community","awards"].includes(s)?txt:"",s==="experience"?txt:""];E=take(talkRules(A));}
+  if(!E.length)E=[{title:txt.split(/\s+/).slice(0,6).join(" ").replace(/[.,]$/,"")+"…",detail:txt}];
+  if(!VO.s)return;const L=P()[s];VO.ids=E.map(e=>{const id=uid();L.push({id,title:digitNums(String(e.title||"").trim()),detail:digitNums(String(e.detail||"").trim())});return id;});
+  VO.how=how;VO.step="done";scoreDirty=true;save();render();}
+
 function talkStop(){TALK.on=false;TALK.live=false;clearInterval(TALK.tm);try{if(TALK.rec)TALK.rec.stop();}catch(e){}TALK.rec=null;const lv=$("#talkLive");if(lv)lv.textContent="";micUI();}
-function talkStart(i){if(!SR)return;
+function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   if(window.top!==window){const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature("microphone")){micHelp("frame");return;}}catch(e){}}
   if(!window.isSecureContext){micHelp("insecure");return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
   r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
   r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
   r.onresult=e=>{let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
-    if(fin.trim()){const a=S.ob.talk;a[i]=((a[i]||"").trimEnd()+" "+fin.trim()).trim();save();const ta=$("#talkTx");if(ta&&+ta.dataset.talk===i){ta.value=a[i];grow(ta);}if(!$(".navb [data-act=talkSort]")&&route()==="profile")render();}
+    if(fin.trim()&&TALK.sink)TALK.sink(fin.trim());
+    else if(fin.trim()){const a=S.ob.talk,f=schoolFix(fin.trim());a[i]=((a[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){S.ob.fx=S.ob.fx||{};S.ob.fx[i]=(S.ob.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}save();const ta=$("#talkTx");if(ta&&+ta.dataset.talk===i){ta.value=a[i];grow(ta);}if(!$(".navb [data-act=talkSort]")&&route()==="profile")render();}
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;const was=TALK.live;talkStop();
+  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
   r.onend=()=>{if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
@@ -1517,6 +1585,11 @@ function cleanSpeech(t){t=String(t||"").replace(/\s+/g," ").trim();
   t=t.trim().replace(/(^|[.!?]\s+)(?:(?:so|yeah|okay|ok|well|basically|and|but|also)\s*,?\s+)+/gi,"$1").replace(/\s+([,.!?])/g,"$1").replace(/\s+/g," ").trim();
   t=t.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bi\b/g,"I").replace(/\bi'(m|ve|d|ll)\b/gi,"I'$1");return t&&!/[.!?]$/.test(t)?t+".":t;}
 /* Numbers said as words ("three hundred", "twenty five") so spoken numbers count as the student's own */
+/* Spoken numbers of 10 or more become digits in sorted entries ("about two hundred classmates" → "about 200 classmates"), so tips and
+   CVs see the number; smaller ones stay as words ("one of", "two weeks" read fine). Same value, nothing new. */
+function digitNums(t){const U={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90},
+  W="(?:"+Object.keys(U).join("|")+"|hundred|thousand|a hundred|a thousand)",re=new RegExp("\\b"+W+"(?:[\\s-]+(?:and\\s+)?"+W+")*\\b","gi");
+  return String(t||"").replace(re,m=>{let tot=0,cur=0,ok=true;m.toLowerCase().replace(/\ba (?=hundred|thousand)/g,"one ").split(/[\s-]+/).filter(w=>w&&w!=="and").forEach(w=>{if(U[w]!=null)cur+=U[w];else if(w==="hundred")cur=(cur||1)*100;else if(w==="thousand"){tot+=(cur||1)*1000;cur=0;}else ok=false;});const v=tot+cur;return ok&&v>=10?String(v):m;});}
 function spokenNums(t){const U={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90},out=[];let cur=null,tot=0;
   const flush=()=>{if(cur!==null||tot){out.push(tot+(cur||0));}cur=null;tot=0;};
   for(const w of String(t).toLowerCase().split(/[^a-z]+/)){if(w in U)cur=(cur||0)+U[w];else if(w==="hundred")cur=(cur||1)*100;else if(w==="thousand"){tot+=(cur||1)*1000;cur=0;}else if(w==="and"&&cur!==null)continue;else flush();}flush();return out.join(" ");}
@@ -1568,8 +1641,8 @@ async function talkSort(){talkStop();const A=(S.ob.talk||[]).map(cleanSpeech),sr
     if(!j&&momen&&!sample){const head=`${A[0]}\n\nPROJECTS\n${A[1]}\n\nLEADERSHIP, COMMUNITY SERVICE AND ACHIEVEMENTS\n${A[2]}\n\nWORK EXPERIENCE\n${A[3]}`;j=checkSorted(pJSON(await momenTask("sort_cv",head,true)),src);}
     if(j)how="ai";}
   const R=talkRules(A);if(!j)j=R;else ["name","school","level","keen"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});if(j!==R)LISTS.forEach(k=>{if(!j[k].length&&R[k].length)j[k]=R[k];});S.ob.cut=j.cut||0;delete j.cut;
-  const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;delete j.statement;delete j.objective;
-  const n=mergeImport(j);S.ob.from="talk";S.ob.how=how;S.ob.chk={};S.ob.path="review";retrain();save();render();window.scrollTo(0,0);
+  const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;delete j.statement;delete j.objective;if(j.school)j.school=schoolCanon(j.school);(j.education||[]).forEach(e=>{if(e&&e.title)e.title=schoolCanon(e.title);});
+  RANKED.forEach(k=>(j[k]||[]).forEach(e=>{if(e){e.title=digitNums(e.title);e.detail=digitNums(e.detail);}}));const n=mergeImport(j);S.ob.from="talk";S.ob.how=how;S.ob.chk={};S.ob.path="review";retrain();save();render();window.scrollTo(0,0);
   toast(n?"Sorted "+n+" item"+(n>1?"s":"")+" into your profile":"Nothing new to add. Boxes you'd already filled were left alone.");if(n)afterImport();}
 
 function subOpts(fld,cur){if(fld==="gov")return Object.keys(GK).map(k=>{const m=COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length;return `<option value="g:${k}"${cur==="g:"+k?" selected":""}>${GK[k]} (${m})</option>`;}).join("");const n=k=>COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1&&inField(c,fld)).length,o=k=>{const m=n(k);return m||k===cur?`<option value="${k}"${cur===k?" selected":""}>${IND[k]} (${m})</option>`:"";};
@@ -1836,6 +1909,7 @@ window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;const h=LINKS.includes(t.dataset.bind)&&$("#lh-"+t.dataset.bind);if(h){const m=linkBad(t.dataset.bind,t.value);h.textContent=m;h.hidden=!m;}
     const HF={statement:stHint,skills:skHint,soft:sfHint}[t.dataset.bind],hh=HF&&$("#h-"+t.dataset.bind);if(hh){const m=HF(t.value);hh.innerHTML=m?"<b>Tip:</b> "+esc(m):"";hh.hidden=!m;}pvSoon();}
+  else if(t.dataset.vo){VO.t=t.value;const b=$("[data-act=voSort]");if(b)b.disabled=words(VO.t)<3;}
   else if(t.dataset.talk!=null){S.ob.talk[+t.dataset.talk]=t.value;save();}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;const h=$("#h-"+id);if(h&&!coachOf(en)){const m=entHint(k,en),v=hushed(en,m)?"":m;h.innerHTML=tipHTML(id,v);h.hidden=!v;}pvSoon();}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
@@ -1872,6 +1946,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "sdEdit":{if(S.stDraft){P().statement=S.stDraft.t;S.stDraft=null;scoreDirty=true;}save();render();const x=$("textarea[data-bind=statement]");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);}return;}
     case "talkMic":if(TALK.on){talkStop();micHelp("");}else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.ti||0);}return;
   case"talkReload":location.reload();return;
+  case"fixUndo":{const i=+d.i,n=+d.n,F=(S.ob.fx||{})[i]||[],f=F[n];if(f){const a=S.ob.talk;a[i]=(a[i]||"").replace(f[1],f[0]);F.splice(n,1);S.ob.nofix=S.ob.nofix||{};S.ob.nofix[f[0].toLowerCase()]=1;save();const ta=$("#talkTx");if(ta){ta.value=a[i];grow(ta);}const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}return;}
+  case"voOpen":if(TALK.on)talkStop();MIC.h="";Object.assign(VO,{s:d.s,step:"rec",t:"",ids:[],how:""});render();setTimeout(()=>{const ta=$("#talkTx");if(ta&&!SR)ta.focus();},30);return;
+  case"voMic":if(TALK.on){talkStop();micHelp("");}else talkStart(-1,voSink);return;
+  case"voSort":await voSort();return;
+  case"voMore":Object.assign(VO,{step:"rec",t:"",ids:[],how:""});MIC.h="";render();return;
+  case"voClose":talkStop();MIC.h="";VO.s=null;save();render();return;
     case "talkGo":talkStop();S.ob.ti=Math.max(0,Math.min(3,+d.i));break;
     case "talkSort":await talkSort();return;
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
