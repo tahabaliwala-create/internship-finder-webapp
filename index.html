@@ -538,6 +538,23 @@ textarea.in.tr:focus{border-color:var(--acc)}
 .rv .r .v{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rv .r .v.none{color:var(--quiet)}
 .rv .acts{display:flex;gap:16px;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:9px 6px;background:none;border:0;color:var(--mute);font:500 13.5px var(--sans);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on{background:var(--acc);color:var(--onacc)}
+.rv .say{display:inline-flex;align-items:center;gap:5px}
+.rv .say svg{width:14px;height:14px}
+.newt{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:9px;background:var(--accbg);color:var(--acct);font:600 11px var(--sans);vertical-align:2px}
+.more{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--accbg);color:var(--acct)}
+.more b{font-weight:600;color:var(--ink)}
+.more p{margin:3px 0 0;font-size:14px}
+.more .mi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc)}
+.more .mi svg{width:18px;height:18px}
+.wz .rv .r{grid-template-columns:28px 130px minmax(0,1fr) auto}
+.secd button{width:22px;height:5px;border-radius:9px;background:var(--s3);border:0;padding:0;cursor:pointer}
+.secd button.on{background:var(--acc);opacity:.4}
+.secd button.on.done,.secd button.cur{opacity:1}
+.secd button.cur{outline:2px solid var(--acc);outline-offset:2px}
 details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}details.said summary{cursor:pointer}details.said p{margin-top:10px}
 .gl{max-width:920px}
 .glh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
@@ -576,7 +593,7 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
   .navb .r{gap:14px}
   .fx .two{grid-template-columns:1fr}
   .micw{gap:16px}.mic{width:76px;height:76px}.wave{display:none}
-  .rv .r{grid-template-columns:28px minmax(0,1fr);row-gap:4px}.rv .r .v{grid-column:2}.rv .acts{grid-column:2}
+  .rv .r,.wz .rv .r{grid-template-columns:28px minmax(0,1fr);row-gap:4px}.more{grid-template-columns:40px minmax(0,1fr)}.more .btn{grid-column:2;justify-self:start}.rv .r .v{grid-column:2}.rv .acts{grid-column:2}
   .gr .r{grid-template-columns:16px minmax(0,1fr) auto;padding:14px}
   .gr .r .v{grid-column:2;grid-row:2;font-size:14px}.gr .r .a{grid-column:3;grid-row:1/3}
   .gr .open{padding:2px 14px 18px}
@@ -699,7 +716,7 @@ const isRes=c=>c.ind==="science"||/A\*STAR|research institute|laborator|^Nationa
 const viaForm=c=>c.type==="G"&&!isRes(c);
 const fieldOf=c=>c.type==="G"?"gov":subField(c.ind);
 /* For you = your interests (and their main categories), plus any subcategory your CV points at strongly. With neither, everything. */
-const forYou=c=>{const I=P().interests,cv=INDK.filter(k=>(AFF[k]||0)>=.5);if(!I.length&&!cv.length)return true;return I.includes(c.ind)||I.some(i=>subField(i)===subField(c.ind))||cv.includes(c.ind);};
+const forYou=c=>{const I=P().interests,cv=INDK.filter(k=>(AFF[k]||0)>=.5||(IAFF[k]||0)>=.5);if(!I.length&&!cv.length)return true;return I.includes(c.ind)||I.some(i=>subField(i)===subField(c.ind))||cv.includes(c.ind);};
 const inField=(c,f)=>f==="all"?true:f==="you"?forYou(c):f==="gov"?c.type==="G":f==="other"?fieldOf(c)==="other":FIELD[f].k.includes(c.ind);
 const GK={min:"Ministries & departments",sb:"Statutory boards",home:"Home Team & uniformed services",poly:"Polytechnics & ITE"};
 const gk=c=>/Polytechnic|Institute of Technical Education/.test(c.name)?"poly":c.src==="mn"||/^Ministry|Prime Minister/.test(c.name)?"min":c.src==="ht"?"home":"sb";
@@ -737,10 +754,10 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
-function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=["","","",""];}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
+function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
 try{loadState(JSON.parse(localStorage.getItem("if_state_v1")||"null"));}catch(e){COS.length=BASE_N;S=blank();}
 function save(){try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(e){}try{gdQueue();}catch(e){}}
 const P=()=>S.profile;
@@ -779,17 +796,22 @@ const ai=()=>!!(sample||momen);
 /* "Why this company": the same rules as the Momen agent's why_company task (keep the two in step, see docs/momen-setup.md) */
 const WHY_NOTE="Uses only your notes above, your profile and the company's listing. Nothing about the company is made up. Make it sound like you.";
 const WHY_PROMPT=`TEXT is JSON with "company" (name, kind, industry, note from a public directory), "student" (their interests, level and projects) and "notes" (what the student wrote about the company, possibly empty). Write the "why this company" paragraph of the student's internship enquiry email: 2 to 3 sentences, first person, warm but plain, as a Singapore secondary or JC student would write, in British spelling. Base it on the student's notes and on how the company's industry connects to the student's own interests and projects. State facts about the company ONLY if they are in "company" or "notes": never invent its products, clients, achievements, size, history, values or anything else. If the notes are empty, keep what you say about the company general (its industry and kind of organisation). The same goes for the student: never claim how they found the company, what they have read, followed or done, or how long they have been interested, unless it is in "notes". Never add a number that is not in TEXT. Do not mention the student's projects; they are listed elsewhere in the email. Return only the paragraph.`;
-async function mGql(query,variables){const r=await fetch(MOMEN.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});const j=await r.json();if(!r.ok||j.errors||!j.data)throw new Error("momen");return j.data;}
+/* Momen answers 429 (Too Many Requests) when two requests arrive together, so requests go one at a time, a little apart, and a 429 is retried. */
+let MQ=Promise.resolve();
+function mGql(query,variables){const go=async()=>{for(let i=0;;i++){const r=await fetch(MOMEN.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables})});
+    if(r.status===429&&i<6){await new Promise(z=>setTimeout(z,700*(i+1)));continue;}const j=await r.json();if(!r.ok||j.errors||!j.data)throw new Error("momen");return j.data;}};
+  const p=MQ.then(go);MQ=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,250)));return p;}
 async function mOpen(k,hex){const by=new Uint8Array((hex.match(/../g)||[]).map(h=>parseInt(h,16)));for(let i=0;i<by.length;i+=32){const b=new Uint8Array(36);b.set(k);new DataView(b.buffer).setUint32(32,i/32);const ks=new Uint8Array(await crypto.subtle.digest("SHA-256",b));for(let j=0;j<32&&i+j<by.length;j++)by[i+j]^=ks[j];}return new TextDecoder().decode(by);}
 /* Optional free backend: our own Cloudflare Worker (worker/ai-worker.js, setup in docs/ai-backend.md). Same tasks and prompts as
    the Momen agent; tried first, then Momen. Leave empty to use Momen only. */
 const AI_URL="";
 const AI_NAME=()=>AI_URL?"our AI service":"Momen, our AI service, which uses Claude";
 async function workerTask(task,text){if(!AI_URL)return null;try{const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,text})});if(!r.ok)return null;const j=await r.json(),o=String(j.result||"").trim();return o&&!/^unsupported/i.test(o)?o:null;}catch(e){return null;}}
-async function momenTask(task,text,quiet){if(!momen)return null;const w=await workerTask(task,text);if(w)return w;try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
+const MUNS={};/* tasks Momen answered UNSUPPORTED (not set up), as opposed to a failed request */
+async function momenTask(task,text,quiet){if(!momen)return null;delete MUNS[task];const w=await workerTask(task,text);if(w)return w;try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
   const id=(await mGql(`mutation($task:String,$text:String,$key:String){${MOMEN.af}(task:$task,text:$text,key:$key)}`,{task,text,key}))[MOMEN.af];
   for(let t=0;t<70;t++){await new Promise(r=>setTimeout(r,t?1500:2500));const s=(await mGql(`query($id:bigint!){${MOMEN.af}_result(taskId:$id){status output}}`,{id}))[MOMEN.af+"_result"];
-    if(s&&s.status==="FAILED")break;if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;break;}}
+    if(s&&s.status==="FAILED")break;if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;if(out==="UNSUPPORTED")MUNS[task]=1;break;}}
  }catch(e){}if(!quiet)toast("AI help is not available right now.");return null;}
 
 /* ============ recommender (TensorFlow.js, trained in the browser) ============ */
@@ -803,8 +825,18 @@ const fieldHit=c=>P().interests.some(i=>subField(i)===subField(c.ind));
    LIKE[id] / HIDE[id]: similarity to the organisations the student picked or hid, so picks lift look-alikes. */
 const SECW={projects:[3,2.5],experience:[3,2.5],awards:[2,1.5],leadership:[2,1.5],community:[2,1.5],education:[.5,.5]};
 function profParts(){const p=P(),o=[];for(const k of LISTS)for(const e of p[k]||[]){const w=SECW[k]||[1,1];o.push([(e.title||"").toLowerCase(),w[0]],[(e.detail||"").toLowerCase(),w[1]]);if(k==="education")o.push([(e.subjects||"").toLowerCase(),1.5]);}
-  o.push([(p.statement||"").toLowerCase(),2],[(p.objective||"").toLowerCase(),2],[(p.keen||"").toLowerCase(),2.5],[(p.skills||"").toLowerCase(),1.5],[(p.languages||"").toLowerCase(),.3],[(p.soft||"").toLowerCase(),.3]);return o.filter(x=>x[0].trim());}
-let AFF={},FAFF={},SIM={},LIKE={},HIDE={};
+  o.push([(p.statement||"").toLowerCase(),2],[(p.objective||"").toLowerCase(),2],[(p.skills||"").toLowerCase(),1.5],[(p.languages||"").toLowerCase(),.3],[(p.soft||"").toLowerCase(),.3]);return o.filter(x=>x[0].trim());}
+let AFF={},FAFF={},SIM={},LIKE={},HIDE={},IAFF={},ISIM={},INT={},CVF={},HAVE={i:false,c:false};
+/* ---- Two signals, kept apart so neither swamps the other ----
+   INT[id]: how well an organisation fits the student's interests (subcategories they picked, then their main categories, then
+   what they said they're into, `keen`, by keywords (IAFF) and by text similarity (ISIM)). CVF[id]: how well it fits what the
+   CV shows (AFF, FAFF, SIM). Each is put on the same 0..1 scale (half rank, half value) and mixed by the balance S.filt.bal
+   (0 = only the CV, 1 = only interests, default 0.5). With only one of the two filled in, that one counts in full. */
+const BAL=[[.8,"My interests"],[.5,"Balanced"],[.2,"My CV"]];
+const balW=()=>{const b=S.filt.bal==null?.5:+S.filt.bal;return HAVE.i&&HAVE.c?b:HAVE.i?1:HAVE.c?0:.5;};
+/* 0..1 above the typical level: the median counts as 0 and the top 2% as 1, so a faint match everywhere (most organisations share a word or two with any CV) doesn't add up */
+function scale(raw){const ids=Object.keys(raw),v=ids.map(id=>raw[id]).sort((a,b)=>a-b),N=v.length;if(!N)return raw;const med=v[Math.floor(N/2)],top=Math.max(v[Math.floor(N*.98)],med+1e-6,v[N-1]*.5);
+  ids.forEach(id=>raw[id]=Math.max(0,Math.min(1,(raw[id]-med)/(top-med))));return raw;}
 const STOP=new Set("the and for with that this from are was were has have had our their its into about also more most than other such over who which what when where how all any can will been being they them you your his her she him not but per via each both only own very well new one two three use used using based including include includes across within while make made help helps helping provide provides providing service services solution solutions company companies singapore singaporean pte ltd limited group asia asian global international leading leader world region regional registered year years since founded business businesses customer customers client clients school schools student students secondary junior college class classes team teams member members project projects programme programmes level levels student's participated participate took part role roles various skill skills good great strong able also".split(" "));
 const toks=t=>(t.toLowerCase().match(/[a-z][a-z+#]{2,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w);
 let CIX=null;/* company text index, built once */
@@ -822,13 +854,19 @@ function cvMatch(){const parts=profParts();AFF={};FAFF={};
   const X=cix(),cent=ids=>{const m=new Map();ids.forEach(id=>{const i=COS.findIndex(c=>c.id===id);if(i<0)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
   const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.log.map(l=>l.id)])],hid=Object.keys(S.fb).filter(id=>S.fb[id]<0);
   if(liked.length){const {acc,mx}=simTo(cent(liked));if(mx>0)COS.forEach((c,i)=>LIKE[c.id]=acc[i]/mx);}
-  if(hid.length){const {acc,mx}=simTo(cent(hid));if(mx>0)COS.forEach((c,i)=>HIDE[c.id]=acc[i]/mx);}}
+  if(hid.length){const {acc,mx}=simTo(cent(hid));if(mx>0)COS.forEach((c,i)=>HIDE[c.id]=acc[i]/mx);}
+  const p=P(),kt=(p.keen||"").toLowerCase();IAFF={};ISIM={};for(const k of INDK)IAFF[k]=kt.trim()?1-Math.exp(-kwHits(kt,k)/1.5):0;
+  const iq=new Map();for(const x of toks(kt))iq.set(x,(iq.get(x)||0)+1);if(iq.size){const {acc,mx}=simTo(iq);if(mx>0)COS.forEach((c,i)=>ISIM[c.id]=Math.sqrt(acc[i]/mx));}
+  HAVE={i:!!(p.interests.length||kt.trim()),c:RANKED.some(k=>(p[k]||[]).some(e=>(e.title||"").trim()))||!!(p.statement||"").trim()||!!(p.skills||"").trim()};
+  const ri={},rc={};COS.forEach(c=>{const hit=p.interests.includes(c.ind),fh=fieldHit(c);
+    ri[c.id]=.8*Math.max(hit?1:fh?.45:0,IAFF[c.ind]||0,.4*Math.max(0,...FIELD[subField(c.ind)].k.map(k=>IAFF[k]||0)))+.2*(ISIM[c.id]||0);
+    rc[c.id]=.55*(AFF[c.ind]||0)+.15*(FAFF[subField(c.ind)]||0)+.3*(SIM[c.id]||0);});
+  INT=scale(ri);CVF=scale(rc);}
 /* Rule-based prior: stated interests first, then what the whole CV points at, then text similarity and look-alikes of picks */
-function prior(c){const p=P(),hit=p.interests.includes(c.ind),fh=fieldHit(c),a=AFF[c.ind]||0,fa=FAFF[subField(c.ind)]||0;
-  let s=.05+(hit?.32:fh?.14:0)+.32*a+.08*fa+.2*(SIM[c.id]||0)+.15*(LIKE[c.id]||0)-.12*(HIDE[c.id]||0);return Math.max(.01,Math.min(.97,s));}
+function prior(c){const w=balW();let s=.05+.78*(w*(INT[c.id]||0)+(1-w)*(CVF[c.id]||0))+.15*(LIKE[c.id]||0)-.12*(HIDE[c.id]||0);return Math.max(.01,Math.min(.97,s));}
 /* Features: main category, subcategory and kind (one-hot), interest in this subcategory / main category, CV strength for the subcategory and main category, text similarity, look-alike of picks / of hidden */
-function feats(c){const F=FK.length,I=INDK.length,T=TYPEK.length,v=new Array(F+I+T+7).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;
-  const b=F+I+T;v[b]=P().interests.includes(c.ind)?1:0;v[b+1]=fieldHit(c)?1:0;v[b+2]=AFF[c.ind]||0;v[b+3]=FAFF[subField(c.ind)]||0;v[b+4]=SIM[c.id]||0;v[b+5]=LIKE[c.id]||0;v[b+6]=HIDE[c.id]||0;return v;}
+function feats(c){const F=FK.length,I=INDK.length,T=TYPEK.length,v=new Array(F+I+T+9).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;
+  const b=F+I+T;v[b]=P().interests.includes(c.ind)?1:0;v[b+1]=fieldHit(c)?1:0;v[b+2]=AFF[c.ind]||0;v[b+3]=FAFF[subField(c.ind)]||0;v[b+4]=SIM[c.id]||0;v[b+5]=LIKE[c.id]||0;v[b+6]=HIDE[c.id]||0;v[b+7]=INT[c.id]||0;v[b+8]=CVF[c.id]||0;return v;}
 function rulesScore(){cvMatch();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c));}
 let trainT=null,training=false;
 function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
@@ -908,7 +946,7 @@ const NO_TASK=(()=>{try{const j=JSON.parse(localStorage.getItem("if_notask")||"{
 const noTask=t=>{NO_TASK[t]=1;try{const j=JSON.parse(localStorage.getItem("if_notask")||"{}");j[t]=Date.now();localStorage.setItem("if_notask",JSON.stringify(j));}catch(e){}};
 async function aiRun(task,prompt,inp){if(!sample&&(!momen||NO_TASK[task]))return null;const txt=JSON.stringify(inp);let r=null;
   try{r=sample?await ask(prompt+"\n\nTEXT:\n"+txt,{modelTier:"quick"}):await momenTask(task,txt,true);}catch(e){r=null;}
-  if(!sample&&(!r||/^\s*unsupported/i.test(r))){noTask(task);return null;}return r;}
+  if(!sample&&(r&&/^\s*unsupported/i.test(r)||!r&&MUNS[task])){noTask(task);return null;}return r||null;}
 const pJSON=r=>{if(typeof r!=="string")return null;try{return JSON.parse(r.trim().replace(/^```(?:json)?\s*|\s*```$/g,""));}catch(e){const m=r.match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null;}catch(_){return null;}}};
 const CLAIM=/\b(won|wins|winner|award\w*|champion\w*|first place|top \w+|led|leads|leading|managed|founded|co-founded|launched|published|patent\w*|presented|certified|qualified|national|international|record|award-winning|best)\b/gi;
 const AI_SLOP=new RegExp(OBJ_SLOP.source.replace(/\)\\b$/,"|spearhead\\w*|results-driven|go-getter|driven|detail-oriented|self-starter|proven|expert\\w*|world-class)\\b"),"i");
@@ -969,7 +1007,7 @@ async function aiPrep(i){const l=S.log[i];if(!l)return "";const c=co(l.id),p=P()
 const withAvail=t=>{const d=(P().dates||"").trim().replace(/\.$/,"");if(!d||!t||t.includes(d))return t;return t+` I am available ${/^(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|this|next|end|early|mid|late)/i.test(d)&&!/holiday/i.test(d)?"from "+d:"during "+(/^(the|my|our|this|next|school|term)\b/i.test(d)?"":"the ")+d}.`;};
 const objFor=c=>{const K=cvSt(c);return K.obj&&K.obj.t||ruleObj(c,K.obj?K.obj.n:0);};
 async function genObj(c,force){const k=cvKey(c),K=cvSt(c);if(OBJ_PEND[k]||(K.obj&&!force))return;const n=(K.obj?K.obj.n||0:0)+(force?1:0);let t=null;
-  if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp),true);if(!sample&&(!r||/^unsupported/i.test(r.trim())))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
+  if(sample||momen&&!NO_TASK.write_objective){OBJ_PEND[k]=1;const inp=objInput(c);try{const r=sample?await ask(OBJ_PROMPT+"\n\nTEXT:\n"+JSON.stringify(inp),{modelTier:"quick"}):await momenTask("write_objective",JSON.stringify(inp),true);if(!sample&&(r&&/^unsupported/i.test(r.trim())||!r&&MUNS.write_objective))noTask("write_objective");/* task not set up in Momen yet: stop asking for an hour */t=objClean(r,inp);}catch(e){}delete OBJ_PEND[k];}
   K.obj={t:t||ruleObj(c,n),by:t?"ai":"rules",n};save();if(["cv","batch","cvs"].includes(route())&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 /* ---- Tailoring helpers. None of these add words: they only rank, order, measure and label the student's own entries ---- */
 /* 1. Meaning, not just keywords: each subcategory gets a word profile from the descriptions of every organisation in it
@@ -1642,7 +1680,7 @@ function ruleStmt(){const p=P(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1),first
   const who=p.level||p.school?`I am a${p.level?" "+p.level:""} student${p.school?" at "+p.school:""}${subs.length?", taking "+andJ(subs):""}.`:"";
   const ints=(p.keen||"").trim()||p.interests.slice(0,2).map(indL).join(" and ");
   const ents=["projects","experience","leadership","community","awards"].flatMap(k=>p[k].filter(e=>e.title.trim()&&words(e.detail)>=5&&actOf(e.detail)&&!/^(i |we )?helped( with| out)?\b/i.test(e.detail.trim())).map(e=>({k,e,r:(proofOf(e)?1:0)+words(e.detail)/40+(k==="projects"||k==="experience"?.5:0)}))).sort((a,b)=>b.r-a.r);
-  const did=ents.slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
+  const did=ents.filter(x=>!/\b(it|this|that|them|they|there)\b/i.test(first(x.e.detail).split(/\s+/).slice(0,5).join(" "))).slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
   const tools=(p.skills||"").split(/\s*,\s*/).map(x=>x.trim()).filter(x=>x&&!GENERIC.test(x)&&!x.match(SOFT)).slice(0,3);
   const goal=`I am looking for a short internship where I can see how ${ints?"work in "+ints:"this kind of work"} is done day to day, and help where I can.`;
   const build=(n,t)=>[who,ints?`I am especially interested in ${ints}.`:"",did[0]?did[0]+".":"",n>1&&did[1]?"I also "+lc(did[1].slice(2))+".":"",t&&tools.length?`I am comfortable using ${andJ(tools)}.`:"",did[0]||ints?goal:""].filter(Boolean).join(" ");
@@ -1671,10 +1709,16 @@ const STEPS=["First, the basics","What are you into?","Where do you study?","Wha
 const STEPSUB=["This goes at the top of your CV.","In your own words first, then tap any areas you'd like to try.","Your school, level and subjects. Employers use your subjects to see what fits their field.","Tap everything that fits. Small things count: helping out, school projects, tutoring.","Tools and languages you can really use. Only add what's true.","A few sentences at the top of your CV. We can draft it from what you've told us."];
 const LVL=["Started","Getting there","Ready to send","Standout"];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const TALKQ=[{q:"Who are you? Say your name, school and level, and what you're into.",h:'e.g. "I\'m Aisha Tan, JC1 at Raffles Institution, and I\'m really into building apps."'},
-  {q:"Tell me about something you built or made. What did you do, and did anyone use it?",h:"School projects count. Apps, art, videos, robots, events: anything."},
-  {q:"Anything you led, helped run, volunteered for or won?",h:"CCA roles, clubs, VIA, competitions, programmes. Say roughly how many people or how long, if you know."},
-  {q:"Any jobs, internships, job shadowing or helping out?",h:"Part-time work, tutoring, a family business and job shadowing all count."}];
+/* Talk it through asks one question per CV section, so every answer arrives labelled with where it belongs. s: the review row it fills */
+const TALKQ=[{s:"about",l:"About you",q:"Say your name, school and level, and your subject combination.",h:'e.g. "I\'m Aisha Tan, JC1 at Raffles Institution, doing H2 Maths, Physics and Computing, and H1 Economics."'},
+  {s:"interests",l:"Interests",q:"What are you into, and what would you like to try?",h:'Fields, jobs, subjects you enjoy. e.g. "Building apps, and maybe something in finance." Or tap the areas below.'},
+  {s:"projects",l:"Projects",q:"Anything you built or made? Did anyone use it?",h:"Apps, art, videos, robots, events, school projects: anything counts."},
+  {s:"awards",l:"Achievements",q:"Any competitions, prizes, programmes or scholarships?",h:"Taking part counts. Say the result and the year if you know them."},
+  {s:"leadership",l:"Leadership and CCA",q:"What's your CCA, and any roles or things you helped run?",h:"Being a member counts. Say roughly how many people, if you led any."},
+  {s:"community",l:"Community service",q:"Any volunteering or VIA?",h:"Say where, what you did, and roughly how long or how many people."},
+  {s:"experience",l:"Work experience",q:"Any jobs, internships, job shadowing or helping out?",h:"Part-time work, tutoring, a family business and job shadowing all count."},
+  {s:"skills",l:"Skills",q:"What tools or apps can you use? And which languages do you speak?",h:'e.g. "Python, Canva and Excel. I speak English and Mandarin."'}];
+const TQN=TALKQ.length,tq=s=>TALKQ.findIndex(q=>q.s===s);
 const pfIn=(l,k,ph,big)=>`<div class="field"><span class="lab">${l}</span><input class="in${big?" big":""}" value="${esc(P()[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 const linkIns=()=>{const p=P();return `<div class="field"><span class="lab">Links (optional)</span><p class="note" style="margin:2px 0 8px">Shown at the top of your CV and under your name in emails. Only add pages you are happy for an employer to see.</p>${LINKS.map(k=>{const bad=linkBad(k,p[k]);return `<input class="in" style="margin-top:6px" value="${esc(p[k])}" placeholder="${{linkedin:"LinkedIn, e.g. linkedin.com/in/your-name",github:"GitHub, e.g. github.com/your-username",site:"Portfolio, website or other link"}[k]}" data-bind="${k}" aria-label="${LINKL[k]}"><p class="hint" id="lh-${k}"${bad?"":" hidden"}>${esc(bad)}</p>`;}).join("")}</div>`;};
 const optIns=()=>`${pfIn("Phone","phone","Optional")}${linkIns()}${pfIn("Internship dates","dates","e.g. 7 to 24 December 2026")}${pfIn("School programme, if any","programme","Leave empty if none")}`;
@@ -1757,26 +1801,34 @@ function pfStep(){const n=S.ob.step||1,p=P();let body="";
 const pvHTML=()=>{const s=masterSecs();return cvHTML(P().name,contact(" · "),s)+(s.length?"":`<p class="note" style="margin-top:14px">Your sections appear here as you fill them in.</p>`);};
 async function sdAuto(){if(SD_BUSY)return;SD_BUSY=true;render();const r=await aiStmtDraft();SD_BUSY=false;if(r.msg)S.ob.sdMsg=r.msg;save();if(route()==="profile"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 /* Path: talk it through */
-function pfTalk(){talkPrep();const i=S.ob.ti||0,Q=TALKQ[i],a=S.ob.talk||[];return `<div class="talk"><div class="wzh"><div class="dots"><span>Question ${i+1} of 4</span>${[0,1,2,3].map(x=>`<i class="${x<=i?"on":""}"></i>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button></div>
-  <h1 class="q">${SR?"Talk it through":"In your own words"}</h1>
-  <div class="qcard"><div class="n">QUESTION ${i+1}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
+function pfTalk(){talkPrep();const only=S.ob.only!=null&&S.ob.only!=="",i=only?+S.ob.only:(S.ob.ti||0),Q=TALKQ[i],a=S.ob.talk||[],val=only?S.ob.more||"":a[i]||"",last=i>=TQN-1,any=only?val.trim():a.some(x=>(x||"").trim());
+  return `<div class="talk"><div class="wzh">${only?`<div class="dots"><span>Say more · ${esc(Q.l)}</span></div><button class="link m" data-act="talkBack">← Back to checking</button>`:`<div class="dots secd"><span>Question ${i+1} of ${TQN}</span>${TALKQ.map((x,k)=>`<button class="${k<=i?"on":""}${k===i?" cur":""}${(a[k]||"").trim()?" done":""}" data-act="talkGo" data-i="${k}" title="${esc(x.l)}" aria-label="Question ${k+1}: ${esc(x.l)}"></button>`).join("")}</div><button class="link m" data-act="obReset">Back to the 3 choices</button>`}</div>
+  <h1 class="q">${only?"Say a bit more":SR?"Talk it through":"In your own words"}</h1>
+  <div class="qcard"><div class="n">${only?"ADD TO ":"QUESTION "+(i+1)+" · "}${esc(Q.l.toUpperCase())}</div><div class="qq">${esc(Q.q)}</div><p class="hn">${esc(Q.h)}</p></div>
   ${SR?micBlock("talkMic"):`<p class="note" style="margin:22px 0 10px">This browser can't turn speech into text, so type your answer. A few sentences is plenty.</p>`}
   <span class="flab">${SR?"What we heard (you can fix anything, or just type)":"Your answer"}</span>
-  <textarea class="in tr grow" id="talkTx" data-talk="${i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(a[i]||"")}</textarea><p class="live" id="talkLive"></p><div id="talkFix">${fixHTML(i)}</div>${SR&&i===0?`<p class="fixn">Names often come out wrong. Check yours in the box, and type it if you need to. School names are matched to MOE\'s school list.</p>`:""}
+  <textarea class="in tr grow" id="talkTx" data-talk="${only?"m":i}" rows="3" placeholder="${SR?"Your words appear here as you talk.":"Type your answer here."}">${esc(val)}</textarea><p class="live" id="talkLive"></p>${only?"":`<div id="talkFix">${fixHTML(i)}</div>${SR&&i===0?`<p class="fixn">Names often come out wrong. Check yours in the box, and type it if you need to. School names are matched to MOE\'s school list.</p>`:""}`}
   ${SR?`<p class="priv" id="priv">${ICO.lock} <span>${esc(privTxt())}</span></p>`:""}
-  <div class="navb"><span>${i?`<button class="link m" data-act="talkGo" data-i="${i-1}">← Previous</button>`:""}</span><div class="r">${i<3?`<button class="link m" data-act="talkGo" data-i="${i+1}">Skip this one</button>`:""}${a.some(x=>(x||"").trim())?`<button class="btn ${i<3?"ghost":""}" data-act="talkSort">Done, sort it ✓</button>`:""}${i<3?`<button class="btn" data-act="talkGo" data-i="${i+1}">Next question →</button>`:""}</div></div>
+  ${Q.s==="interests"?`<div class="tint" style="margin-top:22px"><span class="flab">Or tap the areas you'd like to try${P().interests.length?` · ${P().interests.length} picked`:""}</span>${intGroups()}</div>`:""}
+  ${only?`<div class="navb"><span></span><div class="r"><button class="link m" data-act="talkBack">Cancel</button><button class="btn" data-act="talkSort"${any?"":" disabled"}>Add it to my CV ✓</button></div></div>`:
+  `<div class="navb"><span>${i?`<button class="link m" data-act="talkGo" data-i="${i-1}">← Previous</button>`:""}</span><div class="r">${last?"":`<button class="link m" data-act="talkGo" data-i="${i+1}">${(a[i]||"").trim()?"Skip":"None yet, skip"}</button>`}<button class="btn ${last?"":"ghost"}" data-act="talkSort"${any?"":" disabled"}>Done, sort it ✓</button>${last?"":`<button class="btn" data-act="talkGo" data-i="${i+1}">Next question →</button>`}</div></div>`}
   <p class="note" id="talkMsg" style="margin-top:12px"></p></div>`;}
 /* The mic, its status and the permission note; one on screen at a time (talk page or the "say it" panel) */
 function micBlock(act){return `<div class="micw"><button class="mic${TALK.on?" on":""}" id="mic" data-act="${act}" aria-label="${TALK.on?"Stop listening":"Start talking"}">${ICO.mic}</button><div class="st"><b id="micSt">${TALK.on?'<i class="rec"></i>Listening':"Tap the mic and start talking"}</b><p id="micSub">${TALK.on?"Tap to pause. Take your time.":"Or just type in the box below."}</p></div><div class="wave${TALK.on?" on":""}" id="wave" aria-hidden="true">${[8,16,26,34,22,30,12,24,36,18,10,28,20,14,32,24,12,8].map((h,x)=>`<i style="--h:${h}px;animation-delay:${(x%6)*.12}s"></i>`).join("")}</div></div><div id="micHelp" aria-live="polite">${micHelpHTML()}</div>`;}
 /* After an import or talk: check each part */
 const RVS=["about","interests","education","projects","leadership","community","awards","experience","skills","statement"];
-function pfReview(){const ck=S.ob.chk||{},rows=RVS.filter(s=>s!=="skills"||P().skills.trim()),n=rows.filter(s=>ck[s]).length,how=S.ob.how,talk=(S.ob.talk||[]).some(x=>(x||"").trim())&&S.ob.from==="talk";
-  return `<div class="banner${how==="rules"?" warnb":""}">${ICO.chk} ${how==="ai"?`Sorted. We put what you ${talk?"said":"imported"} into your profile.`:`Sorted as well as we could without AI. Check each part carefully.`}</div>
+function pfReview(){const ck=S.ob.chk||{},talk=S.ob.from==="talk"&&(S.ob.talk||[]).some(x=>(x||"").trim()),rows=RVS.filter(s=>s!=="skills"||talk||P().skills.trim()),n=rows.filter(s=>ck[s]).length,how=S.ob.how,p=P(),fr=new Set(S.ob.fresh||[]);
+  const tsec=s=>s==="education"?"about":s,isNew=s=>LISTS.includes(s)&&p[s].some(e=>fr.has(e.id)),gap=talk?rows.filter(s=>s!=="statement"&&tq(tsec(s))>=0&&!secSum(s)):[];
+  const say=s=>talk&&SR!==undefined&&tq(tsec(s))>=0?`<button class="link say" data-act="talkMore" data-s="${tsec(s)}" title="${SR?"Say":"Type"} more about this">${SR?ICO.mic:""}${secSum(s)?"Say more":SR?"Say it":"Add by typing"}</button>`:"";
+  return `<div class="${talk?"wz":""}"><div class="${talk?"wzm":""}"><div class="banner${how==="rules"?" warnb":""}">${ICO.chk} ${how==="ai"?`Sorted. We put what you ${talk?"said":"imported"} into your profile.`:`Sorted as well as we could without AI. Check each part carefully.`}</div>
   <h1>Check each part</h1><p class="sub">Tick it once it looks right. ${S.ob.cut&&how==="ai"?`We checked the AI's sorting against what you ${talk?"said":"wrote"} and left out ${S.ob.cut} bit${S.ob.cut>1?"s":""} you didn't ${talk?"say":"write"}, so make sure nothing is missing.`:`Nothing was added that you didn't ${talk?"say":"write"}.`}</p>
-  <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${
-    v?`${voBtn(s)}<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${voBtn(s)}<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
-  ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
-  <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>`;}
+  ${talk?`<div class="more"><div class="mi">${SR?ICO.mic:"✎"}</div><div><b>${gap.length?`Nothing yet for ${gap.slice(0,3).map(s=>s==="education"?"school":TALKQ[tq(s)].l.toLowerCase().replace(/^cca$/,"CCA").replace(/ cca$/," CCA")).join(", ").replace(/, ([^,]*)$/," or $1")}${gap.length>3?" and more":""}.`:"Remembered something else?"}</b><p>${gap.length?`${SR?"Tap <i>Say it</i>":"Tap <i>Add by typing</i>"} next to a part and answer one short question. Small things count.`:`Tap <i>Say more</i> next to any part to add it. We only add what's new.`}</p></div>${gap.length?`<button class="btn small" data-act="talkMore" data-s="${tsec(gap[0])}">${SR?"Talk about it":"Add it"}</button>`:""}</div>`:""}
+  <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}${isNew(s)?'<span class="newt">New</span>':""}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${talk?say(s):voBtn(s)}${
+    v?`<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${talk?"":`<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>`}${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
+  ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.l)}: ${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
+  <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>
+  ${talk?`<p class="peek"><button class="link" data-act="peek">${S.ob.peek?"Hide my CV":"Peek at my CV"}</button></p></div>
+  <div class="pv${S.ob.peek?" show":""}"><div class="lab pvh"><span>Your CV, so far</span><span style="color:var(--acc)">From what you said</span></div><div class="cv" id="pvCv">${pvHTML()}</div></div>`:"</div>"}</div>`;}
 /* The page students come back to */
 function pfGlance(){const p=P(),nb=nextBest(),op=S.open;return `<div class="gl"><div class="glh"><div><h1>Your profile</h1><p class="sub">Every CV and email is built from this. Tap a part to change it.</p></div>${lvlHTML(pfScore(),1)}</div>
   ${nb?`<div class="nb">✦<span><b>Next best thing:</b> ${esc(nb.t)}</span><button class="btn small" data-act="secOpen" data-s="${nb.s}" data-add="${nb.add?1:""}">${nb.add?"+ Add it":"Show me"}</button></div>`:`<div class="nb">✦<span><b>Your profile looks strong.</b> Time to find organisations to write to.</span><a class="btn small" href="#companies">Find companies</a></div>`}
@@ -1797,7 +1849,7 @@ const pvSoon=(()=>{let t;return ()=>{clearTimeout(t);t=setTimeout(()=>{const el=
 /* ============ talk it through: speech to text, then sorted into the profile ============
    Speech: the browser's SpeechRecognition. Where Chrome can recognise on the device (processLocally, Chrome 139+), it does, and the
    page says so; otherwise the page says the browser's own service (Google in Chrome, Apple in Safari) turns speech into text.
-   Nothing is recorded. Sorting: AI task sort_talk (spoken answers to CV entries, same facts) inside Claude or the Worker; where Momen
+   Nothing is recorded. Sorting: AI task sort_talk (spoken answers to CV entries, same facts) inside Claude, the Worker or Momen; where Momen
    lacks it, the answers go to sort_cv under section headings; without AI, rules. Every AI field is checked with newFacts against
    what the student said (spoken numbers count), and anything with a new fact is dropped. */
 const TALK={rec:null,on:false,local:null,i:0,tm:0};
@@ -1905,7 +1957,7 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
   r.onresult=e=>{let fin="",inter="";for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else inter+=x[0].transcript;}
     if(fin.trim()&&TALK.sink)TALK.sink(fin.trim());
-    else if(fin.trim()){const a=S.ob.talk,f=schoolFix(fin.trim());a[i]=((a[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){S.ob.fx=S.ob.fx||{};S.ob.fx[i]=(S.ob.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}save();const ta=$("#talkTx");if(ta&&+ta.dataset.talk===i){ta.value=a[i];grow(ta);}if(!$(".navb [data-act=talkSort]")&&route()==="profile")render();}
+    else if(fin.trim()){const o=S.ob,f=schoolFix(fin.trim());let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();}
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
   r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
@@ -1946,13 +1998,24 @@ function checkSorted(j,src){if(!j||typeof j!=="object")return null;const norm=x=
   if(!n)return null;out.cut=cut;return out;}
 const tCase=s=>s.replace(/\b([a-z])([a-z']*)/g,(m,a,b,i)=>i&&/^(of|and|the|at|for|in)$/.test(m)?m:a.toUpperCase()+b);
 const NOTNAME=/^(a|an|the|really|very|so|into|interested|currently|studying|in|at|from|doing|taking|just|also|not|going|and|i|i'm|im|i've|my|student|sec|secondary|jc|year|primary|form|doing)$/i;
-/* Rules for when no AI is available: who they are from answer 1, one entry per thing said in the others */
+/* Languages said under Skills go in the languages box */
+const LANGW=/^(english|chinese|mandarin|malay|bahasa(?: melayu| indonesia)?|tamil|hindi|bengali|punjabi|urdu|gujarati|telugu|cantonese|hokkien|teochew|hakka|hainanese|japanese|korean|french|german|spanish|italian|arabic|indonesian|thai|vietnamese|tagalog|filipino|burmese|russian|portuguese)$/i;
+function splitLangs(t){const sk=[],lg=[];String(t||"").split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>(LANGW.test(x)?lg:sk).push(x));return {skills:sk.join(", "),languages:lg.join(", ")};}
+const SUBJW=/\b(maths?|mathematics|further maths|a ?maths|e ?maths|physics|chemistry|biology|science|economics|computing|computer science|geography|history|literature|english|general paper|gp|chinese|malay|tamil|higher chinese|art|music|accounting|business|design|d&t|food and nutrition|social studies|principles of accounts|poa|project work|knowledge and inquiry|theatre studies|drama|french|german|japanese)\b/i;
+/* Subject combination from "doing H2 Maths, Physics and Computing" */
+function talkSubj(a){const m=String(a||"").match(/\b(?:doing|taking|studying|subjects?(?: are| is)?|my combination is|combination(?: is)?|combi(?: is)?)\s+(.+?)(?=[.!?](?:\s|$)|$)/i);if(!m)return "";
+  const L=m[1].split(/\s*,\s*|\s+and\s+|\s+plus\s+/i).map(x=>x.trim().replace(/^(?:also|then|the)\s+/i,"").replace(/^(h[123])\s*/i,(z,h)=>h.toUpperCase()+" ")).filter(x=>SUBJW.test(x)&&x.split(/\s+/).length<=5);
+  return L.map(x=>x.replace(/\b([a-z])/g,(z,c)=>c.toUpperCase()).replace(/\bGp\b/,"GP").replace(/\bPoa\b/,"POA").replace(/\bAnd\b/g,"and")).join(", ");}
+/* Rules for when no AI is available: who they are from the first answer, then one entry per thing said in each section's own answer */
 function talkRules(A){const j={education:[],experience:[],awards:[],leadership:[],community:[],projects:[]},a0=A[0]||"";
   const nm=a0.match(/\b(?:my name is|i am called|call me|i'm|i am|this is)\s+([a-z][a-z'-]+(?:\s+[a-z][a-z'-]+){0,2})/i);if(nm){const w=nm[1].split(/\s+/);const k=w.findIndex(x=>NOTNAME.test(x)||/\d/.test(x));const nw=(k<0?w:w.slice(0,k));if(nw.length&&!NOTNAME.test(nw[0]))j.name=tCase(nw.join(" ").toLowerCase());}
   const lv=a0.match(/\b(sec(?:ondary)?\s*(?:[1-5]|one|two|three|four|five)|j\.?c\.?\s*(?:[12]|one|two)|year\s*(?:[1-6]|one|two|three|four|five|six))\b/i);if(lv){const x=lv[1].toLowerCase().replace(/one/,"1").replace(/two/,"2").replace(/three/,"3").replace(/four/,"4").replace(/five/,"5").replace(/six/,"6").replace(/\./g,"");j.level=/^sec/.test(x)?"Secondary "+x.replace(/\D/g,""):/^jc/.test(x)?"JC"+x.replace(/\D/g,""):"Year "+x.replace(/\D/g,"");}
   const sc=a0.match(/\b(?:at|from|in|attend|attending)\s+((?:[a-z'.]+\s){0,4}?(?:school|institution|college|academy|polytechnic|secondary|high|ite|institute|jc|convent))\b/i);if(sc&&!/^(a|the)\s/i.test(sc[1]))j.school=tCase(sc[1].toLowerCase()).replace(/\bJc\b/,"JC").replace(/\bIte\b/,"ITE");
-  if(j.school)j.education.push({title:j.school,detail:j.level||"",subjects:"",grades:""});
+  const sj=talkSubj(a0);if(j.school||sj)j.education.push({title:j.school||"",detail:j.level||"",subjects:sj,grades:""});
   const kn=a0.match(/\b(?:into|interested in|like|love|enjoy|keen on|passionate about)\s+([^.,]+)/i);if(kn)j.keen=kn[1].split(/\s+/).slice(0,8).join(" ").replace(/\s+(and|but|so)$/i,"");
+  const a1=(A[1]||"").replace(/^(?:i(?:'m| am) (?:really )?into|i (?:really )?(?:like|love|enjoy)|i(?:'d| would)? (?:like|love|want) to (?:try|work in|do|go into)|i'm (?:interested|keen) (?:in|on)|i am (?:interested|keen) (?:in|on)|maybe|probably|something in)\s+/i,"").replace(/[.!?]+$/,"").trim();if(a1)j.keen=a1.split(/\s+/).slice(0,12).join(" ");
+  const a7=(A[7]||"").replace(/[.!?]+(\s|$)/g,", ").replace(/\b(?:i (?:can )?(?:use|know|speak|code in)|i'm (?:good|okay|ok|fluent) (?:at|in|with)|i am (?:good|fluent) (?:at|in|with)|a (?:bit|little) of|basic|some|also|and|plus|as well|too)\b/gi,",").split(/\s*,\s*/).map(x=>x.trim()).filter(x=>x&&x.split(/\s+/).length<=4).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+  if(a7.length){const L=splitLangs(a7.join(", "));if(L.skills)j.skills=L.skills;if(L.languages)j.languages=L.languages;}
   const chunks=t=>String(t||"").split(/(?<=[.!?])\s+|\s+\b(?:also|another thing is|besides that|apart from that)\b\s+/i).map(x=>x.trim().replace(/^[,.]\s*/,"")).filter(x=>words(x)>=3);
   const PV=/^(made|built|created|designed|wrote|started|coded|programmed|filmed|drew|painted|organised|organized|ran|led|taught|tutored|volunteered|helped|did|won|worked|served|set up|planned|taught|trained|played|performed|joined|took part|represented|packed|cooked|sold|tested|fixed)\b/i;
   const ent=(x,sec)=>{let d=x.replace(/^(?:also|and|so|then|plus)\s+/i,"").trim();const t0=d.toLowerCase();let title="";
@@ -1967,30 +2030,48 @@ function talkRules(A){const j={education:[],experience:[],awards:[],leadership:[
     else if(made&&sec==="projects")title=tCase(made[1]);
     else title=d.split(/\s+/).slice(0,6).join(" ").replace(/[.,]$/,"")+"…";
     d=d.replace(/^I\s+(?=(?:\w+ed|made|built|ran|led|taught|wrote|won|did|drew|took|set up|sold|gave|held|got|went|became|began)\b)/,"");d=d.charAt(0).toUpperCase()+d.slice(1);return {title,detail:d};};
-  chunks(A[1]).forEach(x=>j.projects.push(ent(x,"projects")));
-  chunks(A[2]).forEach(x=>(/\b(volunteer\w*|community|charity|via|cip|elderly|food bank|donat\w*|clean[- ]?up)\b/i.test(x)?j.community:/\b(won|win|award\w*|medal|prize|competition|olympiad|finalist|gold|silver|bronze|programme|scholarship|selected)\b/i.test(x)?j.awards:j.leadership).push(ent(x,"x")));
-  chunks(A[3]).forEach(x=>j.experience.push(ent(x,"experience")));return j;}
-async function talkSort(){talkStop();const A=(S.ob.talk||[]).map(cleanSpeech),src=A.join(" "),m=$("#talkMsg");if(!src.trim()){toast("Say or type an answer first");return;}
-  const b=$("[data-act=talkSort]");if(b){b.disabled=true;b.textContent="Sorting…";}if(m)m.textContent=ai()?"Sorting your answers into your profile. This can take up to a minute…":"";
+  TALKQ.forEach((q,i)=>{if(i>1&&LISTS.includes(q.s))chunks(A[i]).forEach(x=>j[q.s].push(ent(x,q.s)));});return j;}
+/* AI entries go back to the section whose answer they came from (the answer sharing most of their words) */
+const GSTOP=/^(that|this|with|from|every|they|them|their|there|then|than|when|what|which|about|have|were|been|also|like|some|into|your|just|really|very|week|weekly|month|year|people|made|did|was|and|the|for)$/;
+function talkGuard(j,A){const wd=x=>new Set((String(x||"").toLowerCase().match(/\d+|[a-z]{4,}/g)||[]).filter(w=>!GSTOP.test(w))),W={};TALKQ.forEach((q,i)=>{if(i>1&&LISTS.includes(q.s))W[q.s]=wd(A[i]);});
+  const ov=(e,k)=>{if(!W[k]||!W[k].size)return 0;return [...wd(e.title+" "+e.detail)].filter(w=>W[k].has(w)).length;};let moved=0;
+  Object.keys(W).concat(LISTS.filter(k=>k!=="education"&&!W[k])).forEach(k=>{j[k]=(j[k]||[]).filter(e=>{const own=ov(e,k);if(own>=2)return true;let bk="",bn=Math.max(1,own);Object.keys(W).forEach(x=>{if(x!==k){const n=ov(e,x);if(n>bn){bn=n;bk=x;}}});if(!bk)return true;(j[bk]=j[bk]||[]).push(e);moved++;return false;});});return moved;}
+async function talkSort(){talkStop();const o=S.ob,only=o.only!=null&&o.only!==""?+o.only:-1,A=TALKQ.map((q,i)=>only<0?cleanSpeech(o.talk[i]):i===only?cleanSpeech(o.more):""),src=A.join(" "),m=$("#talkMsg");if(!src.trim()){toast("Say or type an answer first");return;}
+  const b=$("[data-act=talkSort]");if(b){b.disabled=true;b.textContent=only<0?"Sorting…":"Adding…";}if(m)m.textContent=ai()?"Sorting your answers into your profile. This can take up to a minute…":"";
   let j=null,how="rules";
-  if(ai()){j=checkSorted(pJSON(await aiRun("sort_talk",TALK_PROMPT,{answers:TALKQ.map((q,i)=>({question:q.q,answer:A[i]})).filter(x=>x.answer)})),src);
-    if(!j&&momen&&!sample){const head=`${A[0]}\n\nPROJECTS\n${A[1]}\n\nLEADERSHIP, COMMUNITY SERVICE AND ACHIEVEMENTS\n${A[2]}\n\nWORK EXPERIENCE\n${A[3]}`;j=checkSorted(pJSON(await momenTask("sort_cv",head,true)),src);}
-    if(j)how="ai";}
-  const R=talkRules(A);if(!j)j=R;else ["name","school","level","keen"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});if(j!==R)LISTS.forEach(k=>{if(!j[k].length&&R[k].length)j[k]=R[k];});S.ob.cut=j.cut||0;delete j.cut;
-  const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;delete j.statement;delete j.objective;if(j.school)j.school=schoolCanon(j.school);(j.education||[]).forEach(e=>{if(e&&e.title)e.title=schoolCanon(e.title);});
-  RANKED.forEach(k=>(j[k]||[]).forEach(e=>{if(e){e.title=digitNums(e.title);e.detail=digitNums(e.detail);}}));const n=mergeImport(j);S.ob.from="talk";S.ob.how=how;S.ob.chk={};S.ob.path="review";retrain();save();render();window.scrollTo(0,0);
-  toast(n?"Sorted "+n+" item"+(n>1?"s":"")+" into your profile":"Nothing new to add. Boxes you'd already filled were left alone.");if(n)afterImport();}
+  if(ai()){j=checkSorted(pJSON(await aiRun("sort_talk",TALK_PROMPT,{answers:TALKQ.map((q,i)=>({question:q.l+": "+q.q,answer:A[i]})).filter(x=>x.answer)})),src);
+    if(!j&&momen&&!sample){const head=TALKQ.map((q,i)=>A[i]?(i?q.l.toUpperCase()+"\n":"")+A[i]:"").filter(Boolean).join("\n\n");j=checkSorted(pJSON(await momenTask("sort_cv",head,true)),src);}
+    if(j){how="ai";talkGuard(j,A);}}
+  const R=talkRules(A);if(!j)j=R;else ["name","school","level","keen"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});if(j!==R)LISTS.forEach(k=>{j[k]=j[k]||[];if(!j[k].length&&R[k].length)j[k]=R[k];
+    /* an AI title that added words was swapped for the detail's opening ("Built a Telegram bot…"): use the rule sorter's title for the same entry instead */
+    const wd=x=>new Set(String(x||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]);j[k].forEach(e=>{if(!/…$/.test(e.title||""))return;const W=wd(e.detail);let best=null,bn=2;R[k].forEach(r=>{if(/…$/.test(r.title))return;const n=[...wd(r.detail)].filter(w=>W.has(w)).length;if(n>bn){bn=n;best=r;}});if(best)e.title=best.title;});});
+  /* subjects: the AI's, else the rules'; languages said under Skills go to their own box */
+  if(j!==R&&R.education[0]&&R.education[0].subjects){const e=j.education[0];if(e&&!String(e.subjects||"").trim())e.subjects=R.education[0].subjects;else if(!e)j.education=R.education;}
+  if(j.skills){const L=splitLangs(j.skills);j.skills=L.skills;if(L.languages)j.languages=[j.languages,L.languages].filter(Boolean).join(", ");}if(j!==R&&!j.languages&&R.languages)j.languages=R.languages;
+  const cut=j.cut||0;delete j.cut;const p=P();if(j.keen&&!p.keen.trim())p.keen=j.keen;
+  /* what they said they're into also picks up to 3 areas, if they haven't tapped any */
+  if(!p.interests.length&&p.keen.trim()){const kt=p.keen.toLowerCase();p.interests=INDK.map(k=>[k,kwHits(kt,k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);}delete j.statement;delete j.objective;
+  if(j.school)j.school=schoolCanon(j.school);(j.education||[]).forEach(e=>{if(e&&e.title)e.title=schoolCanon(e.title);});RANKED.forEach(k=>(j[k]||[]).forEach(e=>{if(e){e.title=digitNums(e.title);e.detail=digitNums(e.detail);}}));
+  let ns=0;["skills","languages"].forEach(k=>{if(!j[k]||!p[k].trim())return;const H=p[k].toLowerCase().split(/\s*[,;]\s*/),N=String(j[k]).split(/\s*,\s*/).filter(x=>x&&!H.includes(x.toLowerCase()));if(N.length){p[k]=p[k].trim().replace(/[,;]\s*$/,"")+", "+N.join(", ");ns+=N.length;}delete j[k];});
+  const had=new Set(LISTS.flatMap(k=>p[k].map(e=>e.id))),n=mergeImport(j)+ns;
+  if(only<0){o.cut=cut;o.fresh=[];o.chk={};o.how=how;}else{o.cut=(o.cut||0)+cut;o.fresh=LISTS.flatMap(k=>p[k].filter(e=>!had.has(e.id)).map(e=>e.id));if(how==="ai")o.how="ai";o.talk[only]=[o.talk[only],o.more].filter(x=>(x||"").trim()).join(" ");o.more="";o.only="";if(n)delete o.chk[TALKQ[only].s];}
+  o.from="talk";o.path="review";retrain();save();render();window.scrollTo(0,0);
+  toast(n?(only<0?"Sorted ":"Added ")+n+" item"+(n>1?"s":"")+" to your profile":"Nothing new to add. Boxes you'd already filled were left alone.");if(n)afterImport();}
 
 function subOpts(fld,cur){if(fld==="gov")return Object.keys(GK).map(k=>{const m=COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length;return `<option value="g:${k}"${cur==="g:"+k?" selected":""}>${GK[k]} (${m})</option>`;}).join("");const n=k=>COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1&&inField(c,fld)).length,o=k=>{const m=n(k);return m||k===cur?`<option value="${k}"${cur===k?" selected":""}>${IND[k]} (${m})</option>`:"";};
   return FK.includes(fld)?FIELD[fld].k.map(o).join(""):FK.map(f=>{const x=FIELD[f].k.map(o).join("");return x?`<optgroup label="${FIELD[f].l}">${x}</optgroup>`:"";}).join("");}
 function listed(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
-  return COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a));}
+  return balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));}
+/* The balance as a share of the list: each organisation is there mainly for the student's interests or mainly for their CV
+   (whichever signal is stronger); going down the ranking, take from whichever group is below its share (balW()), best first */
+function balMix(L){if(!(HAVE.i&&HAVE.c))return L;const w=balW(),A=[],B=[];L.forEach(c=>((INT[c.id]||0)>(CVF[c.id]||0)?A:B).push(c));if(!A.length||!B.length)return L;
+  const out=[];let a=0,b=0;while(a<A.length||b<B.length){if(b>=B.length||(a<A.length&&a<=w*(out.length+1)-.5&&(a+b===0?w>=.5:a/(a+b)<w)))out.push(A[a++]);else out.push(B[b++]);}return out;}
 /* Equal scores: SMEs and startups first, then a shuffle that is stable for this student, so lists don't run A to Z */
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)/4294967296;};
 function tieB(c){return (c.type==="M"||c.type==="S"?1:0)+hsh(c.id+"|"+(P().name||""));}
 function whyLine(c){const p=P(),txt=profileText(),hits=kwList(txt,c.ind).slice(0,3),bestE=["projects","experience","awards","leadership","community"].flatMap(k=>(p[k]||[]).filter(e=>(e.title||"").trim()).map(e=>({e,k,h:2*kwHits(e.title.toLowerCase(),c.ind)+kwHits((e.detail||"").toLowerCase(),c.ind)}))).sort((a,b)=>b.h-a.h)[0];
   const ent=bestE&&bestE.h>=2?` Your ${({projects:"project",experience:"experience",awards:"programme",leadership:"role",community:"community work"})[bestE.k]} “${bestE.e.title.trim()}” fits it.`:hits.length?` Your profile mentions ${hits.join(", ")}.`:"";
-  if(p.interests.includes(c.ind))return "Matches your interest in "+indL(c.ind)+"."+ent;if(fieldHit(c))return "In "+FIELD[subField(c.ind)].l.toLowerCase()+", close to your interests."+ent;if((AFF[c.ind]||0)>=.5)return "Your CV points to "+indL(c.ind)+"."+ent;if(ent)return ent.trim();if((LIKE[c.id]||0)>.6)return "Similar to organisations you picked.";return "";}
+  if(p.interests.includes(c.ind))return "Matches your interest in "+indL(c.ind)+"."+ent;if((IAFF[c.ind]||0)>=.5)return "Fits what you said you're into ("+P().keen.trim().split(/\s+/).slice(0,6).join(" ")+")."+ent;if(fieldHit(c))return "In "+FIELD[subField(c.ind)].l.toLowerCase()+", close to your interests."+ent;if((AFF[c.ind]||0)>=.5)return "Your CV points to "+indL(c.ind)+"."+ent;if(ent)return ent.trim();if((LIKE[c.id]||0)>.6)return "Similar to organisations you picked.";return "";}
 /* Top n from the current ranking, mixed by size: about 70% SMEs and startups, 15% larger companies (large or SGX-listed), 15% others (government, unsized). Short groups are filled from the next best, small first. */
 function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"SM".includes(x.type)?"sm":"LX".includes(x.type)?"lg":"ot",q={sm:Math.round(n*.7),lg:Math.round(n*.15)};q.ot=n-q.sm-q.lg;
   const by={sm:[],lg:[],ot:[]};pool.forEach(x=>by[g(x)].push(x));const pick=[];for(const k of ["sm","lg","ot"])pick.push(...by[k].slice(0,q[k]));
@@ -1998,7 +2079,7 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"S
   const rank=new Map(pool.map((x,i)=>[x.id,i]));pick.sort((a,b)=>rank.get(a.id)-rank.get(b.id));const c=k=>pick.filter(x=>g(x)===k).length;return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot")};}
 /* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
 const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
-function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
+function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
 const FITL=["","Good fit","Strong fit"];
 function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));if(!add.length&&!rem.length)return 0;
   const u={add,rem,fbSet:[],fbDel:[]};add.forEach(id=>{S.list.push(id);app(id);if(hand&&S.fb[id]!==1){S.fb[id]=1;u.fbSet.push(id);}});
@@ -2065,6 +2146,7 @@ return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"
 <div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
 <div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
 <label><span class="lab">${fld==="gov"?"Kind":"Subcategory"}</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></label>
+${HAVE.i&&HAVE.c?`<div class="cf-rank"><span class="lab">Rank by</span><div class="seg" role="group" aria-label="Rank by">${BAL.map(([v,l])=>`<button class="${Math.abs(balW()-v)<.01?"on":""}" data-act="bal" data-v="${v}" aria-pressed="${Math.abs(balW()-v)<.01}">${l}</button>`).join("")}</div><span class="note" style="display:block;margin-top:6px">${balW()>.6?"Mostly your interests, with your CV as a tiebreak.":balW()<.4?"Mostly what your CV shows, with your interests as a tiebreak.":"Your interests and your CV count equally."}</span></div>`:`<p class="note">${HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""}</p>`}
 ${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
 <span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
 ${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
@@ -2305,7 +2387,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
   if(t.dataset.bind){P()[t.dataset.bind]=t.value;save();scoreDirty=true;const h=LINKS.includes(t.dataset.bind)&&$("#lh-"+t.dataset.bind);if(h){const m=linkBad(t.dataset.bind,t.value);h.textContent=m;h.hidden=!m;}
     const HF={statement:stHint,skills:skHint,soft:sfHint}[t.dataset.bind],hh=HF&&$("#h-"+t.dataset.bind);if(hh){const m=HF(t.value);hh.innerHTML=m?"<b>Tip:</b> "+esc(m):"";hh.hidden=!m;}pvSoon();}
   else if(t.dataset.vo){VO.t=t.value;const b=$("[data-act=voSort]");if(b)b.disabled=words(VO.t)<3;}
-  else if(t.dataset.talk!=null){S.ob.talk[+t.dataset.talk]=t.value;save();}
+  else if(t.dataset.talk!=null){if(t.dataset.talk==="m")S.ob.more=t.value;else S.ob.talk[+t.dataset.talk]=t.value;save();const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=!(t.dataset.talk==="m"?t.value.trim():S.ob.talk.some(x=>(x||"").trim()));}
   else if(t.dataset.ent){const [k,id,f]=t.dataset.ent.split(".");const en=P()[k].find(x=>x.id===id);if(en){en[f]=t.value;save();scoreDirty=true;const h=$("#h-"+id);if(h&&!coachOf(en)){const m=entHint(k,en),v=hushed(en,m)?"":m;h.innerHTML=tipHTML(id,v);h.hidden=!v;}pvSoon();}}
   else if(t.dataset.bapp){const [id,f]=t.dataset.bapp.split(".");const A=app(id);A[f]=t.value;if(f!=="to")A.mailOk=false;save();}
   else if(t.dataset.shared){S.shared=t.value;S.list.forEach(id=>{const A=app(id);if(!A.why.trim())A.mailOk=false;});save();}
@@ -2352,9 +2434,10 @@ function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,s
   return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
+    case "bal":S.filt.bal=+d.v;S.filt.n=12;retrain();break;
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
-    case "obGo":talkStop();S.ob.path=d.p;S.ob.paste=!!d.paste;S.open="";if(d.p==="steps"){S.ob.step=S.ob.done?1:(S.ob.step||1);obEnter(S.ob.step);}if(d.p==="talk")S.ob.ti=0;save();render();window.scrollTo(0,0);if(d.paste){const x=$("#paste");if(x)x.focus();}return;
+    case "obGo":talkStop();S.ob.path=d.p;S.ob.paste=!!d.paste;S.open="";if(d.p==="steps"){S.ob.step=S.ob.done?1:(S.ob.step||1);obEnter(S.ob.step);}if(d.p==="talk"){S.ob.ti=0;S.ob.only="";}save();render();window.scrollTo(0,0);if(d.paste){const x=$("#paste");if(x)x.focus();}return;
     case "obSkip":S.ob.done=true;S.ob.path="";break;
     case "obReset":talkStop();S.ob.path="";S.ob.done=false;S.open="";save();render();window.scrollTo(0,0);return;
     case "obNext":S.ob.step=Math.min(6,(S.ob.step||1)+1);obEnter(S.ob.step);save();render();window.scrollTo(0,0);return;
@@ -2367,7 +2450,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       else{L.push({id:uid(),title:"",detail:"",k:d.k});S.ob.kinds[d.k]=1;}break;}
     case "skAdd1":{const p=P();if(d.t&&!toolRe(d.t).test(p.skills))p.skills=[p.skills.trim().replace(/,$/,""),d.t].filter(Boolean).join(", ");scoreDirty=true;break;}
     case "sdEdit":{if(S.stDraft){P().statement=S.stDraft.t;S.stDraft=null;scoreDirty=true;}save();render();const x=$("textarea[data-bind=statement]");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);}return;}
-    case "talkMic":if(TALK.on){talkStop();micHelp("");}else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.ti||0);}return;
+    case "talkMic":if(TALK.on){talkStop();micHelp("");}else{const m=$("#talkMsg");if(m)m.textContent="";talkStart(S.ob.only!=null&&S.ob.only!==""?"m":S.ob.ti||0);}return;
+    case "talkGo":talkStop();S.ob.ti=Math.max(0,Math.min(TQN-1,+d.i));break;
+    case "talkMore":talkStop();S.ob.only=String(tq(d.s));S.ob.more="";S.ob.path="talk";save();render();window.scrollTo(0,0);setTimeout(()=>{const t=$("#talkTx");if(t&&!SR)t.focus();},30);return;
+    case "talkBack":talkStop();S.ob.only="";S.ob.more="";S.ob.path="review";break;
   case"talkReload":location.reload();return;
   case"fixUndo":{const i=+d.i,n=+d.n,F=(S.ob.fx||{})[i]||[],f=F[n];if(f){const a=S.ob.talk;a[i]=(a[i]||"").replace(f[1],f[0]);F.splice(n,1);S.ob.nofix=S.ob.nofix||{};S.ob.nofix[f[0].toLowerCase()]=1;save();const ta=$("#talkTx");if(ta){ta.value=a[i];grow(ta);}const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}return;}
   case"voOpen":if(TALK.on)talkStop();MIC.h="";Object.assign(VO,{s:d.s,step:"rec",t:"",ids:[],how:""});render();setTimeout(()=>{const ta=$("#talkTx");if(ta&&!SR)ta.focus();},30);return;
@@ -2375,7 +2461,6 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
   case"voSort":await voSort();return;
   case"voMore":Object.assign(VO,{step:"rec",t:"",ids:[],how:""});MIC.h="";render();return;
   case"voClose":talkStop();MIC.h="";VO.s=null;save();render();return;
-    case "talkGo":talkStop();S.ob.ti=Math.max(0,Math.min(3,+d.i));break;
     case "talkSort":await talkSort();return;
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
     case "rvDone":S.ob.done=true;S.ob.path="";S.open="";save();render();window.scrollTo(0,0);return;
