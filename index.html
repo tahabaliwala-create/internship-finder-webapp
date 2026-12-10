@@ -1321,7 +1321,15 @@ function draft(c){
 function resHelp(c){const q=encodeURIComponent(c.name.replace(/\s*\(.*?\)/g,""));return `<div class="resbox"><b>Write to a scientist, not the general inbox.</b> Research internships are usually offered by individual scientists and professors, so a general email to ${esc(c.name)} rarely gets an answer.<ol><li>Find its research groups or "People" pages (<a href="https://www.google.com/search?q=${q}+research+groups+people" target="_blank" rel="noopener">search</a>).</li><li>Pick one scientist whose work you understand, and read the summary of one recent paper or project (<a href="https://scholar.google.com/scholar?q=${q}+Singapore" target="_blank" rel="noopener">Google Scholar</a>).</li><li>Email them at the address on their own staff page, and say which work interested you and why.</li></ol>Paste their name and email here. We never guess addresses.</div>`;}
 function ensureDraft(c){const A=app(c.id);if(!A.edited){const d=draft(c);A.subject=d.subject;A.body=d.body;}return A;}
 function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.linkedin,p.github,p.site,p.dates,p.programme,c.name,about(c)].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
-function followUp(l){const p=P();return `Dear ${l.toName||"Hiring Team"},\n\nI wrote on ${fmtD(l.date)} to ask about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. My resume is attached again for convenience.\n\nThank you for your time.\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`;}
+/* Follow-ups: day 4 and day 7 after sending (FU_DAYS), each at least 3 days after the one before, only while the row is
+   still Waiting and the email didn't bounce. n = which follow-up (0 first, 1 last). The first one re-attaches the CV. */
+const FU_DAYS=[4,7];
+function followUp(l,n){const p=P(),sig=`\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`,to=`Dear ${l.toName||"Hiring Team"},\n\n`;n=n==null?fuNext(l)?fuNext(l).k:0:n;
+  return n?`${to}I am writing once more about my email of ${fmtD(l.date)} on a short internship with ${l.name}. If someone else would be the right person to ask, I would be grateful if you could let me know.\n\nThank you for your time, and I hope to hear from you.${sig}`
+  :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV again in case it is useful.\n\nThank you for your time.${sig}`;}
+function fuNext(l){if(!l||l.status!=="Waiting"||l.bounce)return null;const f=l.fu||[],k=f.length;if(k>=FU_DAYS.length)return null;
+  const at=Math.max(new Date(l.date).getTime()+FU_DAYS[k]*864e5,k?new Date(f[k-1].at).getTime()+3*864e5:0);return {k,at,due:Date.now()>=at};}
+const fuSubj=l=>{const s=l.subj||(S.apps[l.id]||{}).subject||"Internship enquiry";return /^re:/i.test(s)?s:"Re: "+s;};
 
 /* ============ pdf ============ */
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
@@ -2454,7 +2462,7 @@ ${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">T
   <p>${w} words, in the layout of your sample email.</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
-  <p>A follow-up note is saved for a week after you send.</p>
+  <p>Follow-ups are written for you on day ${FU_DAYS[0]} and day ${FU_DAYS[1]} after you send. They wait in your tracker.</p>
 </div>
 <div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>Approve draft</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from my profile</button>`:""}</div>
 ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
@@ -2492,7 +2500,7 @@ const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
    "Delete my data". Nothing is sent without a press on Send. The daily cap (DAY_CAP) and total cap (TOTAL_CAP) still apply. Setup: docs/gmail-setup.md. */
 const GMAIL_CLIENT_ID="1004374665541-b05665egnpt4vndaauigjpkj42nd16cq.apps.googleusercontent.com";
-const GM={tok:"",exp:0,busy:false,ask:false,err:""};
+const GM={tok:"",exp:0,busy:false,ask:false,err:"",rtok:"",rexp:0,rAt:0,chk:false,fq:-1};
 const gmOn=()=>!!GMAIL_CLIENT_ID&&!GM.err;
 const gmLive=()=>GM.tok&&Date.now()<GM.exp;
 let gmTC=null;
@@ -2507,18 +2515,72 @@ const wrap76=s=>s.replace(/.{1,76}/g,"$&\r\n").trim();
 const mHdr=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+b64u(s)+"?=";
 async function blob64(b){const a=new Uint8Array(await b.arrayBuffer());let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s);}
 const okAddr=a=>/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a);
-/* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message. */
+/* Builds a MIME message. o = {to, subject, body, pdf (base64 or ""), fn, msgId, reply (Message-ID it answers)}. Our own
+   Message-ID is set so a follow-up can point at it (In-Reply-To / References); Gmail may swap it for its own, and when the
+   optional reply check is on, gmCheck() reads the real one. */
+const gmMid=()=>`<if.${Date.now().toString(36)}.${uid()}${uid()}@${(location.hostname||"internship-finder.local").replace(/[^a-z0-9.-]/gi,"")||"internship-finder.local"}>`;
+function gmRaw(o){const bd="if"+uid()+uid(),h=[`To: ${o.to}`,`Subject: ${mHdr(o.subject.replace(/[\r\n]+/g," "))}`,`Message-ID: ${o.msgId}`];
+  if(o.reply)h.push(`In-Reply-To: ${o.reply}`,`References: ${o.reply}`);
+  const parts=[`--${bd}`,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",wrap76(b64u(o.body))];
+  if(o.pdf)parts.push(`--${bd}`,`Content-Type: application/pdf; name="${o.fn}"`,`Content-Disposition: attachment; filename="${o.fn}"`,"Content-Transfer-Encoding: base64","",wrap76(o.pdf));
+  return [...h,"MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${bd}"`,"",...parts,`--${bd}--`,""].join("\r\n");}
+/* Posts it (into threadId when given). Returns {id, threadId} or {err}. */
+async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};if(threadId)body.threadId=threadId;
+  let r;try{r=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+GM.tok,"Content-Type":"application/json"},body:JSON.stringify(body)});}catch(e){return {err:"Couldn't reach Gmail. Check your connection."};}
+  if(r.status===401){GM.tok="";return {err:"Your Gmail connection ran out. Press Send again to reconnect."};}
+  if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return {err:"Gmail didn't send it"+(m?": "+m:".")};}
+  try{const j=await r.json();return {id:j.id||"",threadId:j.threadId||""};}catch(_){return {id:"",threadId:""};}}
+const gmFn=()=>((P().name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,"");
+/* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message.
+   The tracker row keeps Gmail's message and conversation ids (gid, tid) and our Message-ID (mid) for follow-ups. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
   if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
   if(!okAddr(to))return "That contact doesn't look like an email address.";if(capMsg())return capMsg();
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
   let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
-  const p=P(),fn=((p.name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,""),bd="if"+uid()+uid();
-  const raw=[`To: ${to}`,`Subject: ${mHdr(A.subject.replace(/[\r\n]+/g," "))}`,"MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${bd}"`,"",`--${bd}`,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",wrap76(b64u(A.body)),`--${bd}`,`Content-Type: application/pdf; name="${fn}"`,`Content-Disposition: attachment; filename="${fn}"`,"Content-Transfer-Encoding: base64","",wrap76(pdf),`--${bd}--`,""].join("\r\n");
-  let r;try{r=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+GM.tok,"Content-Type":"application/json"},body:JSON.stringify({raw:btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})});}catch(e){return "Couldn't reach Gmail. Check your connection.";}
-  if(r.status===401){GM.tok="";return "Your Gmail connection ran out. Press Send again to reconnect.";}
-  if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return "Gmail didn't send it"+(m?": "+m:".");}
-  S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:cvLabel(c),status:"Waiting",to,toName:A.toName,via:"gmail"});S.list=S.list.filter(i=>i!==c.id);if(S.sel===c.id)S.sel="";save();return "";}
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:A.subject,body:A.body,pdf,fn:gmFn(),msgId:mid}));if(r.err)return r.err;
+  S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:cvLabel(c),status:"Waiting",to,toName:A.toName,via:"gmail",subj:A.subject,gid:r.id,tid:r.threadId,mid});S.list=S.list.filter(i=>i!==c.id);if(S.sel===c.id)S.sel="";save();return "";}
+/* Sends follow-up number fuNext(l).k as a reply in the same Gmail conversation. The first one re-attaches the saved CV
+   when the organisation is still listed. With the reply check on, it looks at the conversation first and stops if they
+   replied. Returns "" or an error message. */
+async function gmFollow(l){const nx=fuNext(l);if(!nx)return "No follow-up is due for this one.";const to=(l.to||"").trim().replace(/[\r\n]/g,"");
+  if(!okAddr(to))return "This row has no email address to follow up with.";
+  if(gmRLive()){await gmCheckOne(l);if(!fuNext(l))return l.bounce?"That email didn't arrive, so no follow-up was sent. Check the address.":"They've replied, so no follow-up was sent. Have a look in Gmail.";}
+  if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
+  let pdf="";const c=co(l.id);if(!nx.k&&c){try{pdf=await blob64(await cvPDF(c));}catch(_){pdf="";}}
+  const body=!nx.k&&!pdf?followUp(l,0).replace(" I have attached my CV again in case it is useful.",""):followUp(l,nx.k);
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:fuSubj(l),body,pdf,fn:gmFn(),msgId:mid,reply:l.mid}),l.tid);if(r.err)return r.err;
+  (l.fu=l.fu||[]).push({at:new Date().toISOString(),via:"gmail",gid:r.id,mid});if(r.threadId&&!l.tid)l.tid=r.threadId;save();return "";}
+/* ---- Optional reply check (GMAIL_READ). Off by default: gmail.metadata is a restricted Google scope, so turn it on only
+   once the Google project is verified for it, or for listed test users. It asks separately, only when the student presses
+   "Check for replies", and reads only the From and Message-ID headers of the conversations this app sent (never the text
+   of any email). The token stays in memory. Replies set Waiting rows to Replied; an answer from mailer-daemon / postmaster
+   marks the row as not delivered. */
+const GMAIL_READ=false,GM_META="https://www.googleapis.com/auth/gmail.metadata";
+let gmRC=null;const gmRLive=()=>GMAIL_READ&&GM.rtok&&Date.now()<GM.rexp;
+function gmRConnect(){return new Promise(async(ok,no)=>{await gmLoad();if(!window.google||!google.accounts||!google.accounts.oauth2)return no(new Error(GM.err||"Google sign-in is not available."));
+  if(!gmRC)gmRC=google.accounts.oauth2.initTokenClient({client_id:GMAIL_CLIENT_ID,scope:GM_META,callback:()=>{}});
+  gmRC.callback=r=>{if(r.error)return no(new Error(r.error==="access_denied"?"You didn't allow it, so replies are still marked by you.":"Google said: "+r.error));if(!google.accounts.oauth2.hasGrantedAllScopes(r,GM_META))return no(new Error("Tick the box that lets the app see who replied."));GM.rtok=r.access_token;GM.rexp=Date.now()+(+r.expires_in||3600)*1000-60000;ok();};
+  gmRC.error_callback=e=>no(new Error(e&&e.type==="popup_closed"?"The Google window was closed.":"The Google window was blocked. Allow pop-ups for this page."));
+  gmRC.requestAccessToken({prompt:GM.rtok?"":"consent"});});}
+const addrOf=h=>{const m=String(h||"").match(/<([^>]+)>/);return (m?m[1]:String(h||"")).trim().toLowerCase();};
+async function gmCheckOne(l){if(!l.tid||!gmRLive())return false;let r;
+  try{r=await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(l.tid)}?format=metadata&metadataHeaders=From&metadataHeaders=Message-ID`,{headers:{Authorization:"Bearer "+GM.rtok}});}catch(_){return false;}
+  if(r.status===401){GM.rtok="";return false;}if(!r.ok)return false;let j;try{j=await r.json();}catch(_){return false;}
+  const ms=(j.messages||[]).map(m=>{const h={};(m.payload&&m.payload.headers||[]).forEach(x=>h[x.name.toLowerCase()]=x.value);return {id:m.id,from:addrOf(h.from),mid:h["message-id"]||"",at:+m.internalDate||0};});
+  if(!ms.length)return false;const me=(ms.find(m=>m.id===l.gid)||ms[0]).from,first=ms.find(m=>m.id===l.gid);if(first&&first.mid)l.mid=first.mid;
+  (l.fu||[]).forEach(f=>{const x=ms.find(m=>m.id===f.gid);if(x&&x.mid)f.mid=x.mid;});
+  let ch=false;const theirs=ms.filter(m=>m.from&&m.from!==me);
+  if(theirs.some(m=>/mailer-daemon|postmaster/.test(m.from))&&!l.bounce){l.bounce=true;ch=true;}
+  const rep=theirs.find(m=>!/mailer-daemon|postmaster/.test(m.from));
+  if(rep&&l.status==="Waiting"){l.status="Replied";l.rAt=new Date(rep.at||Date.now()).toISOString();l.auto=1;ch=true;}
+  l.chk=new Date().toISOString();return ch;}
+async function gmCheck(){if(GM.chk)return 0;GM.chk=true;let n=0;try{for(const l of S.log)if(l.tid&&(l.status==="Waiting"||!l.chk)&&!l.bounce){if(await gmCheckOne(l))n++;}}finally{GM.chk=false;GM.rAt=Date.now();}save();return n;}
+/* Links into the student's Gmail: the conversation when the app sent it, else a search for mail to or from that address.
+   authuser picks the account they signed in to Drive with, when known. */
+const gmAU=()=>{const e=(GD&&GD.email)||gdMeta().e;return e?"?authuser="+encodeURIComponent(e):"";};
+const gmThread=l=>l.tid?`https://mail.google.com/mail/u/0/${gmAU()}#all/${encodeURIComponent(l.tid)}`:l.to?`https://mail.google.com/mail/u/0/${gmAU()}#search/${encodeURIComponent(`from:${l.to} OR to:${l.to}`)}`:"";
+const fuURL=l=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(l.to||"")}&su=${encodeURIComponent(fuSubj(l))}&body=${encodeURIComponent(followUp(l))}`;
 const gmBox=()=>gmOn()?`<p class="note" style="margin-top:8px">${gmLive()?`Gmail connected for this visit. <button class="link" data-act="gOff">Disconnect</button>`:`Sends from your own Gmail with your CV attached as a PDF. The first time, Google asks you to allow it.`}</p>`:"";
 const gmailURL=A=>`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 V.cvs=()=>{const ks=savedCVs();if(!ks.length)return `<h1>No saved CVs yet.</h1><p class="sub">When you approve a CV it's saved here, sorted by field, and reused for every organisation of the same kind and industry. You never have to make it again.</p><p style="margin-top:24px"><a class="btn" href="#companies">Choose organisations</a></p>`;
@@ -2558,14 +2620,33 @@ ${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style=
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
 ${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready${S.log.length+left>=TOTAL_CAP?`, but that reaches the limit of ${TOTAL_CAP} in total`:" for tomorrow"}.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
-V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got and a reminder a week later.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
-const due=l=>l.status==="Waiting"&&Date.now()-new Date(l.date)>=7*864e5,nd=L.filter(due).length;
-return `<h1>${numw(L.length)} sent. ${nd?numw(nd)+(nd===1?" needs":" need")+" a nudge.":"None need a nudge yet."}</h1><p class="sub">A week after sending you get a reminder here, with a follow-up already written.</p>${(()=>{const ks=[...new Set(L.map(l=>co(l.id)).filter(Boolean).map(cvKey))].map(k=>({k,st:cvStats(k)})).filter(x=>x.st.sent).sort((a,b)=>b.st.sent-a.st.sent);return L.length>=5&&ks.length?`<div class="bgrp" style="margin-top:18px"><b>How each CV is doing</b>${ks.map(x=>`<p class="note" style="margin-top:4px">${esc(cvLabel(cvEx(x.k)||co(S.log.find(l=>co(l.id)&&cvKey(co(l.id))===x.k).id)))}: ${statLine(x.st)}</p>`).join("")}<p class="note" style="margin-top:6px">Few sends tell you little. Keep statuses up to date and this gets more useful.</p></div>`:"";})()}
+/* Tracker. Follow-ups are due on day 4 and day 7 (fuNext). Rows sent from the app link to their Gmail conversation and
+   send follow-ups into it; others link to a Gmail search for that address. Stats come from the statuses (and, with the
+   optional reply check, from Gmail). */
+function trkStats(L){const heard=L.filter(l=>l.status!=="Waiting"),fuN=L.reduce((n,l)=>n+(l.fu||[]).filter(f=>!f.skip).length,0),
+  afterFu=heard.filter(l=>l.rAt&&(l.fu||[]).some(f=>!f.skip&&f.at<l.rAt)).length,days=heard.filter(l=>l.rAt).map(l=>(new Date(l.rAt)-new Date(l.date))/864e5).filter(d=>d>=0);
+  return {sent:L.length,heard:heard.length,fuN,afterFu,days:days.length?Math.round(days.reduce((a,b)=>a+b,0)/days.length):null,bounce:L.filter(l=>l.bounce).length};}
+V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got, a link to the conversation in Gmail and a follow-up ready on day ${FU_DAYS[0]} and day ${FU_DAYS[1]}.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
+if(GMAIL_READ&&gmRLive()&&!GM.chk&&Date.now()-GM.rAt>3e5)gmCheck().then(n=>{if(n){toast(`${n} update${n>1?"s":""} from Gmail.`);render();}});
+const nd=L.filter(l=>{const x=fuNext(l);return x&&x.due;}).length,st=trkStats(L),pct=n=>Math.round(100*n/Math.max(1,st.sent))+"%";
+const box=(n,t)=>`<div class="bgrp" style="flex:1 1 130px;margin:0"><b style="font-size:22px">${n}</b><p class="note" style="margin-top:2px">${t}</p></div>`;
+const act=(l,i)=>{const nx=fuNext(l),g=gmThread(l);
+  if(l.bounce)return `<span class="chipbad">Didn't arrive</span> <button class="link m" data-act="bncNo" data-i="${i}">It did arrive</button>`;
+  if(!nx)return l.status==="Waiting"&&(l.fu||[]).length?`<span class="note">Followed up. Wait for them now.</span>`:"";
+  if(!nx.due)return `<span class="note">Follow-up ${nx.k+1} on ${fmtD(new Date(nx.at).toISOString())}</span>`;
+  const n=`follow-up ${nx.k+1}`,canG=gmOn()&&l.tid&&okAddr((l.to||"").trim());
+  if(GM.fq===i)return `<span class="note">Check they haven't replied first.</span> ${g?`<a class="link m" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`:""} <button class="btn small" data-act="fuSend" data-i="${i}">Send it</button> <button class="link m" data-act="fuNo">Not yet</button>`;
+  return `${canG?`<button class="btn small" data-act="${gmRLive()?"fuSend":"fuAsk"}" data-i="${i}">Send ${n}</button>`:l.to?`<a class="btn small" href="${esc(fuURL(l))}" target="_blank" rel="noopener">Write ${n} in Gmail</a> <button class="link m" data-act="fuDone" data-i="${i}">I've sent it</button>`:`<button class="link acc" data-act="copyFU" data-i="${i}">Copy ${n}</button> <button class="link m" data-act="fuDone" data-i="${i}">I've sent it</button>`} <button class="link m" data-act="fuSkip" data-i="${i}">Skip</button>`;};
+const sub=l=>{const g=gmThread(l),f=(l.fu||[]).filter(x=>!x.skip);return `<p class="note" style="margin-top:4px;font:13.5px/1.45 var(--sans)">${g?`<a class="link m" href="${esc(g)}" target="_blank" rel="noopener">${l.tid?"Open conversation":"Look for a reply"}</a>`:""}${f.length?`${g?" · ":""}Followed up ${f.map(x=>fmtD(x.at)).join(" and ")}`:""}${l.auto?" · Reply found in Gmail":""}</p>`;};
+return `<h1>${numw(L.length)} sent. ${nd?numw(nd)+(nd===1?" needs":" need")+" a follow-up.":"None need a follow-up today."}</h1><p class="sub">Follow-ups are ready on day ${FU_DAYS[0]} and day ${FU_DAYS[1]} after you send. ${gmOn()?"For emails you sent from here, they go into the same Gmail conversation, so they read as a reply.":"Each one opens in Gmail, written for you."} One or two polite follow-ups often get the reply; stop after that.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">${box(st.heard,`replied (${pct(st.heard)})`)}${box(st.sent-st.heard,"still waiting")}${box(st.fuN,"follow-ups sent"+(st.afterFu?`, ${st.afterFu} got a reply after one`:""))}${st.days!=null?box(st.days+(st.days===1?" day":" days"),"to a reply, on average"):""}${st.bounce?box(st.bounce,"didn't arrive"):""}</div>
+${GMAIL_READ&&gmOn()&&L.some(l=>l.tid)?`<div class="slbar" style="margin-top:14px"><button class="btn small" data-act="gChk"${GM.chk?" disabled":""}>${GM.chk?"Checking…":gmRLive()?"Check for replies again":"Check Gmail for replies"}</button><span class="note">Looks only at the emails you sent from here, and only at who wrote and when, never what they wrote. Google asks you first.</span></div>`:""}
+${(()=>{const ks=[...new Set(L.map(l=>co(l.id)).filter(Boolean).map(cvKey))].map(k=>({k,st:cvStats(k)})).filter(x=>x.st.sent).sort((a,b)=>b.st.sent-a.st.sent);return L.length>=5&&ks.length?`<div class="bgrp" style="margin-top:18px"><b>How each CV is doing</b>${ks.map(x=>`<p class="note" style="margin-top:4px">${esc(cvLabel(cvEx(x.k)||co(S.log.find(l=>co(l.id)&&cvKey(co(l.id))===x.k).id)))}: ${statLine(x.st)}</p>`).join("")}<p class="note" style="margin-top:6px">Few sends tell you little. Keep statuses up to date and this gets more useful.</p></div>`:"";})()}
 <table class="trk"><thead><tr><th>Company</th><th>Sent</th><th>CV they got</th><th>Status</th><th></th></tr></thead><tbody>
-${L.map((l,i)=>{const d=due(l),nudge=new Date(new Date(l.date).getTime()+7*864e5);return `<tr class="${d?"due":""}"><td class="nm">${esc(l.name)}</td><td>${fmtD(l.date)}</td><td>${esc(l.cv)}</td>
-<td><span class="dot ${d?"r":l.status==="Waiting"||l.status==="Rejected"?"":"g"}"></span>${d?`<b style="color:var(--acc)">Follow up today</b> · `:""}<select data-stat="${i}" aria-label="Status">${STAT.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></td>
-<td style="text-align:right;color:var(--mute);font-weight:600">${l.status==="Interview"&&ai()?`<button class="link acc" data-act="prep" data-i="${i}">${l.prep?(l.prep.open?"Hide interview prep":"Interview prep"):"Prepare for the interview"}</button> `:""}${d?`<button class="link acc" data-act="copyFU" data-i="${i}">Copy follow-up</button>`:l.status==="Waiting"?"Nudge on "+fmtD(nudge):""} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>${l.status==="Interview"&&l.prep&&l.prep.open?`<tr><td colspan="5" style="background:var(--tint);padding:16px 18px"><b>Likely questions</b><ol style="margin:8px 0 0 18px">${l.prep.qs.map(q=>`<li style="margin-top:8px"><b>${esc(q.q)}</b>${q.use?`<br><span class="note">Use: ${esc(q.use)}</span>`:""}${q.tip?`<br><span class="note">${esc(q.tip)}</span>`:""}</li>`).join("")}</ol>${l.prep.ask.length?`<p style="margin-top:14px"><b>Questions you could ask them</b></p><ul style="margin:6px 0 0 18px">${l.prep.ask.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}<p class="note" style="margin-top:12px">Written by AI from your CV${l.prep&&l.name?" and what's public about "+esc(l.name):""}. Answer in your own words; never claim anything that isn't true. <button class="link" data-act="prepNew" data-i="${i}">Make new questions</button></p></td></tr>`:""}`;}).join("")}
-</tbody></table><p class="note" style="margin-top:18px">You mark each reply yourself: replied, interview, offer or rejected. We can't read your inbox, and we don't ask to.</p>`;};
+${L.map((l,i)=>{const nx=fuNext(l),d=!!(nx&&nx.due);return `<tr class="${d?"due":""}"><td class="nm">${esc(l.name)}${sub(l)}</td><td>${fmtD(l.date)}</td><td>${esc(l.cv)}</td>
+<td><span class="dot ${d||l.bounce?"r":l.status==="Waiting"||l.status==="Rejected"?"":"g"}"></span>${d?`<b style="color:var(--acc)">Follow up today</b> · `:""}<select data-stat="${i}" aria-label="Status">${STAT.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></td>
+<td style="text-align:right;color:var(--mute);font-weight:600">${l.status==="Interview"&&ai()?`<button class="link acc" data-act="prep" data-i="${i}">${l.prep?(l.prep.open?"Hide interview prep":"Interview prep"):"Prepare for the interview"}</button> `:""}${act(l,i)} <button class="link m" data-act="delLog" data-i="${i}" style="font-weight:400;margin-left:8px">Remove</button></td></tr>${l.status==="Interview"&&l.prep&&l.prep.open?`<tr><td colspan="5" style="background:var(--tint);padding:16px 18px"><b>Likely questions</b><ol style="margin:8px 0 0 18px">${l.prep.qs.map(q=>`<li style="margin-top:8px"><b>${esc(q.q)}</b>${q.use?`<br><span class="note">Use: ${esc(q.use)}</span>`:""}${q.tip?`<br><span class="note">${esc(q.tip)}</span>`:""}</li>`).join("")}</ol>${l.prep.ask.length?`<p style="margin-top:14px"><b>Questions you could ask them</b></p><ul style="margin:6px 0 0 18px">${l.prep.ask.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}<p class="note" style="margin-top:12px">Written by AI from your CV${l.prep&&l.name?" and what's public about "+esc(l.name):""}. Answer in your own words; never claim anything that isn't true. <button class="link" data-act="prepNew" data-i="${i}">Make new questions</button></p></td></tr>`:""}`;}).join("")}
+</tbody></table><p class="note" style="margin-top:18px">${GMAIL_READ&&gmOn()?"Replies to emails you sent from here can be found for you with Check Gmail for replies. Everything else you mark yourself: replied, interview, offer or rejected.":"You mark each reply yourself: replied, interview, offer or rejected. The app can send from your Gmail but can't read your inbox. Open conversation takes you straight to it."}</p>`;};
 
 const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";};const growAll=()=>document.querySelectorAll("textarea.grow").forEach(grow);window.addEventListener("resize",()=>growAll());
 /* keep scroll across re-renders: sideways for tab/chip rows, up-down for panels that scroll on their own (the CV design
@@ -2668,7 +2749,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
   else if(t.id==="mxN"){MX.n=+t.value;render();}
   else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;render();trainModel();}else{retrain();render();}}
-  else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
+  else if(t.dataset.stat!=null){const l=S.log[+t.dataset.stat];if(l.status==="Waiting"&&t.value!=="Waiting")l.rAt=new Date().toISOString();if(t.value==="Waiting")delete l.rAt;l.status=t.value;delete l.auto;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
 document.addEventListener("click",e=>{if(CF.menu&&!e.target.closest(".cf-menu")){CF.menu=0;if(!e.target.closest("[data-act]"))render();}},true);
@@ -2743,7 +2824,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gAllNo":GM.ask=false;break;
     case "gAll":{if(GM.busy)return;GM.ask=false;GM.busy=true;b.disabled=true;let k=0,err="";const ids=S.list.slice();for(const id of ids){const x=co(id);if(!x||viaForm(x))continue;const A=ensureDraft(x);if(!(cvSt(x).approved&&A.mailOk&&A.to.trim()))continue;b.textContent=`Sending ${k+1}…`;err=await gmSend(x);if(err)break;k++;await new Promise(r=>setTimeout(r,1500));}
       GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
-    case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";GM.exp=0;toast("Gmail disconnected");break;}
+    case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.exp=0;GM.rtok="";GM.rexp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
     case "lpHow":{e.preventDefault();const h=$("#lp-how");if(!h){location.hash="home";return;}h.scrollIntoView({behavior:LPRM()?"auto":"smooth"});return;}
     case "startGo":e.preventDefault();if(!gdOn()||gdLive()){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
@@ -2754,7 +2835,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
-    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});}catch(_){}GM.tok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
@@ -2831,8 +2912,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
-    case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
-    case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
+    case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
+    case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
     case "sgNo":{const K=cvSt(co(d.id));(K.sugg||[]).splice(+d.i,1);break;}
@@ -2842,7 +2923,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "prep":{const l=S.log[+d.i];if(l&&l.prep){l.prep.open=!l.prep.open;break;}b.disabled=true;b.textContent="Preparing…";const m=await aiPrep(+d.i);if(m)toast(m);render();return;}
     case "prepNew":{b.disabled=true;b.textContent="Preparing…";const m=await aiPrep(+d.i);if(m)toast(m);render();return;}
     case "copyFU":copy(followUp(S.log[+d.i]));return;
-    case "delLog":S.log.splice(+d.i,1);break;
+    case "fuAsk":GM.fq=+d.i;break;
+    case "fuNo":GM.fq=-1;break;
+    case "fuSend":{if(GM.busy)return;const l=S.log[+d.i];if(!l)return;GM.fq=-1;GM.busy=true;b.disabled=true;b.textContent="Sending…";const e2=await gmFollow(l);GM.busy=false;toast(e2||"Follow-up sent, in the same Gmail conversation.");render();return;}
+    case "fuDone":{const l=S.log[+d.i],nx=fuNext(l);if(!nx)break;(l.fu=l.fu||[]).push({at:new Date().toISOString(),via:"manual"});GM.fq=-1;toast("Logged the follow-up.");break;}
+    case "fuSkip":{const l=S.log[+d.i],nx=fuNext(l);if(!nx)break;(l.fu=l.fu||[]).push({at:new Date().toISOString(),skip:1});GM.fq=-1;break;}
+    case "bncNo":{const l=S.log[+d.i];if(l)l.bounce=false;break;}
+    case "gChk":{if(GM.chk)return;if(!gmRLive()){try{await gmRConnect();}catch(e){toast(e.message);return;}}b.disabled=true;b.textContent="Checking…";const n=await gmCheck();toast(n?`${n} update${n>1?"s":""} from Gmail.`:"No new replies yet.");render();return;}
+    case "delLog":S.log.splice(+d.i,1);GM.fq=-1;break;
     case "aiClose":$("#ai").hidden=true;$("#aiBtn").hidden=!sample;return;
     case "extract":{const txt=$("#paste").value.trim();if(!txt){toast("Paste your CV text first");return;}b.disabled=true;b.textContent="Sorting…";await sortCV(txt);return;}
     case "pasteShow":$("#pasteBox").hidden=false;$("#paste").focus();return;
