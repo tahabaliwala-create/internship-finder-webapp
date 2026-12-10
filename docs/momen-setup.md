@@ -27,7 +27,7 @@ Your plan allows one AI Agent, so a single agent does all four jobs. The website
 | `tailor_statement` | CV page: the personal statement adjusted for each CV type (offered automatically, the student chooses) | JSON: kind of organisation, industry, the statement, interests | The statement |
 | `interview_prep` | Tracker, "Prepare for the interview" (status Interview) | JSON: organisation (name, kind, industry, public about text), the student's entries and statement | JSON: `{"questions":[{"q","use","tip"}],"ask":[...]}` |
 | `write_objective` | CV page: the work experience objective of each CV (written automatically, and by "Write it another way") | JSON: kind of organisation, industry, the work, the student's level, their listed skills that fit | Two sentences |
-| `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers to four questions | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
+| `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers, one question per CV section (up to eight; a "Say more" round sends one). The prompt still says "four questions"; that is harmless, so it was left as it is to avoid a Momen update | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
 
 The help chat drawer stays a Claude-only feature for now.
 
