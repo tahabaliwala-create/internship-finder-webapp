@@ -125,7 +125,7 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .cf-tabs .ftab b{font:500 14.5px var(--sans);display:inline}
 .cf-tabs .ftab span{font-size:12.5px}
 .cf-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
-.cf-q{flex:0 1 340px;min-width:180px}
+.cf-q{flex:0 1 300px;min-width:170px}
 .cf-fb,.cf-sh,.cf-done{display:none!important}
 .cf-fx,.cf-fxin{display:contents}
 .cf-fx label{display:flex;align-items:center;gap:8px}.cf-fx label .lab{display:none}
@@ -868,26 +868,27 @@ function prior(c){const w=balW();let s=.05+.78*(w*(INT[c.id]||0)+(1-w)*(CVF[c.id
 function feats(c){const F=FK.length,I=INDK.length,T=TYPEK.length,v=new Array(F+I+T+9).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;
   const b=F+I+T;v[b]=P().interests.includes(c.ind)?1:0;v[b+1]=fieldHit(c)?1:0;v[b+2]=AFF[c.ind]||0;v[b+3]=FAFF[subField(c.ind)]||0;v[b+4]=SIM[c.id]||0;v[b+5]=LIKE[c.id]||0;v[b+6]=HIDE[c.id]||0;v[b+7]=INT[c.id]||0;v[b+8]=CVF[c.id]||0;return v;}
 function rulesScore(){cvMatch();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c));}
-let trainT=null,training=false;
+let trainT=null,training=false,trainAgain=false;
 function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
 /* Typing in the profile only marks the ranking stale; it's rebuilt when you leave the page, so training never runs between keystrokes */
 let scoreDirty=false;
 async function trainModel(){
-  if(!window.tf||training)return;if(route()==="profile"){scoreDirty=true;return;}training=true;
+  if(!window.tf)return;if(training){trainAgain=true;return;}if(route()==="profile"){scoreDirty=true;return;}training=true;trainAgain=false;
   try{
     const X=[],Y=[];
     COS.forEach(c=>{const f=feats(c);X.push(f);Y.push([prior(c)]);const fb=S.fb[c.id];if(fb){for(let i=0;i<8;i++){X.push(f);Y.push([fb>0?1:0]);}}});
     S.log.forEach(l=>{const c=co(l.id);if(c){const f=feats(c);for(let i=0;i<8;i++){X.push(f);Y.push([1]);}}});
-    const m=tf.sequential();m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length]}));m.add(tf.layers.dense({units:1,activation:"sigmoid"}));
+    const m=tf.sequential();/* fixed seeds and no shuffling: the same profile and picks always give the same order */
+    m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length],kernelInitializer:tf.initializers.glorotUniform({seed:7})}));m.add(tf.layers.dense({units:1,activation:"sigmoid",kernelInitializer:tf.initializers.glorotUniform({seed:11})}));
     m.compile({optimizer:tf.train.adam(.02),loss:"binaryCrossentropy"});
     const xs=tf.tensor2d(X),ys=tf.tensor2d(Y);
-    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:true,verbose:0,yieldEvery:40});
+    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:false,verbose:0,yieldEvery:40});
     const all=tf.tensor2d(COS.map(c=>feats(c)));const out=await m.predict(all).data();
     COS.forEach((c,i)=>SCORE[c.id]=.7*out[i]+.3*prior(c));/* keep some of the prior so CV text similarity still orders organisations inside a subcategory */
     xs.dispose();ys.dispose();all.dispose();m.dispose();MODEL_STATE="tf";
-    if(route()==="companies"&&!document.activeElement.matches("input,textarea"))render();
-  }catch(e){MODEL_STATE="rules";}
-  training=false;
+    if(!trainAgain){CF.rr=0;if(route()==="companies"&&!document.activeElement.matches("input,textarea,select"))render();}
+  }catch(e){MODEL_STATE="rules";if(CF.rr){CF.rr=0;rulesScore();if(route()==="companies")render();}}
+  training=false;if(trainAgain){trainAgain=false;trainModel();}
 }
 (function loadTF(){const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";s.async=true;s.onload=()=>trainModel();document.head.appendChild(s);})();
 rulesScore();
@@ -2157,13 +2158,13 @@ const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-
 const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected.${L.filter(x=>!S.list.includes(x.id)).length<=selRoom()?` <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`:` You can select ${selRoom()} more (${TOTAL_CAP} sends in total).`}`}</div>`:"";
 const vw=CF_V.includes(f.view)?f.view:"list";
 return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"><div><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p></div>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} ${CF.rr?"Re-ranking…":HAVE.i&&HAVE.c?(balW()>.6?"Ranked mostly by your interests, with your CV as a tiebreak.":balW()<.4?"Ranked mostly by what your CV shows, with your interests as a tiebreak.":"Ranked by your interests and your CV equally."):HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""} Every one comes from a public list you can open. We don't invent companies.</p></div>
 <div class="cf-vs" role="tablist" aria-label="How to show them">${CF_V.map((k,i)=>`<button role="tab" aria-selected="${vw===k}" class="${vw===k?"on":""}" data-act="cfView" data-k="${k}"><span aria-hidden="true">${CF_VI[i]}</span> ${CF_VL[i]}</button>`).join("")}</div></div>
 <div class="ftabs cf-tabs">${tabs}</div>
 <div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
 <div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
 <label><span class="lab">${fld==="gov"?"Kind":"Subcategory"}</span><select class="in" id="subSel"><option value="">${FK.includes(fld)?"All "+esc(FIELD[fld].l.toLowerCase()):fld==="gov"?"All government":"Any subcategory"}</option>${subOpts(fld,f.sub)}</select></label>
-${HAVE.i&&HAVE.c?`<div class="cf-rank"><span class="lab">Rank by</span><div class="seg" role="group" aria-label="Rank by">${BAL.map(([v,l])=>`<button class="${Math.abs(balW()-v)<.01?"on":""}" data-act="bal" data-v="${v}" aria-pressed="${Math.abs(balW()-v)<.01}">${l}</button>`).join("")}</div><span class="note" style="display:block;margin-top:6px">${balW()>.6?"Mostly your interests, with your CV as a tiebreak.":balW()<.4?"Mostly what your CV shows, with your interests as a tiebreak.":"Your interests and your CV count equally."}</span></div>`:`<p class="note">${HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""}</p>`}
+${HAVE.i&&HAVE.c?`<label class="cf-rk"><span class="lab">Rank by</span><select class="in" id="balSel" aria-label="Rank by">${BAL.map(([v,l])=>`<option value="${v}"${Math.abs(balW()-v)<.01?" selected":""}>${["Rank: my interests first","Rank: balanced","Rank: my CV first"][BAL.findIndex(b=>b[0]===v)]}</option>`).join("")}</select></label>`:""}
 ${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
 <span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
 ${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
@@ -2418,6 +2419,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
+  else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;render();trainModel();}else{retrain();render();}}
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
@@ -2451,7 +2453,7 @@ function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,s
   return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
-    case "bal":S.filt.bal=+d.v;S.filt.n=12;retrain();break;
+    case "bal":S.filt.bal=+d.v;S.filt.n=12;if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;trainModel();}else retrain();break;
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
     case "obGo":talkStop();S.ob.path=d.p;S.ob.paste=!!d.paste;S.open="";if(d.p==="steps"){S.ob.step=S.ob.done?1:(S.ob.step||1);obEnter(S.ob.step);}if(d.p==="talk"){S.ob.ti=0;S.ob.only="";}save();render();window.scrollTo(0,0);if(d.paste){const x=$("#paste");if(x)x.focus();}return;
