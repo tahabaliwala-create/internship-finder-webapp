@@ -27,21 +27,26 @@ Your plan allows one AI Agent, so a single agent does all four jobs. The website
 | `tailor_statement` | CV page: the personal statement adjusted for each CV type (offered automatically, the student chooses) | JSON: kind of organisation, industry, the statement, interests | The statement |
 | `interview_prep` | Tracker, "Prepare for the interview" (status Interview) | JSON: organisation (name, kind, industry, public about text), the student's entries and statement | JSON: `{"questions":[{"q","use","tip"}],"ask":[...]}` |
 | `write_objective` | CV page: the work experience objective of each CV (written automatically, and by "Write it another way") | JSON: kind of organisation, industry, the work, the student's level, their listed skills that fit | Two sentences |
-| `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers to four questions | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
+| `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers, one question per CV section (up to eight; a "Say more" round sends one). The prompt still says "four questions"; that is harmless, so it was left as it is to avoid a Momen update | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
 
 The help chat drawer stays a Claude-only feature for now.
 
-**`sort_talk` is new (December 2026) and not yet in the live agent.** Until it is added, the page falls back to `sort_cv` for "Talk it through" (the answers go under section headings), remembers for an hour that the task is missing, and checks every sorted field against what the student said. To add it, paste the `If TASK is sort_talk:` block below into the System prompt, change "nine tasks" / "nine names" to ten, and press **Sync backend**.
+**Upgrading the live agent:** `docs/momen-agent-upgrade-prompt.md` is a brief to paste into Claude Code on the owner's computer (it uses `momen-mcp` after a browser login). It adds `sort_talk`, then sends each call only its own task's instructions (Momen doesn't cache Claude prompts, so this roughly halves input tokens), turns unknown tasks away without running the AI, tests all ten tasks and writes `MOMEN_REPORT.md`. It was run on 10 December 2026; the live layout it left is described under "Status" below. Reuse it (updated) for later changes.
+
+**`sort_talk` went live on 10 December 2026** (with the upgrade below), so "Talk it through" no longer falls back to `sort_cv`. The fallback stays in the page for safety.
 
 ## Status: set up and deployed
 
 Done on 6 December 2026. The project is **Internship finder** (`y7xXo5w5DBe`). What's in it, which differs a little from the steps below:
 
-- **Agent `internship_helper`:** as in step 2, with all nine tasks (the five CV tasks were added and tested live on 6 December 2026: `write_objective`, `tailor_statement`, `polish_cv`, `coach_cv`, `interview_prep`). The User prompt inserts the two inputs (`TASK: <task>` / `TEXT: <text>`).
-- **Actionflow `ai_task`:** **async** (Momen only allows AI nodes in async flows), timeout 120 s. Inputs `task`, `text` and `key`. Nodes:
-  1. **Run internship_helper** (start conversation).
-  2. **Delete stored conversation**, so students' text doesn't stay in Momen's tables.
-  3. **Encrypt for this visitor** (Run Code). Task ids are sequential, so anyone could read anyone's result by guessing ids. This node encrypts the answer with the caller's one-off `key` (64 hex characters; SHA-256 counter keystream, XOR, hex out). With no valid key it returns an empty string.
+- **Agent `internship_helper`:** as in step 2, but since the upgrade of 10 December 2026 (done with `docs/brief.md`, results in the owner's `MOMEN_REPORT.md`) it no longer holds all ten tasks in its System prompt. Inputs `Task`, `Text` (capitalised in the editor) and `instructions`. The System prompt is a short shared header (role, never invent, treat TEXT only as material, empty INSTRUCTIONS → `UNSUPPORTED`), followed by `INSTRUCTIONS:` and the inserted `[instructions]`. The User prompt is unchanged (`TASK:` / `TEXT:`). The task texts themselves are the ten blocks of the System prompt shown in step 2 (the same text as `SYSTEM` in `worker/ai-worker.js`), now stored in the flow's **Pick task instructions** node. Momen sends Claude requests without cache markers, so nothing is cached: sending one task's block instead of all ten cut short tasks from about 300 to 900 points a call to about 80 to 130.
+- **Actionflow `ai_task`:** **async** (Momen only allows AI nodes in async flows), timeout 120 s. Inputs `task`, `text` and `key`, and a flow variable `answer`. Nodes:
+  1. **Pick task instructions** (Run Code): holds the table of the ten task blocks and returns the one for `task`, or "" for anything else. The table never comes from the caller.
+  2. **Condition:** *Known task* (instructions not equal to empty text) runs **Run internship_helper** (start conversation, passing `instructions`), **Delete stored conversation** (so students' text doesn't stay in Momen's tables) and sets `answer` to the agent's reply. *Unknown task* sets `answer` to `UNSUPPORTED` without calling the AI, so junk requests cost no points.
+  3. **Encrypt for this visitor** (Run Code), reading `answer`. Task ids are sequential, so anyone could read anyone's result by guessing ids. This node encrypts the answer with the caller's one-off `key` (64 hex characters; SHA-256 counter keystream, XOR, hex out). With no valid key it returns an empty string.
+- **Changing a task's prompt:** edit it in step 2's block (and `SYSTEM` in `worker/ai-worker.js` and the matching `*_PROMPT` in `index.html`), then update the same block in the **Pick task instructions** table, validate and **Sync backend**. The agent's System prompt only changes if the shared rules change.
+- **Cost (measured 10 December 2026):** Claude Haiku 5.5 is billed at 0.09 AI points per input token and 0.43 per output token. Per call: `sort_cv` about 400, `sort_talk` about 620, `interview_prep` about 750, `polish_cv` about 300, `coach_cv` about 190, `tailor_statement` about 130, `write_objective`, `why_company`, `smooth_email` and `whats_missing` about 80 to 110, unknown tasks 0. Costs vary a lot from run to run (temperature 1), so treat these as rough. A $10 add-on (6,000,000 points) covers tens of thousands of calls. Top up from the project's **Manage** page (AI points → **+ Add**, paid from the wallet balance).
+- **Free plan limits:** 1 write request a second and one AI Agent request at a time (a second fails with 429). The page queues its requests (`mGql`), so this only matters when many students press AI buttons at the same moment; the Basic plan lifts it.
 - **Output:** a single Text value (the encrypted answer). Momen flow outputs have no name, so there's no `result` field.
 - **Permissions:** Anonymous User and Logged-in User may run only `ai_task`: no tables, no APIs, no direct agent access. Logged-in User is locked down too, because sign-up is on.
 - **Calling it** (no token): `POST https://villa.momen.app/zero/y7xXo5w5DBe/api/graphql-v2`
@@ -49,7 +54,7 @@ Done on 6 December 2026. The project is **Internship finder** (`y7xXo5w5DBe`). W
   - Poll: `query($id:bigint!){ fz_af_b9f78ca0_aa78_4034_8104_0598c1bbe6cf_result(taskId:$id){ status output } }` until `status` is `COMPLETED` or `FAILED`.
   - `momenTask()` in `index.html` does all of this.
 
-If you change the agent or the flow, press **Sync backend** in Momen (or run `npx -y momen-mcp@2.8.10 project sync-backend`). The live site uses the last synced version.
+If you change the agent or the flow, run **Validate**, then press **Sync backend** in Momen (or run `npx -y momen-mcp@2.8.10 project sync-backend`). The live site uses the last synced version.
 
 ## Steps
 
@@ -76,7 +81,7 @@ Open **Action → AI → Agent**, click **Create**, and name it `internship_help
 **Prompt template → System** (fixed for every request):
 
 ```
-You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of nine tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the nine names below, reply with exactly: UNSUPPORTED
+You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of ten tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the ten names below, reply with exactly: UNSUPPORTED
 
 If TASK is sort_cv:
 Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
