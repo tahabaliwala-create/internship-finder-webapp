@@ -1884,10 +1884,10 @@ function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p clas
   if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ask1")return B(`<b>Safari will ask to use your microphone.</b> Choose <b>Allow</b>, then tap the mic again to start talking. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
-  if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
+  if(h==="pause")return B(isSafari()?"Got it. Tap the mic to say more.":"Listening paused. Tap the mic to carry on.");
   if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}${code}`);
   if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
-  if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}`);
+  if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}<p class="note" style="margin-top:6px"><a href="mictest.html" target="_blank" rel="noopener">Run the mic test</a> to see what the browser reports.</p>`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
   if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
@@ -1962,7 +1962,7 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   if(isSafari()&&MIC.st!=="granted"&&!MIC.gum&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){MIC.gum=1;micHelp("ask1");
     navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":"error");});return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
-  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=!isSafari();r.interimResults=true;/* Safari: one phrase per tap, which it handles more reliably than continuous listening */
   if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
   r.onstart=()=>{TALK.live=true;clearTimeout(TALK.wd);if(MIC.h)micHelp("");};
   /* Safari often never marks words final while listening continuously, so the latest unfinished words (r.pend) are kept when
@@ -1973,7 +1973,7 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
     if(fin.trim()){r.pend="";put(fin.trim());}
     r.pend=inter;
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er;clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
+  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er+(e.message?" · "+e.message:"");clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
   r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");else if(!r.err){MIC.err="ended before listening";micHelp("stuck");}return;}if(TALK.rec===r)talkStop();};
