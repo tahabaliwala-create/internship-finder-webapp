@@ -1874,8 +1874,8 @@ const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or 
   ios:"Tap aA (or the page icon) in the address bar, then Website Settings, and set Microphone to Allow or Ask. Also check Settings, then Apps, then Safari, then Microphone. Then reload the page and tap the mic.",
   firefox:"Click the microphone or lock icon just left of the web address, clear the Blocked setting, then tap the mic again.",
   other:"Open your browser's settings for this site, allow the microphone, then reload the page and tap the mic."};
-const SPEECH_FIX={ios:"Turn on Dictation: open Settings, then General, then Keyboard, and switch on Enable Dictation. Then reload the page and tap the mic.",
-  safari:"Turn on Dictation: open System Settings, then Keyboard, and switch Dictation on. Then reload the page and tap the mic."};
+const SPEECH_FIX={ios:"Open Settings, then Privacy & Security, then Speech Recognition, and switch Safari on. Also check Settings, then General, then Keyboard: Enable Dictation must be on. Then reload this page and tap the mic.",
+  safari:"Your Mac hasn't given Safari permission to use speech recognition. Open System Settings, then Privacy & Security, then Speech Recognition, and switch Safari on. If Safari isn't in that list, quit Safari, open Terminal and run: tccutil reset SpeechRecognition com.apple.Safari, then reopen Safari, tap the mic and choose OK when your Mac asks."};
 const STUCK_FIX={safari:"Open System Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (System Settings, then Keyboard). Then reload this page and tap the mic.",
   ios:"Open Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (Settings, then General, then Keyboard). Then reload this page and tap the mic."};
 function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p class="note" style="margin-top:6px">${isSafari()?"Safari":"The browser"} said: ${esc(MIC.err)}</p>`:"";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
@@ -1886,7 +1886,7 @@ function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p clas
   if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
   if(h==="pause")return B(isSafari()?"Got it. Tap the mic to say more.":"Listening paused. Tap the mic to carry on.");
   if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}${code}`);
-  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
+  if(h==="speech")return B(`<b>${isSafari()?"Safari isn't allowed to use speech recognition on this device.":"Speech to text is turned off in this browser."}</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
   if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}<p class="note" style="margin-top:6px"><a href="mictest.html" target="_blank" rel="noopener">Run the mic test</a> to see what the browser reports.</p>`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
