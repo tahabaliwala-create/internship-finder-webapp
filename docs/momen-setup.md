@@ -31,6 +31,8 @@ Your plan allows one AI Agent, so a single agent does all four jobs. The website
 
 The help chat drawer stays a Claude-only feature for now.
 
+**Upgrading the live agent:** `docs/momen-agent-upgrade-prompt.md` is a brief to paste into Claude Code on the owner's computer (it uses `momen-mcp` after a browser login). It adds `sort_talk`, then sends each call only its own task's instructions (Momen doesn't cache Claude prompts, so this roughly halves input tokens), turns unknown tasks away without running the AI, tests all ten tasks and writes `MOMEN_REPORT.md`. Update this file from that report.
+
 **`sort_talk` is new (December 2026) and not yet in the live agent.** Until it is added, the page falls back to `sort_cv` for "Talk it through" (the answers go under section headings), remembers for an hour that the task is missing, and checks every sorted field against what the student said. To add it, paste the `If TASK is sort_talk:` block below into the System prompt, change "nine tasks" / "nine names" to ten, and press **Sync backend**.
 
 ## Status: set up and deployed
