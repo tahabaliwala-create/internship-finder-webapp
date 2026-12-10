@@ -26,7 +26,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click. The AI buttons send only the text they work on (see below).
 
 ### AI help
-
+ 
 The AI features work in two places:
 
 - **On the public website**, the CV import, "What's missing?", "Draft it with AI" and "Smooth the wording" use a small [Momen](https://momen.app) backend (`ai_task`), which runs Claude Haiku. The website sends only the job name and the text to work on. The AI instructions, including "never invent facts", live in Momen. The answer comes back encrypted with a one-off key that only your browser holds, and Momen deletes its copy of the conversation straight away. Setup: [docs/momen-setup.md](docs/momen-setup.md).
