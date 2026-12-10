@@ -1398,17 +1398,17 @@ const MT={
    `I am writing to ask whether I could join your group at ${x.co} for a short research internship${x.dt?" from "+x.dt:""}, helping with whatever is useful. ${ruleFit(c)}`,
    `My CV is attached. I understand you are busy, so if this is not possible, I would still be grateful for any advice on where a student like me could start.`,
    x.bye,x.sig]})},
- long:{n:"Detailed enquiry",best:"The app's first, longer email, with your projects listed. Use it when they ask for detail.",w:[200,300],
-  make:(c,x)=>{const p=x.p,keen=p.keen.trim()||p.interests.map(i=>indL(i).replace(/ & /g," and ")).slice(0,2).join(", as well as ")||"[your field of interest]",lines=topLines(c);
+ long:{n:"Your template",best:"Your own email, with your projects listed. Fuller, for when you have several entries to show.",w:[170,260],
+  make:(c,x)=>{const p=x.p,keen=p.keen.trim().replace(/\.$/,"")||p.interests.map(i=>indL(i).replace(/ & /g," and ")).slice(0,2).join(", as well as ")||"[your field of interest]",lines=topLines(c),own=!!x.A.why.trim(),pg=p.programme.trim();
    return {subject:`Internship Enquiry - ${p.level||"[Your level]"} Student${p.dates?" | "+p.dates:""}`,body:[x.hi,
-    `My name is ${x.me}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short ${isRes(c)?"research internship in your group at":"internship with"} ${c.name}${p.dates?" from "+p.dates:""}${p.programme.trim()?" under my school's "+p.programme.trim():""}.`,
-    whyS(c,"long")||("[Write two or three sentences in your own words: how you found "+c.name+", what about their work excites you, and what you hope to learn there.]"),
-    lines.length?`I have been building a foundation in ${keen} through these projects and programmes:\n`+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
-    `I am eager to channel this drive into a real work environment for the first time. I strongly believe that working in ${keen} offers learning experiences that formal education simply cannot, and a short internship at ${c.name} would be an invaluable start to that journey.`,
-    `I have attached my resume for your consideration${p.programme.trim()?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
+    `My name is ${x.me}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short ${isRes(c)?"research internship in your group at":"internship with"} ${c.name}${p.dates?" from "+p.dates:""}${pg?" under my school's "+pg:""}.`,
+    (own||isRes(c)?"":`I found ${c.name} online and decided to write directly. `)+(whyS(c,"mid")||"[Write two or three sentences in your own words: what about their work interests you, and what you hope to learn there.]"),
+    lines.length?`I have built a foundation in ${keen} through both self-learning and structured programmes:\n`+lines.map(l=>"- "+l).join("\n"):"[Add a project or experience to your profile and it will appear here.]",
+    `I would like to see how this work is done in a real workplace for the first time, and a short internship at ${c.name} would be a good place to start.`,
+    `I have attached my resume for your consideration${pg?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
     x.fr?"Thanks so much for reading.":"Thank you very much for your time.",x.sig]};}}
 };
-const MTK=["short","proj","shadow","school","long"];
+const MTK=["long","short","proj","shadow","school"];
 /* which template an organisation gets: research → scientist (unless the long one was chosen for it), else its own pick, the shared pick, or "short" */
 const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"?"sci":MT[t]?t:"short";};
 function tplRec(){const p=P();if(p.programme.trim())return "school";const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level)||n<2)return "shadow";return "short";}
@@ -2602,7 +2602,7 @@ function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=MT[t].w,w=words(A
   return `<p class="${w>hi+25?"bad":""}">${w} words${w>hi+25?`. Long for this template: aim for ${lo} to ${hi}. Short emails get more replies.`:`, in the ${lo} to ${hi} this template aims for.`}</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
-  ${t==="long"&&!A.edited?"":`<p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`}`;}
+  <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`;}
 const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":mailProblems(c).length||!viaForm(c)&&!A.to.trim()?"need":"ready";};
 const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no contact yet");const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(!viaForm(c)&&!A.to.trim())return "Paste their email";return MT[tplOf(c)].n+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
 function msPick(){const L=S.list.map(co).filter(Boolean),pc=L.find(c=>!isRes(c))||L[0],rec=tplRec(),nr=L.filter(isRes).length,ne=L.filter(c=>app(c.id).edited).length;

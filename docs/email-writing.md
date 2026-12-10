@@ -31,9 +31,9 @@ Each template is fixed sentences plus two **slots**:
 | `shadow` | Learn and shadow | 80 to 120 | Sec 1 to 3, or fewer than two entries with details | who I am + why → asks to shadow for a day or two, or a short chat + fit → CV, the out |
 | `school` | School attachment | 100 to 150 | `profile.programme` is filled | names the school's programme and its document, flexible on dates and tasks |
 | `sci` | Scientist | 100 to 150 | always for research organisations (`isRes`) | the student says which paper or project they read; asks to join the group; asks for advice as the out |
-| `long` | Detailed enquiry | 200 to 300 | (picked by the student) | the app's original email, with up to six entries as bullet points |
+| `long` | Your template | 170 to 260 | (picked by the student; first card) | the owner's own email, lightly cleaned: who I am, school programme and dates → "I found X online and decided to write directly" + why → up to six of the student's entries as bullet points → what they hope to see → resume and school document → thanks |
 
-"Your template" (the owner's own email) will be added as another entry in `MT` once it is supplied.
+"Your template" is the owner's own email (it replaced "Detailed enquiry", which was built from it, and keeps the key `long` so saved picks still work). Lines the checks would flag were reworded plainly: "inspired to email directly" → "decided to write directly", "genuinely exciting" → the checked why part, "Over the past two years, I have built a strong foundation" → "I have built a foundation" (the profile may not show two years), "eager to channel this drive … invaluable start to that journey" → "I would like to see how this work is done in a real workplace for the first time, and a short internship at X would be a good place to start."
 
 Where each slot comes from, in order:
 
