@@ -1742,7 +1742,7 @@ function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.fil
   rem.forEach(id=>{if(S.fb[id]===1){delete S.fb[id];u.fbDel.push(id);}});if(rem.length)S.list=S.list.filter(id=>!rem.includes(id));
   CF.undo.push(u);if(CF.undo.length>30)CF.undo.shift();if(u.fbSet.length||u.fbDel.length)CF.dirty=1;return add.length+rem.length;}
 function slUndo(){const u=CF.undo.pop();if(!u)return;S.list=S.list.filter(id=>!u.add.includes(id));u.fbSet.forEach(id=>{if(S.fb[id]===1)delete S.fb[id];});u.rem.forEach(id=>{if(!S.list.includes(id))S.list.push(id);});u.fbDel.forEach(id=>S.fb[id]=1);if(u.fbSet.length||u.fbDel.length)CF.dirty=1;}
-function cfCost(ids){const k=new Set();ids.forEach(id=>{const c=co(id);if(!c)return;const K=S.cvs[cvKey(c)];if(!(K&&K.approved))k.add(cvKey(c));});return {n:ids.length,cv:k.size,d:Math.ceil(ids.length/10)};}
+function cfCost(ids){const k=new Set();ids.forEach(id=>{const c=co(id);if(!c)return;const K=S.cvs[cvKey(c)];if(!(K&&K.approved))k.add(cvKey(c));});return {n:ids.length,cv:k.size,d:Math.ceil(ids.length/DAY_CAP)};}
 const pl=(n,w,ws)=>n+" "+(n===1?w:ws||w+"s");
 function cfIds(k){const f=S.filt,L=listed(),show=L.slice(0,f.n),no=x=>!S.list.includes(x.id),id=x=>x.id;
   if(k.startsWith("top"))return topMix(+k.slice(3)).pick.map(id);
@@ -1751,9 +1751,9 @@ function cfMenu(){const f=S.filt,L=listed(),show=L.slice(0,f.n),sub=f.sub?(f.sub
   const it=(k,l)=>{const ids=cfIds(k);if(!ids.length)return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
   const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown"),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
   const un=it("unshown","Unselect the ones shown");
-  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at 10 a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
+  return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at ${DAY_CAP} a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
 function cfTray(){const ids=S.list.filter(id=>co(id)),n=ids.length,u=CF.undo.length;if(!n&&!u)return "";const x=cfCost(ids);
-  return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
+  return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending${n>TOTAL_CAP-S.log.length?` · only ${pl(Math.max(0,TOTAL_CAP-S.log.length),"send")} left in total`:""}</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
 function cfDet(c){if(!c)return `<div class="cf-det cf-empty"><h2>Tap a name to see more.</h2><p>Each organisation shows what it does, why it fits you, its website and where it was listed. Tick the box beside a name to select it, as many as you like, then make all their CVs and emails together.</p><p class="note">Keys: ↑ ↓ move · Space ticks · Enter opens · Shift-click ticks a range · Ctrl/⌘+A selects all shown.</p></div>`;
   const A=app(c.id),s=window.SOURCES[c.src]||{t:"Added by you",u:""},w=whyLine(c),on=S.list.includes(c.id),ft=fitOf(c),wb=inf(c)[1];
   return `<div class="cf-det"><button class="link m cf-x" data-act="unsel" aria-label="Close details">✕ Close</button><div class="cf-dh"><span class="cf-mo big" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}${ft?` <span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</p></div></div>
@@ -1825,7 +1825,11 @@ ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth
 </aside></div>`;};
 
 const today=()=>new Date().toISOString().slice(0,10);
-V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),n=S.log.filter(l=>l.date.slice(0,10)===today()).length,cap=n>=10;
+/* Sending limits for every user: 40 logged sends a day and 100 in total. */
+const DAY_CAP=40,TOTAL_CAP=100,sentToday=()=>S.log.filter(l=>l.date.slice(0,10)===today()).length,sendLeft=()=>Math.max(0,Math.min(DAY_CAP-sentToday(),TOTAL_CAP-S.log.length));
+function capMsg(){return S.log.length>=TOTAL_CAP?`You've sent ${TOTAL_CAP}, the most the app allows. Follow up on the ones in your tracker.`:sentToday()>=DAY_CAP?`That's ${DAY_CAP} today. Come back tomorrow.`:"";}
+const capLine=()=>`${sentToday()} of ${DAY_CAP} sends logged today, ${S.log.length} of ${TOTAL_CAP} in total`;
+V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),cap=!!capMsg();
 const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 const ready=K.approved&&A.mailOk&&(viaForm(c)||A.to.trim());
 return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
@@ -1837,7 +1841,7 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     <p class="${K.approved?"":"bad"}">${K.approved?"CV approved.":`CV not approved. <a href="#cv">Review it</a>`}</p>
     <p class="${A.mailOk?"":"bad"}">${A.mailOk?"Email approved.":`Email not approved. <a href="#email">Review it</a>`}</p>
     ${viaForm(c)?"":`<p class="${A.to.trim()?"":"bad"}">${A.to.trim()?"Contact pasted by you.":`No contact yet. <a href="#email">Add one</a>`}</p>`}
-    <p class="${cap?"bad":""}">${n} of 10 sends logged today.${cap?" That's the daily limit. Come back tomorrow.":""}</p>
+    <p class="${cap?"bad":""}">${capLine()}.${cap?" "+capMsg():""}</p>
   </div>
   ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
   ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px"><button class="btn ghost" data-act="pdf">Save CV as PDF</button> <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
@@ -1850,7 +1854,7 @@ const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body
 /* ============ Gmail sending (optional) ============
    With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
-   "Delete my data". Nothing is sent without a press on Send. The daily cap of 10 still applies. Setup: docs/gmail-setup.md. */
+   "Delete my data". Nothing is sent without a press on Send. The daily cap (DAY_CAP) and total cap (TOTAL_CAP) still apply. Setup: docs/gmail-setup.md. */
 const GMAIL_CLIENT_ID="1004374665541-b05665egnpt4vndaauigjpkj42nd16cq.apps.googleusercontent.com";
 const GM={tok:"",exp:0,busy:false,ask:false,err:""};
 const gmOn=()=>!!GMAIL_CLIENT_ID&&!GM.err;
@@ -1870,7 +1874,7 @@ const okAddr=a=>/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(a);
 /* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
   if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
-  if(!okAddr(to))return "That contact doesn't look like an email address.";if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10)return "That's 10 today. Come back tomorrow.";
+  if(!okAddr(to))return "That contact doesn't look like an email address.";if(capMsg())return capMsg();
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
   let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
   const p=P(),fn=((p.name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,""),bd="if"+uid()+uid();
@@ -1893,7 +1897,7 @@ V.batch=()=>{const L=S.list.map(co).filter(Boolean);
 if(!L.length)return `<h1>Nothing selected yet.</h1><p class="sub">On the Companies page, tick each organisation you want to write to, or select all the ones shown in one go. Then make their CVs and emails here, together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
 if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
 const G={};L.forEach(c=>(G[cvKey(c)]=G[cvKey(c)]||[]).push(c));const keys=Object.keys(G),cvOk=keys.filter(k=>(S.cvs[k]||{}).approved).length;
-const n=S.log.filter(l=>l.date.slice(0,10)===today()).length,left=Math.max(0,10-n);
+const left=sendLeft();
 const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailOk&&(viaForm(c)||A.to.trim());});
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
@@ -1913,10 +1917,10 @@ return `<h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p cl
 <div class="field" style="margin-top:12px"><span class="lab">A line about you, added to every email (optional)</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I enjoy working with people and I am a quick learner, so I hope I can be useful at {company}. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
 ${L.filter(c=>!app(c.id).mailOk&&!mailProblems(c).length).length>1?`<p style="margin-top:12px"><button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button></p>`:""}
 ${L.map(row).join("")}
-<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${n} of 10 sends logged today${left?`, ${left} left`:". That's the daily limit. Come back tomorrow"}. ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
+<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${capLine()}${left?`, ${left} left.`:". "+capMsg()} ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
 ${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style="margin-top:14px">${GM.ask?`<b>Send ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} emails from your Gmail now?</b> Each goes to its own organisation with your CV attached. <button class="btn small" data-act="gAll">Yes, send them</button><button class="link m" data-act="gAllNo">Not yet</button>`:`<button class="btn small" data-act="gAllAsk">Send all ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} from my Gmail</button>`}${gmBox()}</div>`:""}
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
-${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready for tomorrow.</p>`:""}`;};
+${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready${S.log.length+left>=TOTAL_CAP?`, but that reaches the limit of ${TOTAL_CAP} in total`:" for tomorrow"}.</p>`:""}`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
 V.tracker=()=>{const L=S.log;if(!L.length)return `<h1>Nothing sent yet.</h1><p class="sub">Each application you send shows up here with the CV version it got and a reminder a week later.</p><p style="margin-top:24px"><a class="btn" href="#companies">Find a company</a></p>`;
 const due=l=>l.status==="Waiting"&&Date.now()-new Date(l.date)>=7*864e5,nd=L.filter(due).length;
@@ -2132,8 +2136,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
-    case "bSent":{const x=co(d.id),A=app(d.id);if(S.log.filter(l=>l.date.slice(0,10)===today()).length>=10){toast("That's 10 today. Come back tomorrow.");return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
-    case "logSend":{const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
+    case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
+    case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
     case "sgNo":{const K=cvSt(co(d.id));(K.sugg||[]).splice(+d.i,1);break;}
