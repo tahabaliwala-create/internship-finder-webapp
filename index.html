@@ -1875,20 +1875,23 @@ const MIC_FIX={chrome:"Click the icon just left of the web address (a slider or 
   other:"Open your browser's settings for this site, allow the microphone, then reload the page and tap the mic."};
 const SPEECH_FIX={ios:"Turn on Dictation: open Settings, then General, then Keyboard, and switch on Enable Dictation. Then reload the page and tap the mic.",
   safari:"Turn on Dictation: open System Settings, then Keyboard, and switch Dictation on. Then reload the page and tap the mic."};
-function micHelpHTML(){const h=MIC.h;if(!h)return "";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
+const STUCK_FIX={safari:"Open System Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (System Settings, then Keyboard). Then reload this page and tap the mic.",
+  ios:"Open Settings, then Privacy & Security. Under Speech Recognition and under Microphone, switch Safari on. Check that Dictation is on (Settings, then General, then Keyboard). Then reload this page and tap the mic."};
+function micHelpHTML(){const h=MIC.h;if(!h)return "";const code=MIC.err?`<p class="note" style="margin-top:6px">${isSafari()?"Safari":"The browser"} said: ${esc(MIC.err)}</p>`:"";const B=t=>`<div class="hint" style="margin-top:0">${t}</div>`,br=micBrowser(),
   again=isSafari()?`<button class="btn small" data-act="talkReload">Reload the page</button>`:`<button class="btn small" data-act="talkMic">Try again</button>`,
   row=`<div class="row" style="margin-top:8px;gap:16px">${again}<span class="note">Or just type your answer below.</span></div>`;
   if(h==="ask")return B(`<b>Your browser will ask to use your microphone${isSafari()?" and speech recognition":""}.</b> Choose <b>Allow</b>. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ask1")return B(`<b>Safari will ask to use your microphone.</b> Choose <b>Allow</b>, then tap the mic again to start talking. We only listen while the mic is on, and nothing is recorded.`);
   if(h==="ok")return B(`<b>Microphone allowed.</b> Tap the mic again and start talking.${isSafari()?" Safari may also ask about speech recognition: choose Allow.":""}`);
   if(h==="pause")return B("Listening paused. Tap the mic to carry on.");
-  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}`);
-  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}`);
+  if(h==="denied")return B(`<b>Your browser didn't let us use the microphone.</b> ${esc(MIC_FIX[br])}${row}${code}`);
+  if(h==="speech")return B(`<b>Speech to text is turned off${isSafari()?" on this device":" in this browser"}.</b> ${esc(SPEECH_FIX[br]||"Use Chrome, Edge or Safari for talking, or type your answer below.")}${SPEECH_FIX[br]?row:""}${code}`);
+  if(h==="stuck")return B(`<b>${isSafari()?"Safari":"Your browser"} didn't start listening.</b> ${esc(STUCK_FIX[br]||"Check that this browser may use the microphone and speech recognition, then reload the page.")}${row}${code}`);
   if(h==="frame")return B(`This page is shown inside another page that doesn't allow the microphone. <a href="${esc(location.href)}" target="_blank" rel="noopener">Open it in its own tab</a> to talk, or type below.`);
   if(h==="insecure")return B("The microphone only works on a secure (https) page. Type your answer below instead.");
   if(h==="none")return B("No microphone found. Plug one in and tap the mic again, or type below.");
   if(h==="net")return B("Speech needs an internet connection in this browser. Check your connection and tap the mic again, or type below.");
-  return B("The microphone couldn't start. Tap the mic to try again, or type below.");}
+  return B(`The microphone couldn't start. Tap the mic to try again, or type below.${code}`);}
 function micHelp(h){MIC.h=h;const el=$("#micHelp");if(el)el.innerHTML=micHelpHTML();}
 async function micState(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:"microphone"});MIC.st=p.state;
   if(!MIC.ps){MIC.ps=p;p.onchange=()=>{MIC.st=p.state;if(p.state==="granted"&&MIC.h==="denied")micHelp("ok");};}}}catch(e){}return MIC.st;}
@@ -1958,9 +1961,9 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
   if(isSafari()&&MIC.st!=="granted"&&!MIC.gum&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){MIC.gum=1;micHelp("ask1");
     navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());MIC.st="granted";micHelp("ok");}).catch(e=>{MIC.gum=0;const n=e&&e.name;micHelp(n==="NotAllowedError"||n==="SecurityError"?"denied":n==="NotFoundError"?"none":"error");});return;}
   let r;try{r=new SR();}catch(e){micHelp("error");return;}
-  r.lang=TALK.local||"en-SG";if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
+  r.lang=isSafari()?(/^en/i.test(navigator.language||"")?navigator.language:"en-US"):TALK.local||"en-SG";/* Safari may not know en-SG: it uses the device's English */if(TALK.local)try{r.processLocally=true;}catch(e){}r.continuous=true;r.interimResults=true;
   if(!TALK.noPhr&&typeof window.SpeechRecognitionPhrase==="function"&&"phrases" in r){const B=bias(i,sink);if(B.length)try{r.phrases=B.map(([t,w])=>new window.SpeechRecognitionPhrase(t,w));}catch(e){}}
-  r.onstart=()=>{TALK.live=true;if(MIC.h)micHelp("");};
+  r.onstart=()=>{TALK.live=true;clearTimeout(TALK.wd);if(MIC.h)micHelp("");};
   /* Safari often never marks words final while listening continuously, so the latest unfinished words (r.pend) are kept when
      listening stops or ends (flush), and the recogniser is then ignored (r.done) so a late final result isn't added twice */
   const sk=TALK.sink,put=t=>{if(sk){sk(t);return;}const o=S.ob,f=schoolFix(t);let v;if(i==="m")v=o.more=((o.more||"").trimEnd()+" "+f.t).trim();else{v=o.talk[i]=((o.talk[i]||"").trimEnd()+" "+f.t).trim();if(f.fx.length){o.fx=o.fx||{};o.fx[i]=(o.fx[i]||[]).concat(f.fx);const el=$("#talkFix");if(el)el.innerHTML=fixHTML(i);}}save();const ta=$("#talkTx");if(ta&&ta.dataset.talk===String(i)){ta.value=v;grow(ta);}const sb=$(".navb [data-act=talkSort]");if(sb)sb.disabled=false;else if(route()==="profile")render();};
@@ -1969,12 +1972,14 @@ function talkStart(i,sink){if(!SR)return;TALK.sink=sink||null;
     if(fin.trim()){r.pend="";put(fin.trim());}
     r.pend=inter;
     const lv=$("#talkLive");if(lv)lv.textContent=inter;};
-  r.onerror=e=>{const er=e.error;if(er==="no-speech"||er==="aborted")return;if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
+  r.onerror=e=>{const er=e.error;r.err=er;if(er==="no-speech"||er==="aborted")return;MIC.err=er;clearTimeout(TALK.wd);if(er==="phrases-not-supported"){TALK.noPhr=true;talkStop();talkStart(i,sink);return;}const was=TALK.live;talkStop();
     if(er==="not-allowed")micHelp(was?"pause":"denied");else if(er==="service-not-allowed")micHelp(isSafari()?"speech":"denied");
     else if(er==="audio-capture")micHelp("none");else if(er==="network")micHelp("net");else micHelp(was?"pause":"error");};
-  r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");return;}if(TALK.rec===r)talkStop();};
+  r.onend=()=>{r.flush(false);if(TALK.on&&TALK.rec===r){if(!isSafari()){try{r.start();return;}catch(e){}}const was=TALK.live;talkStop();if(was)micHelp("pause");else if(!r.err){MIC.err="ended before listening";micHelp("stuck");}return;}if(TALK.rec===r)talkStop();};
   if(MIC.st!=="granted")micHelp("ask");
-  TALK.live=false;try{r.start();}catch(e){micHelp("error");return;}
+  TALK.live=false;MIC.err="";try{r.start();}catch(e){MIC.err=(e&&e.name)||"start failed";micHelp("error");return;}
+  /* nothing heard from the browser within 5 s: say so, with the settings to check, instead of a mic that silently does nothing */
+  clearTimeout(TALK.wd);TALK.wd=setTimeout(()=>{if(TALK.rec===r&&!TALK.live&&!r.err){MIC.err="no start after 5 s";micHelp("stuck");}},5000);
   TALK.rec=r;TALK.on=true;TALK.i=i;TALK.t0=Date.now();clearInterval(TALK.tm);TALK.tm=setInterval(micUI,1000);micUI();
   if(!TALK.local&&TALK.dl&&SR.install){try{SR.install({langs:[TALK.dl],processLocally:true}).then(ok=>{if(ok){TALK.local=null;TALK.dl=null;talkLocal();}}).catch(()=>{});}catch(e){}}}
 /* Spoken text: drop fillers, tidy spaces, capitals and full stops */
