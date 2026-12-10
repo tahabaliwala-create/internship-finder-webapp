@@ -171,6 +171,25 @@ button.mono{border:0;cursor:pointer;position:relative;padding:0}button.mono::aft
 .cf-tt{flex:1;min-width:0;display:flex;flex-direction:column}.cf-tt b{white-space:nowrap}.cf-n{font-size:12.5px;color:var(--mute)}
 .cf-tray .btn{white-space:nowrap}
 body:has(.cf-tray) .toast{bottom:104px}
+.cf-top{display:flex;align-items:flex-end;gap:10px 24px;flex-wrap:wrap}.cf-top>div:first-child{flex:1;min-width:280px}
+.cf-vs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}.cf-vs button{padding:8px 13px;border-radius:9px;font:inherit;font-size:13.5px;color:var(--mute);background:none;border:0;cursor:pointer;white-space:nowrap}.cf-vs button span{color:var(--quiet)}.cf-vs .on{background:var(--s3);color:var(--ink)}.cf-vs .on span{color:var(--acc)}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cf-card{background:var(--card);border:1px solid #2f2f2f;border-radius:14px;padding:16px;display:flex;flex-direction:column;cursor:pointer;min-width:0;outline:0}.cf-card:hover{border-color:#444}.cf-card:focus-visible{box-shadow:0 0 0 2px var(--acc)}.cf-card.on{border-color:var(--acc)}.cf-card.cur{background:var(--s3)}
+.cf-ch{display:flex;gap:10px;align-items:center}.cf-ch .cf-fit{margin-left:auto}
+.cf-card h3{font:400 21px/1.12 var(--serif);margin:12px 0 0;overflow-wrap:anywhere}
+.cf-cd{font-size:13.5px;line-height:1.5;color:#cfcfcc;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cf-shelf{margin-bottom:26px}.cf-shh{display:flex;align-items:center;gap:8px 12px;margin-bottom:10px;flex-wrap:wrap}.cf-shh h3{font:400 24px var(--serif)}.cf-shh>span{color:var(--quiet);font-size:13px;margin-right:auto}
+.cf-shrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin}.cf-shrow .cf-card{flex:0 0 230px;scroll-snap-align:start}.cf-shrow .cf-card h3{font-size:19px}.cf-shrow .cf-cd{-webkit-line-clamp:2}
+.cf-more{flex:0 0 140px;border:1px dashed #444;border-radius:14px;background:none;color:var(--acc);font:inherit;cursor:pointer}
+.cf-pk{max-width:640px;margin:6px auto 0}.cf-prog{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--mute);margin-bottom:8px}.cf-bar2{height:4px;background:var(--s3);border-radius:4px;margin-bottom:22px}.cf-bar2 i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .2s}
+.cf-big{background:var(--card);border:1px solid #333;border-radius:20px;padding:28px;box-shadow:0 20px 50px #0008;touch-action:pan-y;transition:transform .2s}.cf-big h2{font:400 30px/1.1 var(--serif)}
+.cf-pb{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}.cf-kh{text-align:center;margin-top:14px}
+.cf-sum{display:flex;gap:12px;margin:20px 0}.cf-sum div{flex:1;background:var(--s3);border-radius:12px;padding:14px}.cf-sum b{display:block;font:400 34px var(--serif)}.cf-sum span{font-size:13px;color:var(--mute)}
+.cf-chipsel{display:flex;flex-wrap:wrap;gap:8px}.cf-chipsel>span{display:flex;align-items:center;gap:8px;background:var(--s3);border-radius:99px;padding:4px 12px 4px 4px;font-size:13.5px}.cf-chipsel .cf-mo{width:24px;height:24px;font-size:11px;border-radius:99px}
+.cf-ck{touch-action:none}.drg{background:#1f1c14}
+@media(min-width:901px){.cf.v-grid .cf-side,.cf.v-area .cf-side{display:none}.cf.v-grid.has .cf-side,.cf.v-area.has .cf-side{display:block;position:fixed;right:16px;top:16px;bottom:16px;width:min(460px,42vw);max-height:none;z-index:85;box-shadow:-20px 0 60px #000b;border:1px solid #333;background:var(--card)}.cf.v-grid.has .cf-tray,.cf.v-area.has .cf-tray{left:calc(250px + (100vw - 250px - min(460px,42vw) - 16px)/2);width:min(760px,calc(100vw - 250px - min(460px,42vw) - 56px))}.cf.has .cf-tray .cf-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:900px){.cf-vs{width:100%;overflow-x:auto}.cf-vs button{flex:1;padding:8px 6px;font-size:12.5px}.cf-grid{grid-template-columns:1fr 1fr;gap:10px}.cf-card{padding:12px}.cf-card h3{font-size:17px}.cf-grid .cf-cd{-webkit-line-clamp:2;font-size:12.5px}.cf-card .cf-fit{display:none}.cf-shrow .cf-card{flex-basis:200px}.cf-big{padding:20px}.cf-kh{display:none}.cf-pb .btn{flex:1;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:14.5px}.cf-pb{position:sticky;bottom:84px;z-index:5;flex-wrap:nowrap;margin:0 -4px;padding:22px 4px 8px;background:linear-gradient(transparent,var(--bg) 40%)}body:has(.cf-tray) .cf-pb{bottom:150px}.v-pick .sub{display:none}}
+@media (prefers-reduced-motion:reduce){.cf-big,.cf-bar2 i{transition:none}}
 @media(max-width:900px){
   .cf-q{flex:1;min-width:0}
   .cf-fb{display:inline-flex!important}
@@ -187,7 +206,7 @@ body:has(.cf-tray) .toast{bottom:104px}
   .cf-side{display:none}
   .cf.has .cf-side{display:block;position:fixed;inset:0;max-height:none;z-index:85;background:var(--bg);overflow-y:auto;padding:14px 12px 120px;border-radius:0}
   .cf-det{padding:20px 18px}
-  .cf-tray{left:12px;right:12px;width:auto;transform:none;bottom:80px;padding:10px 12px;gap:10px}.cf-hm{display:none}
+  .cf-tray{left:12px;right:12px;width:auto;transform:none;bottom:80px;padding:10px 12px;gap:10px}.cf-hm,.cf-n,.cf-stack{display:none}.cf-tray .btn{padding:10px 14px;font-size:14px}
   .cf.has .cf-tray{z-index:86}
 }
 .co{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start}
@@ -670,7 +689,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","",""],ti:0,chk:{},kinds:{},og:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","",""],ti:0,chk:{},kinds:{},og:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=["","","",""];}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));return true;}
@@ -1734,7 +1753,7 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),g=x=>"S
   for(const k of ["sm","ot","lg"])for(const x of by[k]){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x);}
   const rank=new Map(pool.map((x,i)=>[x.id,i]));pick.sort((a,b)=>rank.get(a.id)-rank.get(b.id));const c=k=>pick.filter(x=>g(x)===k).length;return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot")};}
 /* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
-const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0};
+const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
 function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
 const FITL=["","Good fit","Strong fit"];
 function slOp(add,rem,hand){add=add.filter(id=>!S.list.includes(id));rem=rem.filter(id=>S.list.includes(id));if(!add.length&&!rem.length)return 0;
@@ -1749,8 +1768,8 @@ function cfIds(k){const f=S.filt,L=listed(),show=L.slice(0,f.n),no=x=>!S.list.in
   return ({strong:L.filter(x=>no(x)&&fitOf(x)===2),shown:show.filter(no),small:show.filter(x=>no(x)&&"SM".includes(x.type)),all:L.filter(no),unshown:show.filter(x=>!no(x))})[k].map(id);}
 function cfMenu(){const f=S.filt,L=listed(),show=L.slice(0,f.n),sub=f.sub?(f.sub.startsWith("g:")?GK[f.sub.slice(2)]:IND[f.sub]):"";
   const it=(k,l)=>{const ids=cfIds(k);if(!ids.length)return "";const x=cfCost(ids);return `<button class="cf-mi" data-act="cfPick" data-k="${k}"><span>${l}</span><em>${k==="unshown"?pl(x.n,"organisation"):`${pl(x.cv,"CV")} · ${pl(x.d,"day")}`}</em></button>`;};
-  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown"),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
-  const un=it("unshown","Unselect the ones shown");
+  const body=[it("top10","Top 10, mixed sizes"),it("top25","Top 25, mixed sizes"),it("top50","Top 50, mixed sizes"),it("strong",`All strong fits (${cfIds("strong").length})`),...(["pick","area"].includes(f.view)?[]:[it("shown",`All ${show.length} shown`),it("small","Only SMEs and startups shown")]),L.length>show.length?it("all",sub?`Every ${esc(sub.toLowerCase())} (${cfIds("all").length})`:`All ${cfIds("all").length} that match these filters`):""].join("");
+  const un=["pick","area"].includes(f.view)?"":it("unshown","Unselect the ones shown");
   return `<div class="cf-pop" role="menu"><p class="cf-ph">Quick select <span>CVs to approve · days of sending at ${DAY_CAP} a day</span></p>${body||`<p class="note" style="padding:6px 10px">Everything here is already selected.</p>`}${un?`<div class="cf-sep"></div>${un}`:""}<p class="cf-ph" style="margin-top:8px">Keys: Ctrl/⌘+A selects all shown · Shift-click a range · Space ticks · Esc closes</p></div>`;}
 function cfTray(){const ids=S.list.filter(id=>co(id)),n=ids.length,u=CF.undo.length;if(!n&&!u)return "";const x=cfCost(ids);
   return `<div class="cf-tray" role="region" aria-label="Your selection"><span class="cf-stack">${ids.slice(-4).map(id=>{const c=co(id);return `<span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>`;}).join("")}</span><span class="cf-tt"><b>${n} selected</b>${n?`<span class="cf-n">${pl(x.cv,"CV")} to approve · ${pl(n,"email")} · about ${pl(x.d,"day")} of sending${n>TOTAL_CAP-S.log.length?` · only ${pl(Math.max(0,TOTAL_CAP-S.log.length),"send")} left in total`:""}</span>`:""}</span>${u?`<button class="link m" data-act="cfUndo">Undo</button>`:""}${n?`<button class="link m cf-hm" data-act="slClear">Clear</button><a class="btn small" href="#batch">Make CVs & emails →</a>`:""}</div>`;}
@@ -1762,14 +1781,42 @@ function cfDet(c){if(!c)return `<div class="cf-det cf-empty"><h2>Tap a name to s
   <dt>Website</dt><dd>${wb?`<a href="${esc(wb)}" target="_blank" rel="noopener">${esc(wb.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:`<span class="note">Not on file. <a href="https://www.google.com/search?q=${encodeURIComponent('"'+c.name+'" Singapore official website')}" target="_blank" rel="noopener">Search for their official site</a> and check it is the right organisation.</span>`}</dd>
   <dt>Listed in</dt><dd>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</dd></dl>
   <div class="row"><button class="btn${on?" ghost":""}" data-act="tick" data-id="${c.id}">${on?"✓ Selected":"Select it"}</button><button class="btn ghost" data-act="mkcv" data-id="${c.id}">Make my CV now</button><button class="link m" data-act="no" data-id="${c.id}">Not for me</button></div></div>`;}
+/* Views on the companies page: List (rows + details), Grid (cards), Quick pick (one at a time, in rounds of 20) and By area (a row per subcategory). The choice is saved in S.filt.view. */
+const CF_V=["list","grid","pick","area"],CF_VL=["List","Grid","Quick pick","By area"],CF_VI=["☰","▦","◉","≡"];
+function cfCard(c){const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-card${on?" on":""}${S.sel===c.id?" cur":""}" tabindex="0" data-act="sel" data-id="${c.id}"><div class="cf-ch"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div><h3>${esc(c.name)}</h3><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}</p><p class="cf-cd">${esc(about(c))}</p></div>`;}
+/* By area: groups in ranking order (the group with the best match comes first); on the Government tab, by kind of agency */
+function cfGroups(L){const gov=(S.filt.field||"you")==="gov",G=new Map();L.forEach(c=>{const k=gov?"g:"+gk(c):c.ind;if(!G.has(k))G.set(k,[]);G.get(k).push(c);});return [...G];}
+function cfArea(L){const G=cfGroups(L);if(!G.length)return "";
+  return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u)}</button>${u>5?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect all</button>`}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
+  <div class="cf-shrow">${a.slice(0,12).map(c=>cfCard(c)).join("")}${a.length>12?`<button class="cf-more" data-act="sub" data-k="${k}">See all ${a.length} →</button>`:""}</div></section>`;}).join("")+(G.length>CF.areas?`<p style="margin-top:6px"><button class="btn ghost" data-act="cfAreas">Show more areas (${G.length-CF.areas} left)</button></p>`:"");}
+/* Quick pick: a round is the next 20 unselected organisations not yet seen in this round's filters. Select teaches the ranking like a hand tick; Not for me hides it; Maybe later keeps it for the end of the round. */
+function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
+function cfPick(){const f=S.filt,key=[f.field,f.sub,f.type,f.q].join("|");if(!CF.pk||CF.pk.key!==key){CF.pk={key,seen:new Set()};pkRound();}
+  const P_=CF.pk,n=P_.ids.length,r=Object.values(P_.res),cnt=v=>r.filter(x=>x===v).length,back=P_.i?`<button class="link m" data-act="pkBack">← Back</button>`:"";
+  if(!n)return `<div class="cf-pk"><div class="cf-big"><h2>Nothing left to pick here.</h2><p class="ds" style="margin-top:8px">You've been through every organisation that fits these filters, or they're all selected. Try another field, or switch to the list.</p><div class="row" style="margin-top:16px"><button class="btn" data-act="cfView" data-k="list">Show the list</button><button class="link" data-act="clearF">Show everything</button></div></div></div>`;
+  if(P_.i>=n){const may=P_.ids.filter(id=>P_.res[id]==="m"&&!S.list.includes(id)&&co(id));
+    return `<div class="cf-pk"><p class="cf-prog"><span><b>${n}</b> of ${n} done</span>${back}</p><div class="cf-bar2"><i style="width:100%"></i></div><div class="cf-big"><h2>Round done. Here's what you chose.</h2>
+    <div class="cf-sum"><div><b>${cnt("y")}</b><span>Selected</span></div><div><b>${cnt("m")}</b><span>Maybe later</span></div><div><b>${cnt("n")}</b><span>Not for me</span></div></div>
+    ${may.length?`<p class="cf-ph">Maybe later</p><div class="cf-chipsel">${may.map(id=>{const c=co(id);return `<span><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span>${esc(c.name)}</span>`;}).join("")}</div>`:""}
+    <div class="row" style="margin-top:22px">${may.length?`<button class="btn" data-act="pkMaybe">Select the ${pl(may.length,"maybe")} too</button>`:""}<button class="btn${may.length?" ghost":""}" data-act="pkNext">Next round</button><button class="link m" data-act="cfView" data-k="list">Back to the list</button></div>
+    <p class="note" style="margin-top:14px">Your picks and "not for me" taught the ranking, so the next round should fit you better.</p></div></div>`;}
+  const c=co(P_.ids[P_.i]);if(!c){P_.i++;return cfPick();}const w=whyLine(c),ft=fitOf(c),s=window.SOURCES[c.src]||{t:"Added by you",u:""},wb=inf(c)[1];
+  return `<div class="cf-pk"><p class="cf-prog"><span><b>${P_.i+1}</b> of ${n} in this round · ${cnt("y")} selected</span>${back}</p><div class="cf-bar2"><i style="width:${Math.round(P_.i/n*100)}%"></i></div>
+  <div class="cf-big" data-id="${c.id}"><div class="cf-dh"><span class="cf-mo big" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="cf-meta">${TYPE[c.type]} · ${indL(c.ind)}${ft?` <span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</p></div></div>
+  <p class="cf-about">${esc(about(c))}</p>${aboutSrc(c)?`<p class="abs note">${aboutSrc(c)}</p>`:""}${w?`<div class="cf-why"><b>Why it might suit you</b>${esc(w)}</div>`:""}
+  <p class="note" style="margin-top:14px">${wb?`<a href="${esc(wb)}" target="_blank" rel="noopener">${esc(wb.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a> · `:""}Listed in ${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</p></div>
+  <div class="cf-pb"><button class="btn ghost" data-act="pkNo" >Not for me</button><button class="btn ghost" data-act="pkSkip">Maybe later</button><button class="btn" data-act="pkYes">✓ Select</button></div>
+  <p class="note cf-kh">Keys: → select · ← not for me · ↓ maybe later · Backspace goes back. On a phone, swipe the card right or left.</p></div>`;}
 V.companies=()=>{const p=P(),f=S.filt,L=listed(),show=L.slice(0,f.n),fld=f.field||"you",cur=co(S.sel);
 const cnt=k=>COS.filter(c=>S.fb[c.id]!==-1&&inField(c,k)).length;
 const tabs=["you",...FK,"gov","all"].map(k=>`<button class="ftab${fld===k?" on":""}" style="--fc:${FIELD[k].c}" data-act="field" data-k="${k}"><b>${FIELD[k].l}</b><span>${cnt(k)}</span></button>`).join("");
 const nSh=show.filter(x=>S.list.includes(x.id)).length,allL=L.length&&L.every(x=>S.list.includes(x.id)),nF=(f.type?1:0)+(f.sub?1:0);
 const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-row${S.sel===c.id?" cur":""}${on?" on":""}" tabindex="0" data-act="sel" data-id="${c.id}"><button class="cf-ck${on?" on":""}" data-act="tick" data-id="${c.id}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(c.name)}">${on?"✓":""}</button><span class="cf-mo" style="--fc:${FIELD[fieldOf(c)].c}">${esc(mono(c.name))}</span><span class="cf-rt"><b>${esc(c.name)}</b><span>${TYPE[c.type]} · ${indL(c.ind)}</span></span>${ft?`<span class="cf-fit f${ft}">${FITL[ft]}</span>`:""}</div>`;};
 const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected. <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`}</div>`:"";
-return `<div class="cf${cur?" has":""}"><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p>
+const vw=CF_V.includes(f.view)?f.view:"list";
+return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"><div><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} Every one comes from a public list you can open. We don't invent companies.</p></div>
+<div class="cf-vs" role="tablist" aria-label="How to show them">${CF_V.map((k,i)=>`<button role="tab" aria-selected="${vw===k}" class="${vw===k?"on":""}" data-act="cfView" data-k="${k}"><span aria-hidden="true">${CF_VI[i]}</span> ${CF_VL[i]}</button>`).join("")}</div></div>
 <div class="ftabs cf-tabs">${tabs}</div>
 <div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
 <div class="cf-fx${CF.flt?" open":""}"><div class="cf-fxin"><p class="cf-sh">Filters</p><label><span class="lab">Kind of organisation</span><select class="in" id="typeSel"><option value="">Any kind</option>${TYPEK.map(t=>`<option value="${t}"${f.type===t?" selected":""}>${TYPE[t]}</option>`).join("")}</select></label>
@@ -1777,13 +1824,13 @@ return `<div class="cf${cur?" has":""}"><h1>${numw(L.length)} ${L.length===1?"pl
 ${nF||f.q?`<button class="link m" data-act="cfReset">Reset filters</button>`:""}<button class="btn small cf-done" data-act="cfFlt">Show ${L.length}</button></div></div>
 <span class="cf-sp"></span><div class="cf-menu"><button class="btn small" data-act="cfMenu" aria-expanded="${!!CF.menu}">Select ▾</button>${CF.menu?cfMenu():""}</div></div>
 ${FK.includes(fld)?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All ${esc(FIELD[fld].l.toLowerCase())}</button>${FIELD[fld].k.map(k=>`<button class="chip${f.sub===k?" on":""}" data-act="sub" data-k="${k}">${IND[k]} <span>${COS.filter(c=>c.ind===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:fld==="gov"?`<div class="subs"><button class="chip${!f.sub?" on":""}" data-act="sub" data-k="">All government</button>${Object.keys(GK).map(k=>`<button class="chip${f.sub==="g:"+k?" on":""}" data-act="sub" data-k="g:${k}">${GK[k]} <span>${COS.filter(c=>c.type==="G"&&gk(c)===k&&S.fb[c.id]!==-1).length}</span></button>`).join("")}</div>`:""}
-<div class="cf-split"><div class="cf-main"><div class="cf-list">${show.length?`<div class="cf-lh"><button class="cf-ck${nSh?nSh===show.length?" on":" part":""}" data-act="cfAll" role="checkbox" aria-checked="${nSh===show.length?"true":nSh?"mixed":"false"}" aria-label="Select all shown">${nSh===show.length?"✓":nSh?"–":""}</button><span>Organisation</span><span>Fit</span></div>`:""}${gm}${show.map(row).join("")}</div>
-${L.length>f.n?`<p style="margin-top:16px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
+${vw==="pick"?cfPick(L):`<div class="${vw==="list"?"cf-split":"cf-wide"}"><div class="cf-main">${vw==="list"?`<div class="cf-list">${show.length?`<div class="cf-lh"><button class="cf-ck${nSh?nSh===show.length?" on":" part":""}" data-act="cfAll" role="checkbox" aria-checked="${nSh===show.length?"true":nSh?"mixed":"false"}" aria-label="Select all shown">${nSh===show.length?"✓":nSh?"–":""}</button><span>Organisation</span><span>Fit</span></div>`:""}${gm}${show.map(row).join("")}</div>`:vw==="area"&&!f.sub?cfArea(L):`<div class="cf-grid">${show.map(c=>cfCard(c)).join("")}</div>`}
+${vw==="area"&&!f.sub&&CF.areas<cfGroups(L).length?"":`${L.length>f.n&&!(vw==="area"&&!f.sub)?`<p style="margin-top:16px"><button class="btn ghost" data-act="more">Show more (${L.length-f.n} left)</button></p>`:`
 <div class="endbox"><h2>${L.length?"That's every match.":"Nothing left here."}</h2>
 <p class="ds" style="margin-top:6px">Try another field, or add a company you found yourself. It stays on your device.</p>
 <div class="ent" style="grid-template-columns:1fr 1fr"><input class="in" id="ncName" placeholder="Company name"><select class="in" id="ncInd">${FK.map(f=>`<optgroup label="${FIELD[f].l}">${FIELD[f].k.map(k=>`<option value="${k}">${IND[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
-<div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}</div>
-<aside class="cf-side">${cfDet(cur)}</aside></div>${cfTray()}</div>`;};
+<div class="row" style="margin-top:14px"><button class="btn small" data-act="addCo">Add it</button><button class="link" data-act="clearF">Show everything</button></div></div>`}`}</div>
+<aside class="cf-side">${cfDet(cur)}</aside></div>`}${cfTray()}</div>`;};
 
 function needSel(what){return `<h1>Pick a company first.</h1><p class="sub">${what} is made for one company at a time.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;}
 V.cv=()=>{const c=co(S.sel);if(!c)return savedCVs().length?V.cvs():needSel("A tailored CV");const p=P();if(!masterSecs().length)return `<h1>Your profile is empty.</h1><p class="sub">Add at least your school and one project or experience, then come back.</p><p style="margin-top:24px"><a class="btn" href="#profile">Fill in my profile</a></p>`;
@@ -2004,7 +2051,7 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
   if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
-function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();}
+function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
 
 /* ============ events ============ */
@@ -2030,15 +2077,32 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
 document.addEventListener("click",e=>{if(CF.menu&&!e.target.closest(".cf-menu")){CF.menu=0;if(!e.target.closest("[data-act]"))render();}},true);
+/* Press and drag down the tick boxes (rows or cards) to tick or untick many at once, on phones and with a mouse. One drag is one Undo step and doesn't teach the ranking. */
+const DR={on:0,ids:[],skip:0};
+document.addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest(".cf-ck[data-id]");if(!k||e.button)return;DR.on=1;DR.to=!S.list.includes(k.dataset.id);DR.ids=[k.dataset.id];DR.first=k;});
+document.addEventListener("pointermove",e=>{if(!DR.on)return;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest(".cf-row,.cf-card"),k=r&&r.querySelector(".cf-ck[data-id]");
+  if(k&&!DR.ids.includes(k.dataset.id)){DR.ids.push(k.dataset.id);[DR.first,k].forEach(x=>{x.classList.toggle("on",DR.to);x.textContent=DR.to?"✓":"";});r.classList.add("drg");}
+  if(DR.ids.length>1){if(e.clientY>innerHeight-70)scrollBy(0,14);else if(e.clientY<70)scrollBy(0,-14);}});
+const drEnd=()=>{if(!DR.on)return;DR.on=0;if(DR.ids.length>1){DR.skip=1;if(DR.to)slOp(DR.ids,[]);else slOp([],DR.ids);save();render();toast(`${DR.to?"Selected":"Unselected"} ${DR.ids.length}`);setTimeout(()=>DR.skip=0,400);}};
+document.addEventListener("pointerup",drEnd);document.addEventListener("pointercancel",drEnd);
+document.addEventListener("click",e=>{if(DR.skip&&e.target.closest&&e.target.closest(".cf-ck")){e.stopPropagation();e.preventDefault();DR.skip=0;}},true);
+/* Quick pick: swipe the card right to select, left for not for me */
+const SW={x:0,el:null};
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".cf-big[data-id]");if(!c||e.target.closest("a,button"))return;SW.el=c;SW.x=e.clientX;});
+document.addEventListener("pointermove",e=>{if(!SW.el)return;const dx=e.clientX-SW.x;SW.el.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;SW.el.style.transition="none";});
+document.addEventListener("pointerup",e=>{if(!SW.el)return;const dx=e.clientX-SW.x,el=SW.el;SW.el=null;el.style.transition="";el.style.transform="";if(Math.abs(dx)>90){const b=$(`[data-act=${dx>0?"pkYes":"pkNo"}]`);if(b)b.click();}});
 /* Companies page keys: Ctrl/Cmd+A selects all shown, Esc closes the menu, filters or details, arrows move between rows, Space ticks, Enter opens */
 function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,select");
   if(e.key==="Escape"){if(CF.menu)CF.menu=0;else if(CF.flt)CF.flt=0;else if(S.sel)S.sel="";else return false;save();render();return true;}
   if(typing)return false;
+  if(S.filt.view==="pick"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const m={ArrowRight:"pkYes",ArrowLeft:"pkNo",ArrowDown:"pkSkip",Backspace:"pkBack"}[e.key],b=m&&$(`[data-act=${m}]`);if(b){e.preventDefault();b.click();return true;}return false;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"&&S.filt.view==="area")return false;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){e.preventDefault();const n=slOp(cfIds("shown"),[]);toast(n?`Selected ${n}`:"They're all selected");save();render();return true;}
-  const r=t.closest&&t.closest(".cf-row");if(!r)return false;
+  const r=t.closest&&t.closest(".cf-row,.cf-card");if(!r)return false;
   if(e.key===" "){e.preventDefault();const b=r.querySelector(".cf-ck");b.click();return true;}
   if(e.key==="Enter"){e.preventDefault();r.click();return true;}
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=e.key==="ArrowDown"?r.nextElementSibling:r.previousElementSibling;if(n&&n.classList.contains("cf-row"))n.focus();return true;}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=e.key==="ArrowDown"?r.nextElementSibling:r.previousElementSibling;if(n&&n.matches(".cf-row,.cf-card"))n.focus();return true;}
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=e.key==="ArrowRight"?r.nextElementSibling:r.previousElementSibling;if(n&&n.matches(".cf-card")){e.preventDefault();n.focus();return true;}}
   return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
@@ -2114,6 +2178,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       if(e.shiftKey&&i>=0&&j>=0&&i!==j){const r=sh.slice(Math.min(i,j),Math.max(i,j)+1);if(on)slOp([],r);else slOp(r,[]);toast(`${on?"Unselected":"Selected"} ${r.length} in a row`);}
       else if(on)slOp([],[d.id]);else slOp([d.id],[],true);CF.last=d.id;CF.foc=d.id;break;}
     case "cfUndo":slUndo();toast("Undone");break;
+    case "cfView":S.filt.view=d.k;CF.menu=0;if(d.k==="pick")S.sel="";break;
+    case "cfAreas":CF.areas+=8;break;
+    case "cfGrp":{const a=(cfGroups(listed()).find(g=>g[0]===d.k)||[0,[]])[1].map(x=>x.id),n=+d.n;if(n<0){slOp([],a);toast("Unselected "+a.length);break;}const u=a.filter(id=>!S.list.includes(id)),add=n?u.slice(0,n):u;slOp(add,[]);toast(`Selected ${add.length}. Undo is in the bar below.`);break;}
+    case "pkYes":case "pkNo":case "pkSkip":{const P_=CF.pk;if(!P_)return;const id=P_.ids[P_.i];if(!id)return;P_.seen.add(id);
+      if(a==="pkYes"){slOp([id],[],true);P_.res[id]="y";}else if(a==="pkNo"){if(S.list.includes(id))slOp([],[id]);S.fb[id]=-1;CF.dirty=1;P_.res[id]="n";}else P_.res[id]="m";P_.i++;break;}
+    case "pkBack":{const P_=CF.pk;if(!P_||!P_.i)return;P_.i--;const id=P_.ids[P_.i],v=P_.res[id];if(v==="y"){S.list=S.list.filter(x=>x!==id);if(S.fb[id]===1)delete S.fb[id];}else if(v==="n"&&S.fb[id]===-1)delete S.fb[id];delete P_.res[id];P_.seen.delete(id);break;}
+    case "pkMaybe":{const P_=CF.pk;const m=P_.ids.filter(id=>P_.res[id]==="m"&&co(id));slOp(m,[],true);toast("Selected "+m.length);break;}
+    case "pkNext":{CF.dirty=0;retrain();pkRound();break;}
     case "cfMenu":CF.menu=!CF.menu;render();if(CF.menu){const m=$(".cf-mi");if(m)m.focus();}return;
     case "cfFlt":CF.flt=!CF.flt;render();return;
     case "cfReset":S.filt.type="";S.filt.sub="";S.filt.q="";S.filt.n=12;break;
