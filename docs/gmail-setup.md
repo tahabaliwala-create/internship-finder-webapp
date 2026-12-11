@@ -19,7 +19,8 @@ Extra setup: in **APIs & Services → Library** enable **Google Drive API**, and
 
 - The page uses Google Identity Services in the browser (no backend). It asks only for the `gmail.send` scope: it can send mail, but can't read, list or delete anything in the inbox.
 - The access token is kept in memory for the visit (about an hour) and is never saved. **Disconnect** and **Delete my data** revoke it.
-- Nothing is sent without a press on Send (one email), or on **Send all n from my Gmail** followed by **Yes, send them** (the batch page). Each email still needs an approved CV, an approved email with no problems and a contact the student pasted. The sending limits (40 a day, 100 in total) apply.
+- Nothing is sent without a press on Send (one email), or on **Review and start sending** followed by the last check and **Start sending** (the Send tab). Each email still needs an approved CV, an approved email with no problems and a contact the student pasted. The sending limits (40 a day, 100 in total) apply.
+- **Sending the whole selection (Send tab):** after a last check with three ticks, the app sends the ready emails strictly one a minute, from the open tab only (no server, still only `gmail.send`). Each can be skipped until it goes; it pauses when Google's token runs out (about an hour; Continue asks again with a tap), when offline, or when the page is closed, and never sends an email twice.
 
 ## Follow-ups and tracking (still only `gmail.send`)
 

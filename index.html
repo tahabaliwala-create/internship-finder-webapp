@@ -285,6 +285,58 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer}
 #ai form{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--rule)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;z-index:60}
 footer.f{margin-top:70px;padding-top:16px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Send tab (sd-) */
+.sd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}.sd-top h1{margin:0}
+.sd-tabs{display:inline-flex;background:#161616;border:1px solid #262626;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.sd-tabs button{background:none;border:0;padding:7px 12px;border-radius:7px;font:400 13.5px var(--sans);color:var(--mute);cursor:pointer}.sd-tabs button.on{background:var(--s3);color:var(--ink)}
+.sd-fun{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px;border:1px solid #242424;border-radius:14px;overflow:hidden;background:var(--card)}
+.sd-fun div{padding:16px 18px;border-right:1px solid #242424;position:relative}.sd-fun div:last-child{border-right:0}
+.sd-fun b{font:400 34px/1 var(--serif);display:block}.sd-fun span{font-size:13px;color:var(--mute)}.sd-fun i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}.sd-fun .w b{color:var(--warn)}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:24px;align-items:start}.sd-one{margin-top:24px}
+.sd-lh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 10px}.sd-lh h2{font:400 26px var(--serif);margin:0}.sd-lh h2 .note{font-family:var(--sans)}
+.sd-rows{border:1px solid #242424;border-radius:14px;overflow:hidden;background:#161616}
+.sd-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid #222;flex-wrap:wrap}.sd-row:first-child{border-top:0}.sd-row.off{opacity:.55}.sd-row.cur{background:#1d1a14}
+.sd-g{flex:1;min-width:160px}.sd-nm{font-weight:500;font-size:15px}.sd-r{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sd-mono{width:34px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font:500 13px var(--sans);flex:none}
+.sd-in{width:240px;padding:8px 11px;font-size:14px;margin:0}
+.sd-tk{position:relative;display:grid;place-items:center;cursor:pointer}.sd-tk input,.sd-tick input{position:absolute;opacity:0;width:1px;height:1px}
+.sd-ck{width:18px;height:18px;border-radius:5px;border:1.5px solid #666;display:grid;place-items:center;flex:none}.sd-ck.on{background:var(--acc);border-color:var(--acc)}
+.sd-ck.on:after{content:"";width:8px;height:4px;border:2px solid var(--onacc);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.sd-tk input:focus-visible+.sd-ck,.sd-tick input:focus-visible+.sd-ck{outline:2px solid var(--acc);outline-offset:2px}
+.sd-chip{display:inline-flex;font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--s3);color:var(--mute);white-space:nowrap}.sd-chip.ok{background:#17231A;color:var(--ok)}.sd-chip.warn{background:var(--warnbg);color:var(--warn)}
+.sd-fix{border:1px solid #3a2a22;background:linear-gradient(180deg,#1f1713,#1a1512);border-radius:14px}.sd-fix .sd-row{border-top-color:#2e231d}
+.sd-fixh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px 6px}
+.sd-panel{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+.sd-card{background:var(--card);border:1px solid #242424;border-radius:14px;padding:18px 20px}
+.sd-who{display:flex;align-items:center;gap:10px;font-size:14px;margin:12px 0 0;overflow-wrap:anywhere}.sd-who b{font-weight:500}
+.sd-dot{width:8px;height:8px;border-radius:50%;background:var(--quiet);flex:none;display:inline-block}.sd-dot.ok{background:var(--ok)}
+.sd-pulse{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(224,180,108,.18);flex:none;display:inline-block;animation:sdp 1.6s ease-in-out infinite}
+@keyframes sdp{50%{box-shadow:0 0 0 7px rgba(224,180,108,.05)}}@media(prefers-reduced-motion:reduce){.sd-pulse{animation:none}}
+.sd-pace{padding:12px 14px;border:1px solid var(--acc);background:var(--accbg);border-radius:11px;margin:14px 0 12px}.sd-pace b{font-weight:500;font-size:14.5px}.sd-pace p{margin:3px 0 0;font-size:13px;color:var(--acct)}
+.sd-kv{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:7px 0;border-bottom:1px solid #242424}.sd-kv:last-of-type{border-bottom:0}.sd-kv span{color:var(--mute);flex:none}.sd-kv b{font-weight:500;text-align:right}
+.sd-big{width:100%;justify-content:center;margin-top:16px;padding:15px 20px}
+.sd-meter{height:6px;background:#2a2a2a;border-radius:9px;overflow:hidden;margin-top:10px}.sd-meter i{display:block;height:100%;background:var(--acc)}
+.sd-dim{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:60;padding:16px}
+.sd-modal{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#191919;border:1px solid #2e2e2e;border-radius:18px;padding:26px 28px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.sd-modal.sd-wide{width:min(760px,100%)}
+.sd-modal h2{font:400 32px/1.12 var(--serif);margin:6px 0 0;overflow-wrap:anywhere}
+.sd-ticks{margin-top:16px;border-top:1px solid #2a2a2a;padding-top:6px}.sd-tickr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sd-tick{display:flex;flex:1;gap:12px;align-items:flex-start;padding:10px 0;font-size:14.5px;cursor:pointer;position:relative}.sd-tick .sd-ck{margin-top:2px}
+.sd-pvl{margin-top:14px;display:flex;flex-direction:column;gap:14px}.sd-pvm{border:1px solid #2a2a2a;border-radius:12px;padding:14px 16px}.sd-pvh{display:flex;flex-direction:column;gap:2px}.sd-pvs{margin:10px 0 6px;font-size:14px}
+.sd-pvb{font:15px/1.6 var(--text);white-space:pre-wrap;color:#d8d8d4}
+.sd-live{display:flex;align-items:center;gap:10px;color:var(--acc)}.sd-live.p{color:var(--mute)}.sd-live.ok{color:var(--ok)}
+.sd-hero{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:28px;align-items:center;margin-top:26px}
+.sd-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center}.sd-ring div{width:124px;height:124px;border-radius:50%;background:#151515;display:grid;place-items:center;align-content:center;text-align:center}
+.sd-ring b{font:400 40px/1 var(--serif)}.sd-ring span{font-size:12.5px;color:var(--mute)}
+.sd-now{font:400 32px/1.15 var(--serif);margin-top:4px}
+.sd-cd{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--acct);background:var(--accbg);padding:8px 13px;border-radius:9px}.sd-cd .link{color:var(--acct)}
+.sd-sum{min-width:230px}.sd-st{font-size:12.5px;min-width:84px;text-align:right;color:var(--quiet)}.sd-st.ok,.okc{color:var(--ok)}.sd-st.bad,.warnc{color:var(--warn)}.sd-st.go{color:var(--acc)}.sd-t{min-width:70px;text-align:right}
+.sd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}.sd-tiles b{font:400 36px/1 var(--serif);display:block}.sd-tiles span{font-size:13px;color:var(--mute)}
+.sd-pill{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;gap:10px;align-items:center;background:#1b1b1b;border:1px solid #2e2e2e;border-radius:999px;padding:10px 16px;color:var(--ink);text-decoration:none;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.sd-pill u{color:var(--mute)}
+.sd-stick{display:none}
+@media(max-width:900px){.sd-fun{grid-template-columns:1fr 1fr}.sd-fun div:nth-child(2){border-right:0}.sd-fun div:nth-child(-n+2){border-bottom:1px solid #242424}
+ .sd-grid{grid-template-columns:1fr}.sd-panel{position:static}.sd-in{width:100%}.sd-hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px}.sd-sum{width:100%}
+ .sd-tiles{grid-template-columns:1fr 1fr}.sd-st{min-width:0}.sd-t{display:none}.sd-pill{bottom:84px;right:12px}
+ .sd-stick{display:flex;position:fixed;left:12px;right:12px;bottom:76px;z-index:30;background:#1b1b1b;border:1px solid #2e2e2e;border-radius:14px;padding:12px 14px;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ .sd-grid{padding-bottom:70px}}
 nav.bot{display:none}
 @media(max-width:900px){
   .hero,.two,.three,.mail,.pgrid{grid-template-columns:1fr}
@@ -861,7 +913,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],soft:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",sq:null,apps:{},log:[],list:[],soft:[],shared:"",hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));if(!Array.isArray(S.soft))S.soft=[];return true;}
@@ -2473,7 +2525,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const DAY_CAP=40,TOTAL_CAP=100,sentToday=()=>S.log.filter(l=>l.date.slice(0,10)===today()).length,sendLeft=()=>Math.max(0,Math.min(DAY_CAP-sentToday(),TOTAL_CAP-S.log.length));
 function capMsg(){return S.log.length>=TOTAL_CAP?`You've sent ${TOTAL_CAP}, the most the app allows. Follow up on the ones in your tracker.`:sentToday()>=DAY_CAP?`That's ${DAY_CAP} today. Come back tomorrow.`:"";}
 const capLine=()=>`${sentToday()} of ${DAY_CAP} sends logged today, ${S.log.length} of ${TOTAL_CAP} in total`;
-V.send=()=>{const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),cap=!!capMsg();
+function sendOne(){const c=co(S.sel);if(!c)return needSel("Sending");const A=ensureDraft(c),t=tailor(c),K=cvSt(c),cap=!!capMsg();
 const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to)}&su=${encodeURIComponent(A.subject)}&body=${encodeURIComponent(A.body)}`;
 const ready=K.approved&&A.mailOk&&(viaForm(c)||A.to.trim());
 return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
@@ -2492,7 +2544,143 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
   <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
   <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
-</aside></div>`;};
+</aside></div>`;}
+/* ============ Send tab (Dec 2026) ============
+   The selection (S.list) is checked (sdState: CV approved, email approved with no problems, a contact that looks like an
+   address; government forms apply on their own page) and the ready ones are sent from the student's Gmail by a queue the
+   student starts after a last check (three ticks). Strictly one email a minute (SQ_GAP); the first goes 10 s after Start
+   (SQ_SKIP), and every email can be skipped until it goes. The queue runs only in this open tab: no server, no new
+   permission. Its state is saved in S.sq = {ids, done: {id: {s: going|sent|skip|fail|unsure, at, m}}, at (next send),
+   last (last send), st: run|pause|auth|offline|cap|done|stop, t0, end, rt (retries)}; after a reload a running queue is paused
+   (Google needs a tap to reconnect) and an email that was going out is marked unsure, so nothing is sent twice. One tab at a
+   time (localStorage "if_sq" heartbeat). The screen is kept on while sending (Wake Lock). Every sent email is logged by gmSend. */
+const SQ_GAP=60000,SQ_SKIP=10000;
+const SUI={tab:"all",ask:false,tk:[0,0,0],qf:"all",pv:"",off:{},more:false};
+let SQT=0,SQ_BUSY=false,SQ_WL=null;const SQ_TAB=uid()+uid();
+const sqOn=()=>!!(S.sq&&["run","pause","auth","offline","cap"].includes(S.sq.st));
+const sqPend=()=>S.sq?S.sq.ids.filter(id=>!S.sq.done[id]):[];
+const sqN=(...s)=>S.sq?Object.values(S.sq.done).filter(d=>s.includes(d.s)).length:0;
+const hm=t=>new Date(t).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}).replace(/\s/g," ").toLowerCase();
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+function sdState(c){const A=ensureDraft(c),to=(A.to||"").trim(),pr=mailProblems(c);
+  if(viaForm(c))return {k:"form",m:"Applies through its own application page"};
+  if(!cvSt(c).approved)return {k:"cv",m:`Your ${cvLabel(c)} isn't approved yet`};
+  if(pr.length)return {k:"mail",m:"Email not approved · "+pr.join("; ")};
+  if(!A.mailOk)return {k:"mail",m:"Email not approved yet"};
+  if(!to)return {k:"to",m:"No contact yet"};
+  if(!okAddr(to))return {k:"to",m:"That address doesn't look right"};
+  return {k:"ok"};}
+const sdReady=()=>S.list.map(co).filter(c=>c&&sdState(c).k==="ok");
+const sdWho=()=>{const e=(GD&&GD.email)||gdMeta().e;return e?`Sending from <b>${esc(e)}</b>`:"Sending from your own Gmail";};
+/* one-tab lock and screen wake lock */
+function sqLocked(){try{const v=JSON.parse(localStorage.getItem("if_sq")||"null");return !!(v&&v.t!==SQ_TAB&&Date.now()-v.at<15000);}catch(_){return false;}}
+function sqLock(on){try{if(on)localStorage.setItem("if_sq",JSON.stringify({t:SQ_TAB,at:Date.now()}));else{const v=JSON.parse(localStorage.getItem("if_sq")||"null");if(v&&v.t===SQ_TAB)localStorage.removeItem("if_sq");}}catch(_){}}
+function sqWL(on){try{if(on&&!SQ_WL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{SQ_WL=l;l.addEventListener("release",()=>{if(SQ_WL===l)SQ_WL=null;});}).catch(()=>{});if(!on&&SQ_WL){SQ_WL.release();SQ_WL=null;}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.sq&&S.sq.st==="run")sqWL(true);});window.addEventListener("hashchange",()=>setTimeout(sqPill,0));
+window.addEventListener("online",()=>{const q=S.sq;if(q&&q.st==="offline"){q.st="run";q.at=Math.max(Date.now()+SQ_SKIP,(q.last||0)+SQ_GAP);save();sqLoop();sqDraw();}});
+window.addEventListener("offline",()=>{const q=S.sq;if(q&&q.st==="run"&&!SQ_BUSY){q.st="offline";save();sqDraw();}});
+/* redraws the Send page, but never while the student is typing, and never another page */
+function sqDraw(){if(route()!=="send")return;const a=document.activeElement;if(a&&a.matches&&a.matches("#app input,#app textarea"))return;render();}
+function sqWake(){const q=S.sq;if(!q)return;let ch=false;for(const id in q.done)if(q.done[id].s==="going"){q.done[id]={s:"unsure",at:q.done[id].at};ch=true;}
+  if(q.st==="run"){q.st="pause";q.back=1;ch=true;}if(ch)save();}
+function sqLoop(){clearInterval(SQT);SQT=setInterval(sqTick,1000);sqTick();}
+const sqNextAt=q=>Math.max(Date.now()+SQ_SKIP,(q.last||0)+SQ_GAP);
+async function sqTick(){const q=S.sq;sqPill();
+  if(!q||!sqOn()){clearInterval(SQT);SQT=0;sqLock(false);sqWL(false);return;}
+  if(q.st!=="run"){sqLock(false);sqWL(false);return;}
+  sqLock(true);sqCd();if(SQ_BUSY||Date.now()<q.at)return;
+  const id=sqPend()[0];if(!id){q.st="done";q.end=Date.now();save();sqDraw();return;}
+  const x=co(id);if(!x){q.done[id]={s:"fail",m:"This organisation is no longer listed.",at:Date.now()};q.at=sqNextAt(q);save();sqDraw();return;}
+  if(capMsg()){q.st="cap";save();sqDraw();return;}
+  if(!gmLive()){q.st="auth";save();sqDraw();return;}
+  if(navigator.onLine===false){q.st="offline";save();sqDraw();return;}
+  SQ_BUSY=true;q.done[id]={s:"going",at:Date.now()};save();sqDraw();
+  let err="";try{err=await gmSend(x);}catch(e){err="Something went wrong making this email.";}
+  SQ_BUSY=false;if(S.sq!==q)return;
+  if(!err){q.done[id]={s:"sent",at:Date.now()};q.last=Date.now();q.at=q.last+SQ_GAP;}
+  else if(!gmLive()||/ran out/.test(err)){delete q.done[id];q.st="auth";}
+  else if(/Couldn't reach Gmail/.test(err)){delete q.done[id];q.st="offline";}
+  else if(capMsg()&&err===capMsg()){delete q.done[id];q.st="cap";}
+  else if(/^Gmail didn't send it/.test(err)&&!/invalid|address|recipient/i.test(err)&&((q.rt=q.rt||{})[id]||0)<2){q.rt[id]=(q.rt[id]||0)+1;delete q.done[id];q.at=Date.now()+SQ_GAP;}
+  else{q.done[id]={s:"fail",m:err,at:Date.now()};q.at=sqNextAt(q);}
+  if(q.st==="run"&&!sqPend().length){q.st="done";q.end=Date.now();}
+  save();retrain();sqDraw();}
+/* the countdown and the small "Sending" pill on other pages are updated without a full render */
+function sqCd(){const e=$("#sqCd");if(!e||!S.sq)return;e.textContent=SQ_BUSY?"Sending now…":"Sending in "+mmss(S.sq.at-Date.now());}
+function sqPill(){let p=$("#sqPill");const on=sqOn()&&route()!=="send";
+  if(!on){if(p)p.hidden=true;return;}
+  if(!p){p=document.createElement("a");p.id="sqPill";p.className="sd-pill";p.href="#send";document.body.appendChild(p);}
+  const q=S.sq;p.hidden=false;p.innerHTML=`<i class="${q.st==="run"?"sd-pulse":"sd-dot"}"></i>${q.st==="run"?`Sending ${sqN("sent")} of ${q.ids.length}`:`Sending paused, ${sqPend().length} waiting`} <u>View</u>`;}
+
+/* ---- views ---- */
+const sdMono=c=>`<span class="sd-mono" style="color:${(FIELD[fieldOf(c)]||{}).c||"var(--ink)"}">${esc(mono(c.name))}</span>`;
+function sdPreview(){if(!SUI.pv)return "";const ids=SUI.pv==="all"?sdReady().filter(c=>!SUI.off[c.id]).map(c=>c.id):[SUI.pv];
+  const one=id=>{const c=co(id);if(!c)return "";const A=ensureDraft(c);return `<div class="sd-pvm"><div class="sd-pvh"><b>${esc(c.name)}</b><span class="note">To ${esc(A.to||"no contact yet")} · ${esc(cvLabel(c))} attached</span></div><p class="sd-pvs"><b>Subject</b> ${esc(A.subject)}</p><div class="sd-pvb">${esc(A.body)}</div></div>`;};
+  return `<div class="sd-dim"><div class="sd-modal sd-wide" role="dialog" aria-label="Preview"><div style="display:flex;justify-content:space-between;align-items:center;gap:14px"><h2>${SUI.pv==="all"?`All ${ids.length} emails`:"Preview"}</h2><button class="btn ghost small" data-act="sdPvX">Close</button></div><div class="sd-pvl">${ids.map(one).join("")}</div></div></div>`;}
+function sdConfirm(n){if(!SUI.ask)return "";const all=SUI.tk.every(Boolean),T=["I've read the emails.","Every contact is one I found myself, on their website or a real listing.",`I'll keep this tab open until it's done. <span class="note">You can pause or stop at any time.</span>`];
+  return `<div class="sd-dim"><div class="sd-modal" role="dialog" aria-label="Last check"><p class="lab">Last check</p><h2>Send ${n} email${n>1?"s":""} from ${(GD&&GD.email)||gdMeta().e?esc((GD&&GD.email)||gdMeta().e):"your Gmail"}?</h2>
+<p class="sub" style="font-size:15px">One a minute, finishing around ${hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP)}. Each goes to its own organisation with its own CV.</p>
+<div class="sd-ticks">${T.map((t,i)=>`<div class="sd-tickr"><label class="sd-tick"><input type="checkbox" data-sdtk="${i}"${SUI.tk[i]?" checked":""}><span class="sd-ck${SUI.tk[i]?" on":""}"></span><span>${t}</span></label>${i?"":`<button class="link m" data-act="sdPv" data-id="all">Show them again</button>`}</div>`).join("")}</div>
+<div class="row" style="margin-top:18px;gap:12px"><button class="btn" style="flex:1" data-act="sdGo"${all?"":" disabled"}>Start sending</button><button class="btn ghost" data-act="sdNo">Not yet</button></div>
+<p class="note" style="margin-top:12px">${all?"":"Tick all three to start. "}Sent emails can't be taken back, but each one waits until its minute comes and you can skip it until then.</p></div></div>`;}
+function sdNeed(rows){if(!rows.length)return "";const sh=SUI.more?rows:rows.slice(0,6);
+  const act=([c,s])=>s.k==="to"?`<input class="in sd-in" placeholder="Paste an email you found" value="${esc(app(c.id).to)}" data-bapp="${c.id}.to" data-rerender="1" aria-label="Email for ${esc(c.name)}">${inf(c)[1]?`<a class="link m" href="${esc(inf(c)[1])}" target="_blank" rel="noopener">Find on their site ↗</a>`:""}`
+    :s.k==="cv"?`<button class="btn ghost small" data-act="bCv" data-id="${c.id}">Review CV</button>`
+    :s.k==="mail"?`<button class="btn ghost small" data-act="bEdit" data-id="${c.id}">${/·/.test(s.m)?"Fix email":"Read and approve"}</button>`
+    :`<a class="btn ghost small" href="${esc(c.link)}" target="_blank" rel="noopener">Open their page</a><button class="link m" data-act="bSent" data-id="${c.id}">I've applied</button>`;
+  return `<div class="sd-fix"><div class="sd-fixh"><span class="sd-chip warn">${rows.length} need${rows.length>1?"":"s"} you</span><span class="note">Fix these and they join the list. Or leave them for later.</span></div>
+${sh.map(r=>`<div class="sd-row">${sdMono(r[0])}<div class="sd-g"><div class="sd-nm">${esc(r[0].name)}</div><div class="note">${esc(r[1].m)}</div></div><div class="sd-r">${act(r)}</div></div>`).join("")}
+${rows.length>6?`<div class="sd-row"><button class="link m" data-act="sdMore" style="margin-left:48px">${SUI.more?"Show fewer":`Show ${rows.length-6} more`}</button></div>`:""}</div>`;}
+function sdHub(){const L=S.list.map(co).filter(Boolean);
+  if(!L.length)return S.sel&&co(S.sel)?sendOne():`<h1>Nothing to send yet.</h1><p class="sub">Select organisations on the Companies page, make their CVs and emails, and they show up here, ready to send together.</p><p style="margin-top:24px"><a class="btn" href="#companies">Go to companies</a></p>`;
+  const st=L.map(c=>[c,sdState(c)]),ok=st.filter(r=>r[1].k==="ok").map(r=>r[0]),need=st.filter(r=>r[1].k!=="ok");
+  const on=ok.filter(c=>!SUI.off[c.id]),left=sendLeft(),n=Math.min(on.length,left),cvA=L.filter(c=>cvSt(c).approved).length,mA=L.filter(c=>cvSt(c).approved&&app(c.id).mailOk&&!mailProblems(c).length).length;
+  const pc=v=>Math.round(100*v/L.length),g=gmOn(),one=!g||SUI.tab==="one";
+  const fun=`<div class="sd-fun">${[[L.length,"selected"],[cvA,"CV approved"],[mA,"email approved"],[ok.length,"ready to send"]].map(([v,t],i)=>`<div class="${i===3&&ok.length<L.length?"w":""}"><b>${v}</b><span>${t}</span><i style="width:${pc(v)}%"></i></div>`).join("")}</div>`;
+  const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${esc(cvLabel(c))}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
+  const plan=`<div class="sd-panel"><div class="sd-card"><p class="lab">Your send plan</p><p class="sd-who"><i class="sd-dot ok"></i>${sdWho()}</p>
+<div class="sd-pace"><b>One email a minute</b><p>${n?`${n} email${n>1?"s":""} in about ${n} minute${n>1?"s":""}.`:""} Spacing them out looks like a person writing, so fewer land in spam.</p></div>
+<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
+<button class="btn sd-big" data-act="sdAsk"${n?"":" disabled"}>${n?"Review and start sending":!left?"No sends left today":ok.length?"Nothing ticked to send":"Nothing ready yet"}</button><p class="note" style="text-align:center;margin-top:10px">${on.length>left&&left?`Only ${left} can go today. The rest wait for tomorrow.`:"Nothing goes out until you confirm."}</p></div>
+<div class="sd-card"><div style="display:flex;justify-content:space-between"><span class="lab">Today's limit</span><span class="note">${sentToday()+n} of ${DAY_CAP}</span></div><div class="sd-meter"><i style="width:${Math.min(100,100*(sentToday()+n)/DAY_CAP)}%"></i></div><p class="note" style="margin-top:8px">Up to ${DAY_CAP} a day and ${TOTAL_CAP} in total, so your emails stay personal and out of spam. ${Math.max(0,TOTAL_CAP-S.log.length-n)} left in total after these.</p></div></div>`;
+  return `<div class="sd-top"><div><h1>${L.length} selected. ${ok.length?`${ok.length} ready to go.`:"None ready yet."}</h1><p class="sub">${one?(g?"Send each one on its own: press Send now, or open it in Gmail, attach the CV and send it there, then tick it off.":"Send each one yourself: open it in Gmail, attach the CV and press send there, then tick it off here."):need.length?`Check the list, fix the ${need.length===1?"one":numw(need.length).toLowerCase()} that need${need.length===1?"s":""} you, then send them all in one go.`:"Check the list, then send them all in one go."} Each email still goes to one organisation, from your own Gmail, with the right CV attached.</p></div>
+${g?`<div class="sd-tabs" role="tablist"><button class="${one?"":"on"}" data-act="sdTab" data-k="all">Send all</button><button class="${one?"on":""}" data-act="sdTab" data-k="one">One at a time</button></div>`:""}</div>
+${fun}<div class="${one?"sd-one":"sd-grid"}"><div style="min-width:0">${sdNeed(need)}
+${ok.length?`<div class="sd-lh"><h2>Ready to send <span class="note">${ok.length}</span></h2>${one?"":`<div class="row" style="gap:14px"><button class="link m" data-act="sdAll">${on.length?"Unselect all":"Select all"}</button><button class="link m" data-act="sdPv" data-id="all"${on.length?"":" disabled"}>Read all emails</button></div>`}</div><div class="sd-rows">${ok.map(rRow).join("")}</div>`:""}
+<p class="note" style="margin-top:16px"><a class="link m" href="#batch">Make CVs and emails for the rest</a> · <a class="link m" href="#mix">Change my selection</a></p></div>${one?"":plan}</div>
+${one||!n?"":`<div class="sd-stick"><div class="sd-g"><b>${n} ready</b><div class="note">about ${n} min</div></div><button class="btn small" data-act="sdAsk">Review and send</button></div>`}
+${sdConfirm(n)}${sdPreview()}`;}
+function sdRun(){const q=S.sq,n=q.ids.length,sent=sqN("sent"),pend=sqPend(),bad=sqN("fail","unsure"),skip=sqN("skip"),pct=Math.round(100*(sent+skip+bad)/n),nx=pend[0]&&co(pend[0]);
+  const lab={run:"Sending, keep this tab open",pause:q.back?"Paused when the page was closed":"Paused",auth:"Paused: your Gmail connection ran out",offline:"Paused: you're offline",cap:"Stopped: today's limit is reached"}[q.st];
+  const going=Object.keys(q.done).find(id=>q.done[id].s==="going");
+  const est=i=>q.st==="run"?"~"+hm(Math.max(q.at,Date.now())+i*SQ_GAP):"";
+  const rows=q.ids.map(id=>{const c=co(id),d=q.done[id],nm=c?c.name:id,A=app(id),i=pend.indexOf(id);let s,r,cls="";
+    if(!d){if(i===0&&q.st==="run"){cls=" cur";s=`<span class="sd-st go">Next</span>`;r=`<button class="link m" data-act="sqSkip" data-id="${id}">Skip</button>`;}else{s=`<span class="sd-st">Waiting</span>`;r=`<button class="link m" data-act="sqSkip" data-id="${id}">Skip</button>`;}
+      return {f:"wait",h:`<div class="sd-row${cls}">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">${esc(A.to)} · ${c?esc(cvLabel(c)):""}</div></div><span class="note sd-t">${i===0&&q.st==="run"?"":est(i)}</span>${s}${r}</div>`};}
+    if(d.s==="going")return {f:"wait",h:`<div class="sd-row cur">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">${esc(A.to)}</div></div><span class="sd-st go">Sending…</span></div>`};
+    if(d.s==="sent"){const l=S.log.find(x=>x.id===id&&x.tid),gl=l&&gmThread(l);return {f:"sent",h:`<div class="sd-row">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">${esc(A.to)} · ${c?esc(cvLabel(c)):""}</div></div><span class="note sd-t">${hm(d.at)}</span><span class="sd-st ok">✓ Sent</span>${gl?`<a class="link m" href="${esc(gl)}" target="_blank" rel="noopener">Open in Gmail</a>`:""}</div>`};}
+    if(d.s==="skip")return {f:"skip",h:`<div class="sd-row off">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">Skipped by you</div></div><span class="sd-st">Skipped</span><button class="link m" data-act="sqBack" data-id="${id}">Put it back</button></div>`};
+    if(d.s==="unsure")return {f:"bad",h:`<div class="sd-row">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">The page closed while this was going out. Look in Gmail's Sent folder.</div></div><span class="sd-st bad">Not sure</span><button class="btn ghost small" data-act="sqSent" data-id="${id}">It was sent</button><button class="link m" data-act="sqBack" data-id="${id}">Send it again</button></div>`};
+    return {f:"bad",h:`<div class="sd-row">${c?sdMono(c):""}<div class="sd-g"><div class="sd-nm">${esc(nm)}</div><div class="note">${esc(d.m||"Gmail didn't send it.")}</div></div><input class="in sd-in" value="${esc(A.to)}" data-bapp="${id}.to" data-rerender="1" aria-label="Email for ${esc(nm)}"><span class="sd-st bad">Didn't send</span><button class="btn ghost small" data-act="sqBack" data-id="${id}">Try again</button></div>`};});
+  const F=[["all","All",n],["sent","Sent",sent],["wait","Waiting",pend.length],["bad","Didn't send",bad],["skip","Skipped",skip]].filter(f=>f[0]==="all"||f[2]);if(!F.some(f=>f[0]===SUI.qf))SUI.qf="all";
+  const live=q.st==="run";
+  return `<div class="sd-top"><div><p class="lab sd-live${live?"":" p"}"><i class="${live?"sd-pulse":"sd-dot"}"></i>${esc(lab)}</p><h1>${sent} of ${n} sent.</h1>${q.st!=="run"?`<p class="sub">${q.st==="auth"?"Google's sign-in lasts about an hour. Press Continue and it asks you once more.":q.st==="offline"?"It carries on by itself when you're back online.":q.st==="cap"?capMsg()+" The rest stay selected for tomorrow.":`${pend.length} still waiting. Press Continue to carry on, one a minute.`}</p>`:""}</div>
+<div class="row" style="gap:10px">${live?`<button class="btn ghost" data-act="sqPause">Pause</button>`:q.st!=="cap"&&pend.length?`<button class="btn" data-act="sqGo">Continue</button>`:""}<button class="btn ghost" data-act="sqStop">Stop</button></div></div>
+<div class="sd-hero"><div class="sd-ring" style="background:conic-gradient(var(--acc) 0 ${pct}%,#2a2a2a ${pct}% 100%)"><div><b>${sent}</b><span>of ${n} sent</span></div></div>
+<div class="sd-g">${going&&co(going)?`<p class="lab">Sending now</p><div class="sd-now">${esc(co(going).name)}</div>`:nx?`<p class="lab">Next up</p><div class="sd-now">${esc(nx.name)}</div><p class="note">${esc(app(nx.id).to)} · ${esc(cvLabel(nx))} attached</p>${live?`<p class="sd-cd"><i class="sd-pulse"></i><span id="sqCd">${SQ_BUSY?"Sending now…":"Sending in "+mmss(q.at-Date.now())}</span><button class="link" data-act="sqSkip" data-id="${nx.id}">Skip this one</button><button class="link" data-act="sdPv" data-id="${nx.id}">Preview</button></p>`:""}`:`<p class="lab">Nothing waiting</p>`}</div>
+<div class="sd-card sd-sum"><div class="sd-kv"><span>Sent</span><b class="okc">${sent}</b></div><div class="sd-kv"><span>Waiting</span><b>${pend.length}</b></div><div class="sd-kv"><span>Didn't send</span><b class="${bad?"warnc":""}">${bad}</b></div><div class="sd-kv"><span>Done around</span><b>${live&&pend.length?hm(Math.max(q.at,Date.now())+(pend.length-1)*SQ_GAP):"–"}</b></div></div></div>
+<div class="sd-lh"><h2>Queue</h2><div class="sd-tabs">${F.map(f=>`<button class="${SUI.qf===f[0]?"on":""}" data-act="sdQf" data-k="${f[0]}">${f[1]} ${f[2]}</button>`).join("")}</div></div>
+<div class="sd-rows">${rows.filter(r=>SUI.qf==="all"||r.f===SUI.qf).map(r=>r.h).join("")||`<div class="sd-row"><span class="note">Nothing here.</span></div>`}</div>
+<p class="note" style="margin-top:14px">Strictly one email a minute. You can use other pages while it sends, but keep this tab open. ${live?"The screen stays on while it sends.":""}</p>${sdPreview()}`;}
+function sdDone(){const q=S.sq,sent=sqN("sent"),skip=sqN("skip"),bad=sqN("fail","unsure"),rest=S.list.length,f1=new Date(Date.now()+FU_DAYS[0]*864e5).toISOString(),f2=new Date(Date.now()+FU_DAYS[1]*864e5).toISOString();
+  return `<p class="lab sd-live ok">✓ ${q.st==="stop"?"Stopped":"Finished"} at ${hm(q.end||Date.now())}</p><h1>${sent} sent.${sent?` <span class="okc">Nice work.</span>`:""}</h1><p class="sub">${sent?`They're in your tracker and in Gmail's Sent folder. Replies come straight to your Gmail. If someone hasn't replied, a follow-up is ready on ${fmtD(f1)}.`:"Nothing was sent this time."}</p>
+<div class="sd-tiles"><div class="sd-card"><b>${sent}</b><span>sent from your Gmail</span></div><div class="sd-card"><b>${skip}</b><span>skipped by you</span></div><div class="sd-card"><b class="${bad?"warnc":""}">${bad}</b><span>didn't send</span></div><div class="sd-card"><b>${rest}</b><span>still selected to send</span></div></div>
+<div class="row" style="gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn" href="#tracker">Open my tracker</a>${rest?`<button class="btn ghost" data-act="sqClose">Finish the other ${rest}</button>`:`<button class="btn ghost" data-act="sqClose">Back to Send</button>`}<a class="btn ghost" href="#companies">Find more organisations</a></div>
+<div class="sd-card" style="margin-top:24px;max-width:720px"><p class="lab">What happens next</p><div class="sd-kv"><span>Now</span><b>Check Gmail now and then. Replies come straight to you.</b></div><div class="sd-kv"><span>${fmtD(f1)}</span><b>First follow-up ready for anyone who hasn't replied</b></div><div class="sd-kv"><span>${fmtD(f2)}</span><b>Last follow-up, then stop</b></div><div class="sd-kv"><span>Tomorrow</span><b>${Math.min(DAY_CAP,Math.max(0,TOTAL_CAP-S.log.length))} more sends available if you want them</b></div></div>`;}
+V.send=()=>S.sq?(sqOn()?sdRun():sdDone()):sdHub();
+
+sqWake();if(S.sq&&sqOn())sqLoop();
+
 
 const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
 /* ============ Gmail sending (optional) ============
@@ -2615,10 +2803,7 @@ return `<p style="margin-bottom:14px"><a class="link" href="#mix">← Change my 
 <div class="field" style="margin-top:12px"><span class="lab">A line about you, added to every email (optional)</span><textarea class="in" rows="3" data-shared="1" data-rerender="1" placeholder="e.g. I enjoy working with people and I am a quick learner, so I hope I can be useful at {company}. Write {company} and it becomes each organisation's name.">${esc(S.shared)}</textarea><span class="note">Your own words, used as written. A line written for one organisation still gets more replies, so add one below where you can. Not used for research organisations.</span></div>
 ${L.filter(c=>!app(c.id).mailOk&&!mailProblems(c).length).length>1?`<p style="margin-top:12px"><button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button></p>`:""}
 ${L.map(row).join("")}
-<h2 style="margin-top:34px">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${capLine()}${left?`, ${left} left.`:". "+capMsg()} ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
-${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style="margin-top:14px">${GM.ask?`<b>Send ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} emails from your Gmail now?</b> Each goes to its own organisation with your CV attached. <button class="btn small" data-act="gAll">Yes, send them</button><button class="link m" data-act="gAllNo">Not yet</button>`:`<button class="btn small" data-act="gAllAsk">Send all ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} from my Gmail</button>`}${gmBox()}</div>`:""}
-${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
-${left&&ready.length>left?`<p class="note" style="margin-top:10px">${ready.length-left} more ready${S.log.length+left>=TOTAL_CAP?`, but that reaches the limit of ${TOTAL_CAP} in total`:" for tomorrow"}.</p>`:""}`;};
+<h2 style="margin-top:34px">3. Send them</h2><div class="slbar" style="margin-top:12px"><b>${ready.filter(c=>!viaForm(c)).length} of ${L.length} ready to send.</b><a class="btn small" href="#send">Go to Send →</a></div><p class="note" style="margin-top:8px">${gmOn()?"The Send page sends them from your Gmail, one a minute, after a last check. Or send them one at a time yourself.":"The Send page opens each one in Gmail for you to send."} ${capLine()}.</p>`;};
 const STAT=["Waiting","Replied","Interview","Offer","Rejected"];
 /* Tracker. Follow-ups are due on day 7 and day 14 (fuNext). Rows sent from the app link to their Gmail conversation and
    send follow-ups into it; others link to a Gmail search for that address. Stats come from the statuses (and, with the
@@ -2743,7 +2928,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classLi
 document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))return;if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.one){e.preventDefault();e.target.blur();}
   else if(e.key==="Enter"&&e.target.matches&&e.target.matches(".wzm input.in")&&S.ob.path==="steps"&&S.ob.step<6){e.preventDefault();const n=$(".navb .btn[data-act=obNext]");if(n)n.click();}});
 document.addEventListener("input",e=>{const t=e.target;if(t.type==="color"&&t.dataset&&t.dataset.lk){const c=co(S.sel);if(!c||route()!=="cv")return;lkT(c)[t.dataset.lk]=t.value;cvRepaint(c);}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.sdtk!=null){SUI.tk[+t.dataset.sdtk]=t.checked?1:0;render();return;}if(t.dataset&&t.dataset.sdsel){if(t.checked)delete SUI.off[t.dataset.sdsel];else SUI.off[t.dataset.sdsel]=1;render();return;}if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
@@ -2820,10 +3005,27 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser${gdLive()?" and from your Google Drive":""}.${!gdLive()&&gdMeta().e?` Your Google Drive copy stays unless you <button class="link" data-act="gdIn">sign in</button> first.`:""} <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
     case "gSend":{if(GM.busy)return;const x=co(d.id);if(!x)return;GM.busy=true;b.disabled=true;b.textContent="Sending…";const e2=await gmSend(x);GM.busy=false;if(e2){toast(e2);render();return;}toast("Sent from your Gmail. It's in your tracker.");retrain();render();return;}
-    case "gAllAsk":GM.ask=true;break;
-    case "gAllNo":GM.ask=false;break;
-    case "gAll":{if(GM.busy)return;GM.ask=false;GM.busy=true;b.disabled=true;let k=0,err="";const ids=S.list.slice();for(const id of ids){const x=co(id);if(!x||viaForm(x))continue;const A=ensureDraft(x);if(!(cvSt(x).approved&&A.mailOk&&A.to.trim()))continue;b.textContent=`Sending ${k+1}…`;err=await gmSend(x);if(err)break;k++;await new Promise(r=>setTimeout(r,1500));}
-      GM.busy=false;retrain();toast(k?`Sent ${k} from your Gmail.${err?" Stopped: "+err:""}`:err||"Nothing was ready to send.");render();return;}
+    case "sdTab":SUI.tab=d.k;break;
+    case "sdAll":{const ok=sdReady(),any=ok.some(x=>!SUI.off[x.id]);ok.forEach(x=>{if(any)SUI.off[x.id]=1;else delete SUI.off[x.id];});break;}
+    case "sdPv":SUI.pv=d.id;break;
+    case "sdPvX":SUI.pv="";break;
+    case "sdMore":SUI.more=!SUI.more;break;
+    case "sdAsk":SUI.ask=true;SUI.tk=[0,0,0];break;
+    case "sdNo":SUI.ask=false;break;
+    case "sdQf":SUI.qf=d.k;break;
+    case "sdGo":{if(!SUI.tk.every(Boolean))return;if(sqLocked()){toast("Emails are already sending in another tab.");return;}
+      const ids=sdReady().filter(x=>!SUI.off[x.id]).map(x=>x.id).slice(0,sendLeft());if(!ids.length){toast(capMsg()||"Nothing is ready to send.");return;}
+      if(!gmLive()){b.disabled=true;b.textContent="Connecting to Gmail…";try{await gmConnect();}catch(er){toast(er.message);render();return;}}
+      SUI.ask=false;SUI.qf="all";S.sq={ids,done:{},at:Date.now()+SQ_SKIP,st:"run",t0:Date.now()};save();sqWL(true);sqLoop();render();window.scrollTo(0,0);return;}
+    case "sqGo":{const q=S.sq;if(!q)return;if(sqLocked()){toast("Emails are already sending in another tab.");return;}if(capMsg()){toast(capMsg());return;}
+      if(!gmLive()){b.disabled=true;b.textContent="Connecting to Gmail…";try{await gmConnect();}catch(er){toast(er.message);render();return;}}
+      q.st="run";delete q.back;q.at=sqNextAt(q);save();sqWL(true);sqLoop();render();return;}
+    case "sqPause":if(S.sq){S.sq.st="pause";delete S.sq.back;}break;
+    case "sqStop":if(S.sq){S.sq.st="stop";S.sq.end=Date.now();}break;
+    case "sqSkip":{const q=S.sq;if(!q||q.done[d.id])break;const nx=sqPend()[0]===d.id;q.done[d.id]={s:"skip",at:Date.now()};if(nx)q.at=sqNextAt(q);if(q.st==="run"&&!sqPend().length&&!SQ_BUSY){q.st="done";q.end=Date.now();}break;}
+    case "sqBack":{const q=S.sq;if(q){delete q.done[d.id];if(q.st==="run"&&sqPend()[0]===d.id)q.at=sqNextAt(q);}break;}
+    case "sqSent":{const q=S.sq,x=co(d.id),A=app(d.id);if(q&&x){S.log.unshift({id:x.id,name:x.name,date:new Date((q.done[d.id]||{}).at||Date.now()).toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject,via:"gmail"});S.list=S.list.filter(i=>i!==d.id);q.done[d.id]={s:"sent",at:Date.now()};retrain();}break;}
+    case "sqClose":S.sq=null;SUI.qf="all";break;
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.exp=0;GM.rtok="";GM.rexp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
     case "lpHow":{e.preventDefault();const h=$("#lp-how");if(!h){location.hash="home";return;}h.scrollIntoView({behavior:LPRM()?"auto":"smooth"});return;}
@@ -2835,7 +3037,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
-    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");localStorage.removeItem("if_sq");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
