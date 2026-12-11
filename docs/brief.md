@@ -21,7 +21,7 @@ You are upgrading the Momen AI backend of **Internship Finder**, a static web ap
 
 ## Ground rules
 
-- Use the official Momen tool: `npx -y momen-mcp@2.8.10 <command>` (CLI). Run `npx -y momen-mcp@2.8.10 --help` and `... docs search` when unsure of a command. For schema edits use `schema tool-call` with the facades `schema_zai_config`, `schema_actionflow` and `schema_actionflow_node`, which take an `op` (use `search_tools` / `describe_tool` through the CLI to read their argument shapes).
+- Use the official Momen tool: `npx -y momen-mcp@2.9.0 <command>` (CLI). Run `npx -y momen-mcp@2.9.0 --help` and `... docs search` when unsure of a command. For schema edits use `schema tool-call` with the facades `schema_zai_config`, `schema_actionflow` and `schema_actionflow_node`, which take an `op` (use `search_tools` / `describe_tool` through the CLI to read their argument shapes).
   - Edits stay in a local session until `project sync-backend`.
   - Always run `schema validate` before syncing.
 - **Secrets:**
@@ -98,7 +98,7 @@ Save the sample inputs below as one file per task (`fx/<task>.txt`; a JSON value
 }
 ```
 
-To measure cost: read the AI points with `npx -y momen-mcp@2.8.10 project resources --pretty` (or `project detail`) right before and after a call. If the points only update after a delay, wait about 20 s and read again. Also look for the model's billing note ("1 token = N points") in `schema_zai_config` `GET_ZAI_MODEL_OPTIONS` or the agent detail.
+To measure cost: read the AI points with `npx -y momen-mcp@2.9.0 project resources --pretty` (or `project detail`) right before and after a call. If the points only update after a delay, wait about 20 s and read again. Also look for the model's billing note ("1 token = N points") in `schema_zai_config` `GET_ZAI_MODEL_OPTIONS` or the agent detail.
 
 ## Steps
 

@@ -1,5 +1,7 @@
 # Momen update: add the `reword` and `plan_change` tasks (Haiku 5.5)
 
+*Run on 11 December 2026: `reword` and `plan_change` are live. Only needed again for a fresh Momen project.*
+
 **How to use this (for you, the owner):**
 1. Check there are some AI points left (Momen → project **Manage** → AI points). This job makes about 10 AI calls.
 2. On your computer, open Terminal in a new empty folder, run `claude`, and paste **everything below the line** as your first message.
@@ -68,7 +70,7 @@ Return only JSON: {"why":"","fit":""}, with an empty string for any part not req
 
 ## Ground rules
 
-- Use the official Momen tool: `npx -y momen-mcp@2.8.10 <command>`. Run `npx -y momen-mcp@2.8.10 --help` and `... docs search` when unsure. Edits stay in a local session until `project sync-backend`. Always run `schema validate` before syncing.
+- Use the official Momen tool: `npx -y momen-mcp@2.9.0 <command>`. Run `npx -y momen-mcp@2.9.0 --help` and `... docs search` when unsure. Edits stay in a local session until `project sync-backend`. Always run `schema validate` before syncing.
 - Never print, save or ask for the Admin Bearer Token, OAuth tokens or any password. Don't commit anything. Don't create or change secrets.
 
 ## Tools for testing

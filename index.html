@@ -1582,11 +1582,14 @@ function mlInputs(c){const p=P(),A=app(c.id),ent=topEnts(c,3);
   return {company:{name:c.name,kind:TYPE[c.type],industry:IND[c.ind],about:aboutShort(c),note:c.note||""},
     student:{level:p.level,interests:p.interests.map(i=>IND[i]).join(", "),keen:p.keen.trim(),entries:ent.map(e=>({title:e.title.trim(),detail:capW(e.detail,40)}))},
     notes:A.why.trim(),slots:(sl=>[...(A.why.trim()||!sl.why?[]:["why"]),...(ent.length&&sl.fit?["fit"]:[])])(tplSlots(c))};}
+/* a claimed lesson or skill ("taught me to organise people") the student never wrote */
+const LEARNT=/\b(?:taught me|showed me how|helped me (?:to )?learn|gave me the skills?|honed my|developed my|sharpened my|equipped me)\b/gi;
+const learnt=(t,src)=>(t.match(LEARNT)||[]).filter(m=>!src.toLowerCase().includes(m.toLowerCase())).join(", ");
 function mlCheck(c,o,inp){const src=[JSON.stringify(inp.company),JSON.stringify(inp.student),inp.notes,profileText(),c.name,TYPE[c.type],IND[c.ind],WORK[c.ind]||"",KIND[c.ind]||""].join(" "),res={},why=[];
   for(const k of inp.slots){let t=String(o&&o[k]||"").trim().replace(/\s+/g," ").replace(/^["“]|["”]$/g,"");const w=words(t),n=(t.match(/[.!?](?=\s|$)/g)||[]).length;let bad="";
     if(!t)bad="empty";else if(k==="why"&&(w<12||w>55||n>2)||k==="fit"&&(w<8||w>42||n>1))bad="length";
     else if(/[—–!?"“”]|\s-\s/.test(t))bad="punctuation";else if(/^(dear|hi|hello)\b|yours sincerely|best regards|\bi am writing\b/i.test(t))bad="greeting or request";
-    else if(slopIn(t,src).length)bad="stock phrase: "+slopIn(t,src).join(", ");else if(newFacts(t,src).length)bad="not in the listing or your profile: "+newFacts(t,src).join(", ");
+    else if(slopIn(t,src).length)bad="stock phrase: "+slopIn(t,src).join(", ");else if(learnt(t,src))bad="claims something you learned: "+learnt(t,src);else if(newFacts(t,src).length)bad="not in the listing or your profile: "+newFacts(t,src).join(", ");
     else if(strayNumbers(t,c).length)bad="numbers";else if(k==="fit"&&!inp.student.entries.some(e=>tlKey(e.title)&&t.toLowerCase().includes(tlKey(e.title))))bad="names none of your entries";
     if(bad)why.push(k+": "+bad);else res[k]=/[.]$/.test(t)?t:t+".";}
   return {res,why};}
@@ -2879,7 +2882,11 @@ async function chMailAI(c,how){const A=ensureDraft(c),p=P(),req=HOW[how]||how.sl
   if(/[—–]|\s-\s/.test(to)&&!/[—–]|\s-\s/.test(from)||/!/.test(to)&&!/!/.test(from))bad.push("it added dashes or exclamation marks");
   if((to.match(/\[[^\]]+\]/g)||[]).length>(from.match(/\[[^\]]+\]/g)||[]).length)bad.push("it added blanks");
   if(how==="short"&&words(to)>=words(from))bad.push("it wasn't shorter");if(words(to)>words(from)*1.4+10)bad.push("it got much longer");
-  return bad.length?{err:"We threw away AI's version because "+bad.join(", ")+". Your email is unchanged."}:{to};}
+  if(bad.length)return {err:"We threw away AI's version because "+bad.join(", ")+". Your email is unchanged."};
+  /* under about 5% of the words changed: not worth a preview */
+  {const ow=from.toLowerCase().match(/[a-z']+/g)||[],nw=to.toLowerCase().match(/[a-z']+/g)||[],bag={};ow.forEach(w=>bag[w]=(bag[w]||0)+1);let same=0;nw.forEach(w=>{if(bag[w]>0){bag[w]--;same++;}});const n=Math.max(ow.length,nw.length);
+   if(n-same<Math.max(2,.05*n))return {err:"AI barely changed it. Try the More formal or Friendlier buttons, or switch to another template.",little:1};}
+  return {to};}
 /* typed request for an email → rule action, or an AI rewording */
 function chMParse(text){const t=" "+text.toLowerCase()+" ";const nf=chNewFact(text);if(nf)return {fact:nf};
   const to=text.match(/\b(?:address(?:ed)?(?: it)? to|send(?: it)? to|write to|start with|dear)\s+((?:mr|mrs|ms|miss|mdm|dr|prof)\.?\s+[a-z][a-z'-]+(?:\s+[a-z][a-z'-]+)?)/i);if(to)return {k:"to",arg:to[1].replace(/\b\w/g,m=>m.toUpperCase()).replace(/^(Mr|Mrs|Ms|Miss|Mdm|Dr|Prof)\./,"$1")};
