@@ -15,6 +15,10 @@ How Internship Finder writes a student's cold email to each organisation, and th
 | Tailor to each organisation, be flexible about dates and tasks, follow up after one to two weeks | [NYJC: Find your own attachment](https://ecg.nanyangjc.moe.edu.sg/programmes/edspirience/find-your-own-attachment/) | "School attachment" template says the student is flexible; the tracker offers a follow-up after a week |
 | One follow-up lifts replies; more than two doesn't help | Whali (citing Instantly's benchmark) | One follow-up note per email (`followUp()`) |
 
+| Small firms and startups are the likeliest to take a school student; write to the founder or the person who would manage you, lead with one concrete skill or project, link your work rather than pasting it, and make one small ask in under 150 words ("a spare pair of hands") | [Fiveable](https://fiveable.me/guides/get-an-internship-with-a-cold-email); [HotHawk](https://hothawk.ai/blog/cold-email/cold-email-for-internship); [WeWork](https://www.wework.com/ideas/?p=5984); [Yale sample cold emails](https://ocs.yale.edu/resources/summer-experience-award-sample-cold-emails/) | "Offer to help" template: fit first, offers to help with whatever the team needs, links the student's site or GitHub |
+| The smallest ask is an informational chat of 15 to 30 minutes at the person's convenience; say who you are and what you want to learn | [Pepperdine](https://seaver.pepperdine.edu/career-services/students/networking/networkingstrategies.htm); [Harvard tip sheet](https://cso.gse.harvard.edu/resource/infointerviewingtipsheetpdf); [Northeastern](https://careers.northeastern.edu/article/informational-interviewing) | "Quick chat first" template: asks for fifteen minutes (a call or a reply), with the internship as a later possibility |
+| Managers recognise an email sent to many companies | Hunter | A student's own template must keep a part written for each organisation (`{why}`); the editor warns and asks twice before saving one without it |
+
 Treat the numbers as directional: most come from companies that sell email tools.
 
 ## The templates (`MT` in `index.html`)
@@ -31,9 +35,17 @@ Each template is fixed sentences plus two **slots**:
 | `shadow` | Learn and shadow | 80 to 120 | Sec 1 to 3, or fewer than two entries with details | who I am + why → asks to shadow for a day or two, or a short chat + fit → CV, the out |
 | `school` | School attachment | 100 to 150 | `profile.programme` is filled | names the school's programme and its document, flexible on dates and tasks |
 | `sci` | Scientist | 100 to 150 | always for research organisations (`isRes`) | the student says which paper or project they read; asks to join the group; asks for advice as the out |
-| `long` | Your template | 170 to 260 | (picked by the student; first card) | the owner's own email, lightly cleaned: who I am, school programme and dates → "I found X online and decided to write directly" + why → up to six of the student's entries as bullet points → what they hope to see → resume and school document → thanks |
+| `help` | Offer to help | 80 to 135 | (picked by the student) | who I am + fit → why (short) → offers to help with whatever the team needs for a few weeks, links the student's site or GitHub → CV, the out |
+| `chat` | Quick chat first | 75 to 120 | (picked by the student) | who I am + why (short) → asks for fifteen minutes (a call or a reply by email) → fit, CV, open to an internship later → the out |
+| `long` | Detailed template | 170 to 260 | (picked by the student) | built from the owner's email, lightly cleaned: who I am, school programme and dates → "I found X online and decided to write directly" + why → up to six of the student's entries as bullet points → what they hope to see → resume and school document → thanks |
 
-"Your template" is the owner's own email (it replaced "Detailed enquiry", which was built from it, and keeps the key `long` so saved picks still work). Lines the checks would flag were reworded plainly: "inspired to email directly" → "decided to write directly", "genuinely exciting" → the checked why part, "Over the past two years, I have built a strong foundation" → "I have built a foundation" (the profile may not show two years), "eager to channel this drive … invaluable start to that journey" → "I would like to see how this work is done in a real workplace for the first time, and a short internship at X would be a good place to start."
+"Detailed template" is built from the owner's own email (it was briefly called "Your template"; the key stays `long` so saved picks still work). Lines the checks would flag were reworded plainly: "inspired to email directly" → "decided to write directly", "genuinely exciting" → the checked why part, "Over the past two years, I have built a strong foundation" → "I have built a foundation" (the profile may not show two years), "eager to channel this drive … invaluable start to that journey" → "I would like to see how this work is done in a real workplace for the first time, and a short internship at X would be a good place to start."
+
+### A student's own template (`S.mail.own`, key `own:<id>`)
+
+"+ Use my own email" (last card in the picker, or "Add my own…" in any Template select) opens `msOwn`. The student pastes an email they wrote, or chooses a Word, PDF or text file (`fileText`), and optionally names the organisation it was written for. `ownFrom()` turns it into a template by rules only (nothing is sent anywhere): a "Subject:" line (or a short first line followed by a blank line) becomes the subject; the "Dear/Hi/Hello" line becomes `{greeting}`; the last sign-off line ("Yours sincerely", "Best regards", "Thank you", …) to the end becomes `{signature}`; the student's name, school, level, dates, programme and "keen on" become tokens; and the organisation's name (typed, or the longest listed organisation found in the text) becomes `{company}`.
+
+Tokens (`OWNT`): `{greeting}`, `{company}`, `{why}`, `{fit}`, `{name}`, `{level}`, `{school}`, `{dates}`, `{programme}`, `{interest}`, `{signature}`. The editor has chips that insert one at the cursor, and two buttons that turn the selected text into `{why}` ("This part is about the organisation") or `{fit}` ("This part is about my project"). A live preview shows the email for the first selected organisation. `ownWarn()` lists problems before saving: no `{why}` (saving asks twice), no `{company}`, the original organisation's name still there, no greeting or sign-off, unknown tokens, over 250 words, stock phrases. `{why}` and `{fit}` are filled exactly as in the built-in templates (and AI is only asked for the slots the template uses, `tplSlots`). Up to five own templates; each shows in the picker with Edit, and can be deleted (organisations using it go back to Short and direct).
 
 Where each slot comes from, in order:
 
@@ -45,7 +57,7 @@ The shared line (`S.shared`, "A line about you, added to every email") follows t
 
 ## Writing rules (for templates, the prompt and anything new)
 
-- **Length:** a busy adult reads it in under a minute. 80 to 150 words, except `long`.
+- **Length:** a busy adult reads it in under a minute. 80 to 150 words, except `long` and a student's own template.
 - **One ask**, stated plainly, with dates if the student gave them; then an out.
 - **Specific, not flattering:** say what the organisation does (from the sourced text) and why that matters to this student. Never praise it ("leading", "renowned", "impressive", "innovative").
 - **Only true facts:** about the organisation, only what the listing and its sourced about text say; about the student, only what their profile says. No new numbers, names, tools, awards or claims. Never claim how the student found the organisation, or how long they have been interested.

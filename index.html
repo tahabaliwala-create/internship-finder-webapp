@@ -295,7 +295,7 @@ mark.ms-hl{background:var(--accbg);color:var(--acct);border-radius:3px;padding:1
 @media (max-width:900px){.ms{grid-template-columns:1fr}.ms-side{grid-column:auto}
   .ms-list{position:static;max-height:none;display:flex;overflow-x:auto;gap:8px;padding:8px;border-radius:10px}
   .ms-gh{display:none}.ms-row{flex:0 0 210px;border:1px solid var(--rule);border-radius:8px}
-  .ms-card{padding:4px 14px 14px}.ms-picks{grid-template-columns:1fr}}
+  .ms-card{padding:4px 14px 14px}.ms-picks{grid-template-columns:1fr}.ms-own{grid-template-columns:1fr}}
 .tones{display:flex;gap:22px;margin-top:10px}
 .tones button{background:none;border:0;border-bottom:3px solid transparent;padding:0 0 4px;font:inherit;cursor:pointer;color:var(--ink)}
 .tones button.on{font-weight:600;border-color:var(--acc)}
@@ -845,6 +845,16 @@ details.rw .dd i{color:var(--ink)}
 .dp-m+.dp-m{display:none}.dp-m{width:100%}.dp-g{grid-template-columns:repeat(7,1fr)}.dp-ms{justify-content:center}
 .dp-bk{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:59}}
 @media(min-width:701px){.dp-bk{display:none}}
+.ms-add{font:inherit;color:inherit;text-align:left;cursor:pointer;border-style:dashed;justify-content:center;min-height:180px}
+.ms-add:hover{border-color:var(--acc)}.ms-add b{color:var(--acc)}
+.ms-own{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+.ms-own>div:last-child{position:sticky;top:20px}
+.ms-own1{max-width:760px;margin-top:20px}
+.ms-ob{font:400 14.5px/1.6 var(--text)!important;min-height:340px}
+.ms-opv{max-height:none}
+.ms-tok{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ms-mk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 8px}
+.ms-ow{margin:0;padding-left:18px;color:var(--warn);font-size:14px;line-height:1.5}.ms-ow li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -951,7 +961,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:""},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:"",own:[]},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{}),mail:Object.assign(blank().mail,j.mail||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));if(!Array.isArray(S.soft))S.soft=[];return true;}
@@ -1387,7 +1397,7 @@ function coBits(c){if(isRes(c))return null;const p=P(),h=hsh(c.id),v=a=>a[Math.f
   if(f&&f.how==="in")f.x=f.x.replace(/^speciali[sz]ing in /,"");const s1=!f?`${cap(posS(N))} work in ${WORK[c.ind]||indL(c.ind)} ${end}`:f.how==="np"?`As ${f.x}, ${N} ${v(["does the kind of work I would like to see up close.","does the kind of work I would like to learn more about.","stood out to me."])}`:`${cap(posS(N))} work ${f.how} ${f.x} ${end}`;
   const pr=["projects","experience","awards","leadership"].flatMap(k=>(p[k]||[]).map(e=>({...e,k}))).filter(e=>e.title&&e.title.trim()).map(e=>({e,h:kwHits(e.title.toLowerCase(),c.ind)*2+kwHits((e.detail||"").toLowerCase(),c.ind)})).filter(x=>x.h>=2).sort((a,b)=>b.h-a.h).map(x=>x.e)[0];
   const pt=pr?pr.title.trim().replace(/[.!?]$/,""):"",tie=pr?(pr.k==="awards"?` Having taken part in ${pt}, `:pr.k==="leadership"?` From my time in ${pt.split(/\s*[,–—-]\s*/)[0]}, `:pr.k==="experience"?` From my ${pt.split(/\s*[,(–—-]\s*/)[0].replace(/^[A-Z](?![A-Z])/,x=>x.toLowerCase())}${/experience$/i.test(pt.split(/\s*[,(–—-]\s*/)[0])?"":" experience"}, `:` Having worked on my own project, ${pt}, `)+"I would love to see how this kind of work is done for real.":p.interests.includes(c.ind)?` It ties in closely with my own interest in ${WORK[c.ind]||indL(c.ind)}.`:"";
-  const k=coKind(c),s3=v([`The idea of experiencing how ${k} operates is exactly the kind of firsthand learning I am looking for.`,`Seeing how ${k} works from the inside would be exactly the kind of firsthand learning I am hoping for.`,`Experiencing how ${k} runs day to day is the kind of hands-on learning I am looking for.`]);
+  const k=coKind(c),s3=v([`The idea of experiencing how ${k} operates is exactly the kind of firsthand learning I am looking for.`,`Seeing how ${k} works from the inside would be exactly the kind of firsthand learning I am hoping for.`,`Experiencing how ${k} runs day to day is the kind of learning I am looking for.`]);
   return {s1,tie,s3};}
 const coPara=c=>{const b=coBits(c);return b?b.s1+b.tie+" "+b.s3:"";};
 const whyPara=c=>whyS(c,"long");
@@ -1445,7 +1455,21 @@ const MT={
    `I am writing to ask whether I could join your group at ${x.co} for a short research internship${x.dt?" from "+x.dt:""}, helping with whatever is useful. ${ruleFit(c)}`,
    `My CV is attached. I understand you are busy, so if this is not possible, I would still be grateful for any advice on where a student like me could start.`,
    x.bye,x.sig]})},
- long:{n:"Your template",best:"Your own email, with your projects listed. Fuller, for when you have several entries to show.",w:[170,260],
+ help:{n:"Offer to help",best:"Startups and small firms. Leads with what you can already do and offers a spare pair of hands.",w:[80,135],
+  make:(c,x)=>{const lk=(x.p.site||x.p.github||"").trim();return {subject:`Student offering help: ${subLv(x)}${x.dt?" ("+x.dt+")":""}`,body:[x.hi,
+   `My name is ${x.me}, a ${x.lv} student at ${x.sch}. ${fitS(c)}`,
+   whyS(c,"short"),
+   `If it would be useful, I would like to help ${x.co} with whatever the team needs for a few weeks${x.dt?" from "+x.dt:""}, as a short internship.${lk?" Examples of my work are at "+shortUrl(lk)+".":""}`,
+   `My CV is attached. If now is not a good time, I completely understand.`,
+   x.bye,x.sig]};}},
+ chat:{n:"Quick chat first",best:"When you would rather start small: asks for fifteen minutes to learn how the work is done. An internship can come later.",w:[85,150],
+  make:(c,x)=>({subject:`A student's question about your work at ${x.co}`,body:[x.hi,
+   `My name is ${x.me}, a ${x.lv} student at ${x.sch}${x.keen?", and I am interested in "+x.keen.replace(/\.$/,""):""}. ${whyS(c,"short")}`,
+   `Would you or someone in your team have fifteen minutes for a short call, or a reply by email, so I can learn how the work is done at ${x.co}?`,
+   `${fitS(c)} My CV is attached in case it helps, and if there is ever a chance of a short internship${x.dt?" from "+x.dt:""}, I would be glad to be considered.`,
+   `If you are too busy, I completely understand.`,
+   x.bye,x.sig]})},
+ long:{n:"Detailed template",best:"Fuller, with your projects listed as points. For when you have several entries to show.",w:[170,260],
   make:(c,x)=>{const p=x.p,keen=p.keen.trim().replace(/\.$/,"")||p.interests.map(i=>indL(i).replace(/ & /g," and ")).slice(0,2).join(", as well as ")||"[your field of interest]",lines=topLines(c),own=!!x.A.why.trim(),pg=p.programme.trim();
    return {subject:`Internship Enquiry - ${p.level||"[Your level]"} Student${p.dates?" | "+p.dates:""}`,body:[x.hi,
     `My name is ${x.me}, a ${p.level||"[level]"} student from ${p.school||"[school]"} with a keen interest in ${keen}. I am writing to enquire about the possibility of a short ${isRes(c)?"research internship in your group at":"internship with"} ${c.name}${p.dates?" from "+p.dates:""}${pg?" under my school's "+pg:""}.`,
@@ -1455,11 +1479,47 @@ const MT={
     `I have attached my resume for your consideration${pg?" along with my school's internship document":""} and would be grateful for the opportunity to speak further at your convenience.`,
     x.fr?"Thanks so much for reading.":"Thank you very much for your time.",x.sig]};}}
 };
-const MTK=["long","short","proj","shadow","school"];
+const MTK=["short","proj","long","help","chat","shadow","school"];
+/* ---- the student's own templates (S.mail.own, key "own:<id>") ----
+   Imported from an email they wrote (ownFrom: rules only, nothing is sent anywhere): their profile details, the
+   organisation's name, the greeting and the sign-off become tokens; {why} and {fit} are the same checked slots as the
+   built-in templates, so each email still says something about that organisation. */
+const OWNT=[["greeting","Dear …, (uses the contact's name)"],["company","the organisation's name"],["why","why this organisation (written for each one)"],["fit","one of your entries and how it fits"],["name","your name"],["level","your level"],["school","your school"],["dates","your internship dates"],["programme","your school programme"],["interest","what you are keen on"],["signature","sign-off, name and contact details"]];
+const ownOf=k=>String(k||"").startsWith("own:")&&(S.mail.own||[]).find(o=>"own:"+o.id===k);
+function ownMake(o){return (c,x)=>{const p=x.p,v={greeting:x.hi,company:x.co,why:whyS(c,"mid"),fit:fitS(c),name:x.me,level:p.level||"[your level]",school:p.school||"[your school]",dates:x.dt||"[your dates]",programme:p.programme.trim()||"[your school programme]",interest:x.keen.replace(/\.$/,"")||"[what you are keen on]",signature:x.sig};
+  const f=t=>String(t||"").replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:"["+k+"]");return {subject:f(o.subject),body:f(o.body).split(/\n\s*\n/)};};}
+const tplGet=k=>{if(MT[k])return MT[k];const o=ownOf(k);if(!o)return null;const w=words(o.body.replace(/\{why\}/g," x".repeat(40)).replace(/\{fit\}/g," x".repeat(25)).replace(/\{signature\}/g," x".repeat(6)));
+  return {n:o.n||"My template",best:"Your own email, with a part written for each organisation.",own:1,w:[Math.max(40,Math.round(w*.65)),Math.round(w*1.35)],make:ownMake(o)};};
+const tplName=k=>(tplGet(k)||MT.short).n;
+/* which slots a template uses (own templates may leave one out, and then AI isn't asked for it) */
+const tplSlots=c=>{const o=ownOf(tplOf(c));return o?{why:/\{why\}/.test(o.subject+o.body),fit:/\{fit\}/.test(o.subject+o.body)}:{why:1,fit:1};};
+const SIGNOFF=/^(yours (sincerely|faithfully|truly)|(kind|best|warm|warmest)? ?regards|best wishes|best|thank you( very much)?( for your time( and consideration)?)?|thanks( so much)?( for reading)?|cheers|sincerely),?\s*$/i;
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function ownFrom(text,coName){const p=P();let t=String(text||"").replace(/\r/g,"").replace(/[ \t]+$/gm,"").trim(),subject="";
+  const sm=t.match(/^subject\s*:\s*(.+)\n+/i);if(sm){subject=sm[1].trim();t=t.slice(sm[0].length).trim();}
+  else{const m=t.match(/^([^\n]{4,120})\n\s*\n/);if(m&&!/^(dear|hi|hello|good (morning|afternoon))\b/i.test(m[1])&&!/[.!?]$/.test(m[1])){subject=m[1].trim();t=t.slice(m[0].length).trim();}}
+  t=t.replace(/^(dear|hi|hello|good (morning|afternoon))\b[^\n]*\n/i,"{greeting}\n");
+  const L=t.split("\n");for(let i=L.length-1;i>=Math.max(1,L.length-12);i--){if(SIGNOFF.test(L[i].trim())){t=L.slice(0,i).join("\n").trim()+"\n\n{signature}";break;}}
+  if(!/\{signature\}/.test(t)&&p.name.trim()){const i=L.map(l=>l.trim()).lastIndexOf(p.name.trim());if(i>L.length-8&&i>0)t=L.slice(0,i).join("\n").trim()+"\n\n{signature}";}
+  let cn=String(coName||"").trim();if(!cn){const lt=t.toLowerCase();let best="";for(const c of COS){const n=c.name;if(n.length>4&&n.length>best.length&&lt.includes(n.toLowerCase())&&new RegExp("\\b"+reEsc(n)+"\\b","i").test(t))best=n;}cn=best;}
+  const subs=[[p.name,"name"],[p.school,"school"],[p.level,"level"],[p.dates,"dates"],[p.programme,"programme"],[p.keen.replace(/\.$/,""),"interest"],[cn,"company"]].map(([v,k])=>[String(v||"").trim(),k]).filter(([v])=>v.length>2).sort((a,b)=>b[0].length-a[0].length);
+  const sub=x=>{for(const [v,k] of subs)x=x.replace(new RegExp("(^|[^\\w])"+reEsc(v)+"(?![\\w])","gi"),(m,a)=>a+"{"+k+"}");return x;};
+  return {subject:sub(subject),body:sub(t),co:cn};}
+/* warnings before an own template is saved */
+function ownWarn(o){const all=o.subject+"\n"+o.body,w=[];
+  if(!/\{why\}/.test(all))w.push("There is no {why} part, so every email would read the same. Organisations notice copied emails. Select the sentences about the organisation and press “This part is about the organisation”.");
+  if(!/\{company\}/.test(all))w.push("The organisation's name isn't used. Put {company} where it should go.");
+  if(o.from&&new RegExp("\\b"+reEsc(o.from)+"\\b","i").test(all))w.push(`It still says “${o.from}”. Replace it with {company}.`);
+  if(!/\{greeting\}/.test(all)&&!/^(dear|hi|hello)/i.test(o.body.trim()))w.push("There is no greeting. Add {greeting} at the top.");
+  if(!/\{signature\}/.test(all))w.push("There is no sign-off. Add {signature} at the end.");
+  const bad=(all.match(/\{(\w+)\}/g)||[]).filter(m=>!OWNT.some(([k])=>"{"+k+"}"===m));if(bad.length)w.push(`Unknown part${bad.length>1?"s":""}: ${[...new Set(bad)].join(", ")}.`);
+  const n=words(o.body);if(n>250)w.push(`It is ${n} words before the parts are filled in. Emails under about 150 words get more replies.`);
+  const sl=slopIn(all,profileText());if(sl.length)w.push(`Stock phrases that make an email sound copied: ${[...new Set(sl.map(x=>x.toLowerCase()))].join(", ")}.`);
+  return w;}
 /* which template an organisation gets: research → scientist (unless the long one was chosen for it), else its own pick, the shared pick, or "short" */
-const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"?"sci":MT[t]?t:"short";};
+const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"&&!ownOf(t)?"sci":tplGet(t)?t:"short";};
 function tplRec(){const p=P();if(p.programme.trim())return "school";const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level)||n<2)return "shadow";return "short";}
-function draft(c,t){const x=mctx(c),d=MT[t||tplOf(c)].make(c,x);return {subject:d.subject,body:d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n")};}
+function draft(c,t){const x=mctx(c),d=(tplGet(t||tplOf(c))||MT.short).make(c,x);return {subject:d.subject,body:d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n")};}
 /* ---- AI for the email slots (task write_email; same text as in worker/ai-worker.js and docs/momen-setup.md) ----
    The AI writes only "why" and "fit". mlCheck throws away any slot with a fact, number, name, claim or stock phrase that
    isn't in the input, or the wrong length, and the rule sentence is used instead. Results are kept per organisation
@@ -1480,7 +1540,7 @@ const aboutShort=c=>capW((String(about(c)||"").replace(/\s+/g," ").trim().match(
 function mlInputs(c){const p=P(),A=app(c.id),ent=topEnts(c,3);
   return {company:{name:c.name,kind:TYPE[c.type],industry:IND[c.ind],about:aboutShort(c),note:c.note||""},
     student:{level:p.level,interests:p.interests.map(i=>IND[i]).join(", "),keen:p.keen.trim(),entries:ent.map(e=>({title:e.title.trim(),detail:capW(e.detail,40)}))},
-    notes:A.why.trim(),slots:[...(A.why.trim()?[]:["why"]),...(ent.length?["fit"]:[])]};}
+    notes:A.why.trim(),slots:(sl=>[...(A.why.trim()||!sl.why?[]:["why"]),...(ent.length&&sl.fit?["fit"]:[])])(tplSlots(c))};}
 function mlCheck(c,o,inp){const src=[JSON.stringify(inp.company),JSON.stringify(inp.student),inp.notes,profileText(),c.name,TYPE[c.type],IND[c.ind],WORK[c.ind]||"",KIND[c.ind]||""].join(" "),res={},why=[];
   for(const k of inp.slots){let t=String(o&&o[k]||"").trim().replace(/\s+/g," ").replace(/^["“]|["”]$/g,"");const w=words(t),n=(t.match(/[.!?](?=\s|$)/g)||[]).length;let bad="";
     if(!t)bad="empty";else if(k==="why"&&(w<12||w>55||n>2)||k==="fit"&&(w<8||w>42||n>1))bad="length";
@@ -2662,9 +2722,9 @@ return `${head}${bar}<div class="cvw"><div>${prev}</div><aside class="cvside"><d
 /* ============ Email step ============
    With organisations selected (S.list) #email is the email studio: pick a template (msPick), wait while AI writes the
    slots (msGen), then check and approve each email in an inbox (msView). One organisation and no selection: the editor. */
-const MLUI={phase:"",pick:0,edit:""};
-const tplSel=c=>`<select class="in" data-mtpl="${c.id}" aria-label="Template">${(isRes(c)?["sci","long"]:MTK).map(k=>`<option value="${k}"${tplOf(c)===k?" selected":""}>${MT[k].n}</option>`).join("")}</select>`;
-V.email=()=>{if(S.list.length&&(!S.sel||S.list.includes(S.sel)||!co(S.sel)))return MLUI.pick||!S.mail.tpl?msPick():MLUI.phase==="gen"&&ML.busy?msGen():msView();
+const MLUI={phase:"",pick:0,edit:"",own:null};
+const tplSel=c=>`<select class="in" data-mtpl="${c.id}" aria-label="Template">${[...(isRes(c)?["sci","long"]:MTK),...(S.mail.own||[]).map(o=>"own:"+o.id)].map(k=>`<option value="${k}"${tplOf(c)===k?" selected":""}>${esc(tplName(k))}</option>`).join("")}<option value="+own">Add my own…</option></select>`;
+V.email=()=>{if(MLUI.own)return msOwn();if(S.list.length&&(!S.sel||S.list.includes(S.sel)||!co(S.sel)))return MLUI.pick||!S.mail.tpl?msPick():MLUI.phase==="gen"&&ML.busy?msGen():msView();
 const c=co(S.sel);if(!c)return needSel("An email");const A=ensureDraft(c),bad=strayNumbers(A.body,c),w=words(A.body),ph=/\[[^\]]+\]/.test(A.body);
 return `${S.list.length?`<div class="slbar">You have ${S.list.length} selected organisation${S.list.length>1?"s":""}, and their emails are written together. <button class="link" data-act="msAll">Open the email studio</button></div>`:""}<div class="mail"><div><h1>Make it sound like you</h1><p class="sub">A draft to start from. Change anything.</p>
 <div class="card" style="margin-top:26px"><div class="hdr"><p><b>To</b> <span style="color:var(--mute)">${viaForm(c)?"Paste into the official application form":esc(A.to||"no contact yet, paste one on the right")}</span></p><p style="margin-top:6px"><b>Subject</b> <input class="in" style="width:auto;min-width:min(100%,460px);border-bottom-width:1px;padding:2px 0" value="${esc(A.subject)}" data-app="subject"></p></div>
@@ -2680,19 +2740,39 @@ ${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">T
 ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
 </aside></div>`;};
 /* the checks shown beside every email */
-function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=MT[t].w,w=words(A.body),bad=strayNumbers(A.body,c),ph=/\[[^\]]+\]/.test(A.body),sl=slopIn(A.body,profileText()+" "+about(c));
+function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=tplGet(t).w,w=words(A.body),bad=strayNumbers(A.body,c),ph=/\[[^\]]+\]/.test(A.body),sl=slopIn(A.body,profileText()+" "+about(c));
   return `<p class="${w>hi+25?"bad":""}">${w} words${w>hi+25?`. Long for this template: aim for ${lo} to ${hi}. Short emails get more replies.`:`, in the ${lo} to ${hi} this template aims for.`}</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
   <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`;}
 const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":mailProblems(c).length||!viaForm(c)&&!A.to.trim()?"need":"ready";};
-const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no contact yet");const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(!viaForm(c)&&!A.to.trim())return "Paste their email";return MT[tplOf(c)].n+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
+const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no contact yet");const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(!viaForm(c)&&!A.to.trim())return "Paste their email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
+/* own template editor: paste or a file → ownFrom → edit with token chips and live preview → save to S.mail.own */
+const ownPc=()=>{const L=S.list.map(co).filter(Boolean);return L.find(c=>!isRes(c))||L[0]||co(MLUI.ownFor)||co(S.sel)||COS.find(c=>!isRes(c));};
+const ownPv=()=>{const o=MLUI.own,c=ownPc();if(!c)return "";const d=ownMake(o)(c,mctx(c)),b=d.body.map(x=>String(x||"").trim()).filter(Boolean).join("\n\n");return `<p class="ms-sj">${esc(d.subject)}</p>${esc(b)}`;};
+const ownWH=()=>{const w=ownWarn(MLUI.own);return w.length?`<ul class="ms-ow">${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="note" style="color:var(--ok)">Looks good: every email gets the organisation's name and a part written for it.</p>`;};
+function ownLive(){const a=$("#ownPv"),b=$("#ownW");if(a)a.innerHTML=ownPv();if(b)b.innerHTML=ownWH();}
+function msOwn(){const o=MLUI.own,c=ownPc();
+  if(o.step==="paste")return `<div class="ms-top"><h1>Use your own email</h1><p class="sub">Paste an email you have written to one organisation, or choose the file. Your details, the organisation's name, the greeting and the sign-off become parts that are filled in for each email. It stays on this device.</p></div>
+  <div class="card ms-own1"><div class="field"><span class="lab">Your email</span><textarea class="in" rows="12" data-own="paste" placeholder="Dear Ms Tan,&#10;&#10;My name is …">${esc(o.paste)}</textarea></div>
+  <div class="row" style="gap:16px;margin-top:10px"><label class="btn ghost small" style="cursor:pointer">Choose a file<input type="file" id="ownFile" accept=".txt,.docx,.pdf" hidden></label><span class="note">Word, PDF or text</span></div>
+  <div class="field"><span class="lab">Which organisation was it written for? (optional, we look for it)</span><input class="in" data-own="from" value="${esc(o.from)}" placeholder="e.g. Level3AI"></div>
+  <div class="row" style="gap:12px;margin-top:20px"><button class="btn" data-act="ownImp">Turn it into a template</button><button class="link" data-act="ownBlank">Start from a blank page</button><button class="link m" data-act="ownX">Cancel</button></div></div>`;
+  return `<div class="ms-top"><h1>${o.k?"Edit your template":"Check your template"}</h1><p class="sub">Words in {curly brackets} are filled in for each organisation. ${o.from?`We replaced “${esc(o.from)}” with {company}. `:""}Mark the sentences about the organisation as {why}, so each email says something about the one it goes to.</p></div>
+  <div class="ms-own"><div class="card"><div class="field"><span class="lab">Template name</span><input class="in" data-own="n" value="${esc(o.n)}" placeholder="My template"></div>
+  <div class="field"><span class="lab">Subject</span><input class="in" id="ownSubj" data-own="subject" value="${esc(o.subject)}" placeholder="Internship enquiry: {level} student ({dates})"></div>
+  <div class="field"><span class="lab">Email</span><div class="ms-mk"><span class="note">Select text in the email, then:</span><button class="btn ghost small" data-act="ownMark" data-k="why">This part is about the organisation</button><button class="btn ghost small" data-act="ownMark" data-k="fit">This part is about my project</button></div>
+  <textarea class="in ms-ob" id="ownBody" rows="18" data-own="body">${esc(o.body)}</textarea></div>
+  <p class="lab" style="margin-top:14px">Add a part where the cursor is:</p><div class="ms-tok">${OWNT.map(([k,l])=>`<button class="chip" data-act="ownTok" data-k="${k}" title="${esc(l)}">{${k}}</button>`).join("")}</div>
+  <div id="ownW" style="margin-top:14px">${ownWH()}</div>
+  <div class="row" style="gap:12px;margin-top:18px"><button class="btn" data-act="ownSave">Save template</button><button class="link m" data-act="ownX">Cancel</button>${o.k?`<button class="link m" data-act="ownDel" data-k="${esc(o.k)}" style="margin-left:auto">Delete it</button>`:""}</div></div>
+  <div><p class="lab">Preview${c?` for ${esc(c.name)}`:""}</p><div class="ms-pv ms-opv" id="ownPv">${ownPv()}</div><p class="note">{why} and {fit} are written for each organisation the same way as in the other templates, and checked.</p></div></div>`;}
 function msPick(){const L=S.list.map(co).filter(Boolean),pc=L.find(c=>!isRes(c))||L[0],rec=tplRec(),nr=L.filter(isRes).length,ne=L.filter(c=>app(c.id).edited).length;
   return `<div class="ms-top"><h1>Pick how your emails read</h1><p class="sub">One template for all ${L.length}; you can change it for any one later. Each preview uses your own profile and ${esc(pc.name)}. Short emails with one small, clear ask get more replies from busy people, and every email still says why that organisation.</p></div>
-  <div class="ms-picks">${MTK.map(k=>{const d=draft(pc,isRes(pc)&&k!=="long"?"sci":k),w=words(d.body);return `<div class="ms-pk${k===rec?" rec":""}"><div class="ms-pkh"><b>${MT[k].n}</b>${k===rec?`<span class="ms-tag">Suggested for you</span>`:S.mail.tpl===k?`<span class="ms-tag q">In use</span>`:""}</div><p class="note">${esc(MT[k].best)}</p><p class="note ms-wc">${w} words</p><div class="ms-pv"><p class="ms-sj">${esc(d.subject)}</p>${esc(d.body)}</div><button class="btn${k===rec?"":" ghost"} small" data-act="mlUse" data-k="${k}">Use this for all ${L.length}</button></div>`;}).join("")}</div>
+  <div class="ms-picks">${MTK.map(k=>{const d=draft(pc,isRes(pc)&&k!=="long"?"sci":k),w=words(d.body);return `<div class="ms-pk${k===rec?" rec":""}"><div class="ms-pkh"><b>${MT[k].n}</b>${k===rec?`<span class="ms-tag">Suggested for you</span>`:S.mail.tpl===k?`<span class="ms-tag q">In use</span>`:""}</div><p class="note">${esc(MT[k].best)}</p><p class="note ms-wc">${w} words</p><div class="ms-pv"><p class="ms-sj">${esc(d.subject)}</p>${esc(d.body)}</div><button class="btn${k===rec?"":" ghost"} small" data-act="mlUse" data-k="${k}">Use this for all ${L.length}</button></div>`;}).join("")}${(S.mail.own||[]).map(o=>{const k="own:"+o.id,d=draft(pc,k),w=words(d.body);return `<div class="ms-pk"><div class="ms-pkh"><b>${esc(o.n||"My template")}</b>${S.mail.tpl===k?`<span class="ms-tag q">In use</span>`:`<span class="ms-tag q">Yours</span>`}</div><p class="note">Your own email, with a part written for each organisation.</p><p class="note ms-wc">${w} words · <button class="link" data-act="ownEdit" data-k="${k}">Edit</button></p><div class="ms-pv"><p class="ms-sj">${esc(d.subject)}</p>${esc(d.body)}</div><button class="btn ghost small" data-act="mlUse" data-k="${k}">Use this for all ${L.length}</button></div>`;}).join("")}${(S.mail.own||[]).length<5?`<button class="ms-pk ms-add" data-act="ownNew"><b>+ Use my own email</b><p class="note">Paste or upload an email you have written. We turn it into a template that still says something about each organisation.</p></button>`:""}</div>
   <div class="ms-foot">${nr?`<p class="note">${nr} research organisation${nr>1?"s get":" gets"} the scientist email instead: you write to one scientist about work you read.</p>`:""}${ne?`<p class="note">${ne} email${ne>1?"s":""} you changed by hand stay${ne>1?"":"s"} as you left ${ne>1?"them":"it"}.</p>`:""}
   <p class="note">${mlCan()?`After you pick, AI writes two short parts of each email from ${esc(pc.name)}'s public description and your profile: why that organisation, and how one of your entries fits. Every part is checked, and anything with a fact that isn't in the listing or your profile, or a stock phrase, is replaced by a sentence we write by rule.`:"The parts about each organisation are written by rule from its public description and your profile. Check each one before you approve it."}</p>
-  ${S.mail.tpl?`<p style="margin-top:14px"><button class="link" data-act="msPickNo">Keep ${esc(MT[S.mail.tpl].n)}</button></p>`:""}</div>`;}
+  ${S.mail.tpl?`<p style="margin-top:14px"><button class="link" data-act="msPickNo">Keep ${esc(tplName(S.mail.tpl))}</button></p>`:""}</div>`;}
 function msGen(){const n=ML.ids.length,dn=ML.done,avg=dn?(Date.now()-ML.t0)/dn:8000,m=Math.ceil(Math.max(0,n-dn)*avg/60000);
   return `<div class="ms-gen"><h1>Writing your emails</h1><p class="sub">${dn} of ${n} done${n-dn?`, about ${m} minute${m>1?"s":""} left`:""}. AI writes only two short parts of each email, and each part is checked before it is used.</p>
   <div class="ms-pb"><i style="width:${n?Math.round(dn/n*100):0}%"></i></div>
@@ -2708,7 +2788,7 @@ function msView(){const L=S.list.map(co).filter(Boolean),c=co(S.list.includes(S.
   const row=x=>`<button class="ms-row${x.id===c.id?" on":""}" data-act="msGo" data-id="${x.id}"><span class="ms-d ${msSt(x)}"></span><b>${esc(x.name)}</b><small>${esc(msWhy(x))}</small></button>`;
   const grp=(k,t)=>G[k].length?`<p class="ms-gh">${t} <span>${G[k].length}</span></p>${G[k].map(row).join("")}`:"";
   const clean=L.filter(x=>!app(x.id).mailOk&&!mailProblems(x).length).length,none=L.filter(x=>{const y=app(x.id);return !isRes(x)&&!y.edited&&y.ai&&y.ai.by==="none";}).length;
-  return `<div class="ms-top"><h1>Your emails</h1><p class="sub">${G.ok.length} of ${L.length} approved. Template: ${esc(MT[S.mail.tpl].n)} <button class="link" data-act="msPickOpen">Change</button>. Read each one, check the highlighted part is true, and approve it.</p>
+  return `<div class="ms-top"><h1>Your emails</h1><p class="sub">${G.ok.length} of ${L.length} approved. Template: ${esc(tplName(S.mail.tpl))} <button class="link" data-act="msPickOpen">Change</button>. Read each one, check the highlighted part is true, and approve it.</p>
   <div class="row" style="margin-top:14px">${clean>1?`<button class="btn ghost small" data-act="bOkAll">Approve every email with no problems (read them first)</button>`:""}${mlCan()&&!ML.busy&&none?`<button class="link m" data-act="mlAll">Try AI again for ${none}</button>`:""}${G.ok.length?`<button class="btn small" data-act="msSend">Next: send ${G.ok.length===L.length?"them":"the approved ones"} →</button>`:""}</div><p id="mlbar" class="ms-bar">${mlBar()}</p></div>
   <div class="ms"><nav class="ms-list" aria-label="Emails">${grp("need","Needs you")}${grp("ready","Ready to check")}${grp("ok","Approved")}</nav>
   <section class="ms-pane"><div class="ms-ph"><div><h2>${esc(c.name)}</h2><p class="note">${esc(TYPE[c.type])} · ${esc(indL(c.ind))}${f?" · applies through the official form":""}</p></div><span class="${A.mailOk?"chipok":pr.length||!f&&!A.to.trim()?"chipbad":""}">${A.mailOk?"Approved ✓":pr.length?"Needs work":!f&&!A.to.trim()?"No contact yet":"Ready to approve"}</span></div>
@@ -2817,7 +2897,7 @@ const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;j
 return `<p style="margin-bottom:14px"><a class="link" href="#mix">← Change my selection</a></p><h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
 <h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
 <h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
-<div class="bgrp"><p>${S.mail.tpl?`Written from the template ${esc(MT[S.mail.tpl].n)}, one email per organisation.`:"Pick a template, and an email is written for each organisation."} Read each one, check the part about the organisation is true, and approve it.</p><div class="row" style="margin-top:10px"><a class="btn${okN===L.length?" ghost":""} small" href="#email">${S.mail.tpl?"Open your emails":"Pick a template"}</a></div></div>
+<div class="bgrp"><p>${S.mail.tpl?`Written from the template ${esc(tplName(S.mail.tpl))}, one email per organisation.`:"Pick a template, and an email is written for each organisation."} Read each one, check the part about the organisation is true, and approve it.</p><div class="row" style="margin-top:10px"><a class="btn${okN===L.length?" ghost":""} small" href="#email">${S.mail.tpl?"Open your emails":"Pick a template"}</a></div></div>
 <h2 style="margin-top:34px" id="bsend">3. Send, one at a time</h2><p class="sub" style="margin-top:6px">${capLine()}${left?`, ${left} left.`:". "+capMsg()} ${gmOn()?"Send each one from your Gmail with its CV attached, or open it in Gmail and attach the CV yourself.":"Each one opens on its own in Gmail so you can attach the right CV and press send yourself."}</p>
 ${left&&gmOn()&&ready.filter(c=>!viaForm(c)).length>1?`<div class="slbar" style="margin-top:14px">${GM.ask?`<b>Send ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} emails from your Gmail now?</b> Each goes to its own organisation with your CV attached. <button class="btn small" data-act="gAll">Yes, send them</button><button class="link m" data-act="gAllNo">Not yet</button>`:`<button class="btn small" data-act="gAllAsk">Send all ${Math.min(left,ready.filter(c=>!viaForm(c)).length)} from my Gmail</button>`}${gmBox()}</div>`:""}
 ${left?(ready.length?ready.slice(0,left).map(send).join(""):`<p class="note" style="margin-top:12px">Organisations appear here once their CV and email are approved and their contact is pasted.</p>`):""}
@@ -2930,10 +3010,11 @@ document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))retur
 document.addEventListener("input",e=>{const t=e.target;if(t.type==="color"&&t.dataset&&t.dataset.lk){const c=co(S.sel);if(!c||route()!=="cv")return;lkT(c)[t.dataset.lk]=t.value;cvRepaint(c);}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
+  else if(t.id==="ownFile"){const f=t.files[0];t.value="";if(f&&MLUI.own)fileText(f).then(x=>{MLUI.own.paste=String(x||"").trim();render();if(!MLUI.own.paste)toast("No text found in that file.");}).catch(()=>toast("Couldn't read that file. Try pasting the text."));}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
   else if(t.id==="mxN"){MX.n=+t.value;render();}
-  else if(t.dataset.mtpl){const A=app(t.dataset.mtpl);A.tpl=t.value;if(!A.edited)A.mailOk=false;save();render();}
+  else if(t.dataset.mtpl){if(t.value==="+own"){MLUI.own={k:"",n:"",subject:"",body:"",paste:"",from:"",step:"paste"};MLUI.pick=1;MLUI.ownFor=t.dataset.mtpl;render();window.scrollTo(0,0);return;}const A=app(t.dataset.mtpl);A.tpl=t.value;if(!A.edited)A.mailOk=false;save();render();}
   else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;render();trainModel();}else{retrain();render();}}
   else if(t.dataset.stat!=null){S.log[+t.dataset.stat].status=t.value;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
@@ -2944,6 +3025,8 @@ document.addEventListener("toggle",e=>{const x=e.target;if(x&&x.dataset&&x.datas
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CVUI.pdf){CVUI.pdf=0;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DP.open){DP.open=0;render();}});
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.bind==="dates"){DP.a=DP.b="";P().dr=null;}});
+document.addEventListener("input",e=>{const t=e.target,k=t.dataset&&t.dataset.own;if(!k||!MLUI.own)return;MLUI.own[k]=t.value;if(k==="body"||k==="subject"){MLUI.own.ok=0;ownLive();}});
+document.addEventListener("focusin",e=>{const k=e.target.dataset&&e.target.dataset.own;if(k==="body"||k==="subject")MLUI.ownF=k;});
 document.addEventListener("click",e=>{if(DP.open&&e.target.closest&&!e.target.closest(".dp")){DP.open=0;if(!e.target.closest("[data-act]"))render();}},true);
 /* Press and drag down the tick boxes (rows or cards) to tick or untick many at once, on phones and with a mouse. One drag is one Undo step and doesn't teach the ranking. */
 const DR={on:0,ids:[],skip:0};
@@ -3097,6 +3180,20 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
     case "tone":{const A=app(d.id||S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
+    case "ownNew":MLUI.own={k:"",n:"",subject:"",body:"",paste:"",from:"",step:"paste"};render();window.scrollTo(0,0);return;
+    case "ownX":MLUI.own=null;MLUI.ownFor="";render();window.scrollTo(0,0);return;
+    case "ownBlank":Object.assign(MLUI.own,{step:"edit",subject:"Internship enquiry: {level} student ({dates})",body:"{greeting}\n\nMy name is {name}, a {level} student at {school}. I am writing to ask whether {company} could take me on for a short internship from {dates}.\n\n{why}\n\n{fit}\n\nMy CV is attached. If now is not a good time, I completely understand.\n\nThank you for your time.\n\n{signature}",n:MLUI.own.n||"My template"});render();return;
+    case "ownImp":{const o=MLUI.own;if(!o.paste.trim()){toast("Paste your email first, or choose the file.");return;}const r=ownFrom(o.paste,o.from);Object.assign(o,{step:"edit",subject:r.subject,body:r.body,from:r.co,n:o.n||"My template"+((S.mail.own||[]).length?" "+((S.mail.own||[]).length+1):"")});render();window.scrollTo(0,0);return;}
+    case "ownEdit":{const x=ownOf(d.k);if(x){MLUI.own={k:d.k,n:x.n,subject:x.subject,body:x.body,paste:"",from:x.from||"",step:"edit"};render();window.scrollTo(0,0);}return;}
+    case "ownTok":case "ownMark":{const o=MLUI.own,f=a==="ownTok"&&MLUI.ownF==="subject"?$("#ownSubj"):$("#ownBody");if(!f)return;const k=a==="ownTok"?"subject"===MLUI.ownF?"subject":"body":"body",st=f.selectionStart,en=f.selectionEnd,v=f.value;
+      if(a==="ownMark"&&st===en){toast("Select the sentences in your email first.");return;}
+      const ins="{"+d.k+"}",nv=v.slice(0,st)+ins+v.slice(en);f.value=nv;o[k]=nv;f.focus();f.selectionStart=f.selectionEnd=st+ins.length;ownLive();return;}
+    case "ownSave":{const o=MLUI.own,w=ownWarn(o);if(!o.body.trim()){toast("The email is empty.");return;}
+      if(w.length&&w[0].startsWith("There is no {why}")&&!o.ok){o.ok=1;toast("Without a {why} part every email reads the same. Press Save again to keep it anyway.");return;}
+      const own=S.mail.own=S.mail.own||[],x=o.k&&ownOf(o.k),rec={id:x?x.id:uid(),n:o.n.trim()||"My template",subject:o.subject.trim(),body:o.body.replace(/\r/g,"").trim(),from:o.from||""};
+      if(x)own[own.indexOf(x)]=rec;else own.push(rec);const k="own:"+rec.id;S.list.forEach(id=>{const A=app(id);if(!A.edited&&(A.tpl||S.mail.tpl)===k)A.mailOk=false;});
+      if(MLUI.ownFor){const A=app(MLUI.ownFor);A.tpl=k;if(!A.edited)A.mailOk=false;}MLUI.own=null;MLUI.ownFor="";MLUI.pick=S.list.length?1:0;save();render();window.scrollTo(0,0);toast(`Saved “${rec.n}”.`+(S.list.length?" Press “Use this for all” on it to use it.":""));return;}
+    case "ownDel":{const x=ownOf(d.k);if(!x)return;S.mail.own=S.mail.own.filter(y=>y!==x);if(S.mail.tpl===d.k)S.mail.tpl="short";Object.values(S.apps||{}).forEach(A=>{if(A&&A.tpl===d.k){A.tpl="";if(!A.edited)A.mailOk=false;}});MLUI.own=null;save();render();toast("Template deleted.");return;}
     case "mlUse":{S.mail.tpl=d.k;S.list.forEach(id=>{const A=app(id);A.tpl="";if(!A.edited)A.mailOk=false;});MLUI.pick=0;MLUI.edit="";if(!S.list.includes(S.sel))S.sel=S.list[0]||"";
       const go=S.list.map(co).filter(x=>x&&mlNeed(x)).length;MLUI.phase=go?"gen":"";save();render();window.scrollTo(0,0);if(go)mlRun(S.list);else toast("Your emails are ready to check.");return;}
     case "msPickOpen":MLUI.pick=1;render();window.scrollTo(0,0);return;
