@@ -1687,12 +1687,14 @@ function resHelp(c){const q=encodeURIComponent(c.name.replace(/\s*\(.*?\)/g,""))
    student typed one (A.toSet); with none at all, Gmail opens with the To box empty. A.toSrc: hr | gen | person | named | you. */
 const fnd=c=>{const f=inf(c)[3];return Array.isArray(f)&&f[0]&&!isRes(c)&&!viaForm(c)?f:null;};
 const nmd=c=>{const n=(window.NAMED||{})[c.id];return Array.isArray(n)&&!isRes(c)&&!viaForm(c)?n:[];};
-const toFill=(c,A)=>{if(A.toSet||A.to.trim())return;const f=fnd(c);if(f){A.to=f[0];A.toSrc=f[2];}};
-const TOSRC={hr:"their published HR / careers inbox",gen:"their published general inbox",person:"a contact person listed on their website",named:"a person found on a public profile",you:"an address you added"};
+/* With no published address, the first named person becomes the default (their name goes in the greeting). */
+const toFill=(c,A)=>{if(A.toSet||A.to.trim())return;const f=fnd(c);if(f){A.to=f[0];A.toSrc=f[2];return;}const n=nmd(c)[0];if(n){A.to=n[2];if(!A.toName.trim())A.toName=n[0];A.toSrc=n[5]==="db"?"db":"named";}};
+const nmDb=p=>p[5]==="db";
+const TOSRC={hr:"their published HR / careers inbox",gen:"their published general inbox",person:"a contact person listed on their website",named:"a person found on a public profile",db:"a person found in a business contact database (not published by them, address not checked)",you:"an address you added"};
 const toLab=c=>{const A=app(c.id);if(!A.to.trim())return "";return TOSRC[A.toSrc]||(fnd(c)&&A.to.trim().toLowerCase()===fnd(c)[0].toLowerCase()?TOSRC[fnd(c)[2]]:TOSRC.you);};
 function toNote(c,short){const A=app(c.id),f=fnd(c),n=nmd(c),cur=A.to.trim().toLowerCase(),pg=f&&f[1]?`<a href="${esc(f[1])}" target="_blank" rel="noopener">${short?"source":"their website"}</a>`:"";
   let h=f?`<b>${f[2]==="hr"?"HR / careers inbox":f[2]==="person"?"Contact person":"General inbox"}:</b> ${esc(f[0])} ${cur===f[0].toLowerCase()?`<span class="chipok">In use</span>`:`<button class="link" data-act="useTo" data-id="${c.id}">Use this</button>`}${pg?" · "+pg:""}${short?"":f[2]==="gen"?" Their general inbox passes it on to whoever handles internships.":f[2]==="person"?" One person's address from their website, so the email greets them by name if you add it.":""}`:"";
-  if(n.length)h+=`${h?"<br>":""}<b>${n.length>1?"People":"Person"} you could write to instead:</b>${n.map((p,i)=>`<br>${esc(p[0])}, ${esc(p[1])}: ${esc(p[2])} ${cur===p[2].toLowerCase()?`<span class="chipok">In use</span>`:`<button class="link" data-act="useNm" data-id="${c.id}" data-i="${i}">Use this</button>`}${p[4]&&!short?` · <a href="${esc(p[4])}" target="_blank" rel="noopener">profile</a>`:""}`).join("")}${short?"":`<br><span class="note">Not published by ${esc(c.name)}: found on a public profile and the mailbox checked. People change jobs, so look at the profile first.</span>`}`;
+  if(n.length)h+=`${h?"<br>":""}<b>${f?(n.length>1?"People you could write to instead":"Person you could write to instead"):(n.length>1?"People to write to":"Person to write to")}:</b>${n.map((p,i)=>`<br>${esc(p[0])}, ${esc(p[1])}: ${esc(p[2])} ${cur===p[2].toLowerCase()?`<span class="chipok">In use</span>`:`<button class="link" data-act="useNm" data-id="${c.id}" data-i="${i}">Use this</button>`}${nmDb(p)?` <span class="warn">(not checked)</span>`:""}${p[4]&&!short?` · <a href="${esc(p[4])}" target="_blank" rel="noopener">profile</a>`:""}`).join("")}${short?"":`<br><span class="note">Not published by ${esc(c.name)}: ${n.some(nmDb)?(n.every(nmDb)?"found in a business contact database, and the address hasn't been checked, so it may bounce":"found on public profiles and business contact databases; addresses marked not checked may bounce"):"found on a public profile and the mailbox checked"}. People change jobs, so look at the profile first${f?"":", or add another address if you find one"}.</span>`}`;
   return h?`<p class="note fnd" style="margin-top:6px">${h}</p>`:`<p class="note" style="margin-top:6px">No address on file. That's fine: Gmail opens with the To box empty for you to fill in, or add one here.</p>`;}
 function ensureDraft(c){const A=app(c.id);toFill(c,A);if(!A.edited){const d=draft(c);A.subject=A.subj||d.subject;A.body=d.body;}return A;}
 function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name,p.level,p.school,p.phone,p.email,p.linkedin,p.github,p.site,p.dates,p.programme,c.name,about(c)].join(" ")).match(/\d+/g)||[];const set=new Set(allow);return [...new Set((body.match(/\d+/g)||[]).filter(n=>!set.has(n)))];}
@@ -2692,8 +2694,11 @@ function subOpts(fld,cur){if(fld==="gov")return Object.keys(GK).map(k=>{const m=
   return FK.includes(fld)?FIELD[fld].k.map(o).join(""):FK.map(f=>{const x=FIELD[f].k.map(o).join("");return x?`<optgroup label="${FIELD[f].l}">${x}</optgroup>`:"";}).join("");}
 let LM={k:"",v:[]};/* listed() is called several times per render (menu, tray, views); reuse it while nothing it reads has changed */
 function listed(){const f=S.filt,k=JSON.stringify(f)+"|"+SGEN+"|"+Object.keys(S.fb).map(i=>i+S.fb[i]).join()+"|"+S.log.length+"|"+COS.length+"|"+P().interests.join();if(LM.k===k)return LM.v.slice();LM={k,v:listedRaw()};return LM.v.slice();}
+/* No address at all (nothing published, no named person; government forms and research groups excepted): never recommended,
+   kept at the bottom of the list so a student who scrolls or searches can still find them */
+const noCt=c=>!viaForm(c)&&!isRes(c)&&!fnd(c)&&!nmd(c).length;
 function listedRaw(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
-  return balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));}
+  const L=balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));return [...L.filter(c=>!noCt(c)),...L.filter(noCt)];}
 /* The balance as a share of the list: each organisation is there mainly for the student's interests or mainly for their CV
    (whichever signal is stronger); going down the ranking, take from whichever group is below its share (balW()), best first */
 function balMix(L){if(!(HAVE.i&&HAVE.c))return L;const w=balW(),A=[],B=[];L.forEach(c=>((INT[c.id]||0)>(CVF[c.id]||0)?A:B).push(c));if(!A.length||!B.length)return L;
@@ -2718,7 +2723,7 @@ function share(items,n){/* items: [{w, cap}] → integer shares summing to min(n
     const want=open.map(i=>({i,v:left*items[i].w/W}));want.forEach(o=>{const g=Math.min(Math.floor(o.v),items[o.i].cap-out[o.i]);out[o.i]+=g;given+=g;});
     if(!given){want.sort((a,b)=>(b.v%1)-(a.v%1)||items[b.i].w-items[a.i].w);for(const o of want){if(given>=left)break;if(out[o.i]<items[o.i].cap){out[o.i]++;given++;}}}left-=given;}return out;}
 function areaKey(c){return c.type==="G"?"g:"+gk(c):c.ind;}
-function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),rank=new Map(pool.map((x,i)=>[x.id,i])),w=balW();
+function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)&&!noCt(x)),rank=new Map(pool.map((x,i)=>[x.id,i])),w=balW();
   const groups=new Map();pool.forEach(c=>{const k=areaKey(c);if(!groups.has(k))groups.set(k,{k,f:fieldOf(c),a:[]});groups.get(k).a.push(c);});
   const mx=Math.max(...pool.slice(0,30).map(c=>SCORE[c.id]||0),1e-6),top3=(a,F)=>a.slice(0,3).reduce((t,c)=>t+F(c),0)/Math.min(3,a.length);
   const G=[...groups.values()].map(g=>({...g,r:.65*(w*top3(g.a,c=>INT[c.id]||0)+(1-w)*top3(g.a,c=>CVF[c.id]||0))+.35*top3(g.a,c=>SCORE[c.id]||0)/mx}));
@@ -2732,7 +2737,7 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),rank=ne
   return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot"),areas:new Set(pick.map(areaKey)).size,fields:new Set(pick.map(fieldOf)).size};}
 /* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
 const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
-function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
+function fitOf(c){if(noCt(c))return 0;const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
 const FITL=["","Good fit","Strong fit"];
 /* Selection can't go past the sends a student has left (TOTAL_CAP in total, minus sent, minus already selected) */
 function selRoom(){return Math.max(0,TOTAL_CAP-S.log.length-S.list.filter(id=>co(id)&&!S.log.some(l=>l.id===id)).length);}
@@ -2770,7 +2775,7 @@ function cfArea(L){const G=cfGroups(L);if(!G.length)return "";
   return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u&&selRoom()?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u,selRoom())}</button>${u>5&&u<=selRoom()?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:""}${u<a.length?`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect ${u?a.length-u:"all"}</button>`:""}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
   <div class="cf-shrow">${a.slice(0,12).map(c=>cfCard(c)).join("")}${a.length>12?`<button class="cf-more" data-act="sub" data-k="${k}">See all ${a.length} →</button>`:""}</div></section>`;}).join("")+(G.length>CF.areas?`<p style="margin-top:6px"><button class="btn ghost" data-act="cfAreas">Show more areas (${G.length-CF.areas} left)</button></p>`:"");}
 /* Quick pick: a round is the next 20 unselected organisations not yet seen in this round's filters. Select teaches the ranking like a hand tick; Not for me hides it; Maybe later keeps it for the end of the round. */
-function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
+function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)&&!noCt(c)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
 function cfPick(){const f=S.filt,key=[f.field,f.sub,f.type,f.q].join("|");if(!CF.pk||CF.pk.key!==key){CF.pk={key,seen:new Set()};pkRound();}
   const P_=CF.pk,n=P_.ids.length,r=Object.values(P_.res),cnt=v=>r.filter(x=>x===v).length,back=P_.i?`<button class="link m" data-act="pkBack">← Back</button>`:"";
   if(!n)return `<div class="cf-pk"><div class="cf-big"><h2>Nothing left to pick here.</h2><p class="ds" style="margin-top:8px">You've been through every organisation that fits these filters, or they're all selected. Try another field, or switch to the list.</p><div class="row" style="margin-top:16px"><button class="btn" data-act="cfView" data-k="list">Show the list</button><button class="link" data-act="clearF">Show everything</button></div></div></div>`;
@@ -2805,7 +2810,7 @@ function refill(n,only){n=Math.min(n,selRoom());if(n<=0)return [];const X=cix(),
   const cent=ids=>{const m=new Map();ids.forEach(id=>{const i=ix.get(id);if(i==null)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
   const kept=S.list.filter(id=>ix.has(id)),neg=[...MX.rm,...MX.out,...S.soft].filter(id=>ix.has(id)),off=[...MX.off];
   const bad=new Set([...S.list,...MX.rm,...MX.out,...MX.sug,...S.soft,...S.log.map(l=>l.id)]);
-  const cand=COS.filter(c=>!bad.has(c.id)&&S.fb[c.id]!==-1&&!off.some(k=>mxHas(c,k))&&(!only||mxHas(c,only)));if(!cand.length)return [];
+  const cand=COS.filter(c=>!bad.has(c.id)&&!noCt(c)&&S.fb[c.id]!==-1&&!off.some(k=>mxHas(c,k))&&(!only||mxHas(c,only)));if(!cand.length)return [];
   const pos=kept.length?simTo(cent(kept)):null,ng=neg.length?simTo(cent(neg)):null,ms=Math.max(...cand.map(c=>SCORE[c.id]||0),1e-6);
   const val=new Map(cand.map(c=>{const i=ix.get(c.id);return [c.id,(SCORE[c.id]||0)/ms+(pos&&pos.mx?.5*pos.acc[i]/pos.mx:0)-(ng&&ng.mx?.5*ng.acc[i]/ng.mx:0)];}));
   const byV=a=>a.sort((x,y)=>val.get(y.id)-val.get(x.id)||tieB(y)-tieB(x));
@@ -3193,7 +3198,7 @@ ${ai()?`<p style="margin-top:8px"><button class="link m" data-act="aiWhyCo">Draf
 <div class="field"><span class="lab">Who you are writing to</span><input class="in" placeholder="${isRes(c)?"e.g. Dr Tan, the scientist whose work you read":"e.g. Dr Tan. Leave empty for Hiring Team"}" value="${esc(A.toName)}" data-app="toName" data-redraft="1"></div>
 ${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">Their email</span><input class="in" placeholder="Optional: add a different address" value="${esc(A.to)}" data-app="to" data-rerender="1">${isRes(c)?"":toNote(c)}</div>`}
 <div class="checks" style="margin-top:22px">${msChecks(c)}<p>Follow-ups are written for you on day ${FU_DAYS[0]} and day ${FU_DAYS[1]} after you send. They wait in your tracker.</p></div>
-<div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>${A.mailOk?"Approved ✓ Go to Send":"Approve and go to Send"}</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from the template</button>`:""}</div>${ph||bad.length?`<p class="bad" style="margin-top:8px">${esc(ph?"Fill in the [brackets] in the email first.":"Remove the numbers that aren't in your profile first.")}</p>`:""}
+<div class="row" style="margin-top:24px">${needTo(c)?`<p class="note warn">Research organisations need a named scientist: paste their email address above before you can approve this email.</p>`:""}<button class="btn" data-act="approveMail" ${ph||bad.length||needTo(c)?"disabled":""}>${A.mailOk?"Approved ✓ Go to Send":"Approve and go to Send"}</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from the template</button>`:""}</div>${ph||bad.length?`<p class="bad" style="margin-top:8px">${esc(ph?"Fill in the [brackets] in the email first.":"Remove the numbers that aren't in your profile first.")}</p>`:""}
 ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
 </aside></div>`;};
 /* the checks shown beside every email */
@@ -3438,7 +3443,8 @@ V.send=()=>S.sq?(sqOn()?sdRun():sdDone()):sdHub();
 sqWake();if(S.sq&&sqOn())sqLoop();
 
 
-const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
+const needTo=c=>isRes(c)&&!app(c.id).to.trim();
+const mailProblems=c=>{const A=ensureDraft(c),out=[];if(needTo(c))out.push("paste the scientist's email address from their staff page");if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
 /* ============ Gmail sending (optional) ============
    With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
@@ -3904,8 +3910,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
       if(x)own[own.indexOf(x)]=rec;else own.push(rec);const k="own:"+rec.id;S.list.forEach(id=>{const A=app(id);if(!A.edited&&(A.tpl||S.mail.tpl)===k)A.mailOk=false;});
       if(MLUI.ownFor){const A=app(MLUI.ownFor);A.tpl=k;if(!A.edited)A.mailOk=false;}MLUI.own=null;MLUI.ownFor="";MLUI.pick=S.list.length?1:0;save();render();window.scrollTo(0,0);toast(`Saved “${rec.n}”.`+(S.list.length?" Press “Use this for all” on it to use it.":""));return;}
     case "ownDel":{const x=ownOf(d.k);if(!x)return;S.mail.own=S.mail.own.filter(y=>y!==x);if(S.mail.tpl===d.k)S.mail.tpl="short";Object.values(S.apps||{}).forEach(A=>{if(A&&A.tpl===d.k){A.tpl="";if(!A.edited)A.mailOk=false;}});MLUI.own=null;save();render();toast("Template deleted.");return;}
-    case "useTo":{const x=co(d.id),f=x&&fnd(x);if(!f)break;const A=app(x.id);A.to=f[0];A.toSrc=f[2];A.toSet=0;save();render();toast("Using their published address.");return;}
-    case "useNm":{const x=co(d.id),p=x&&nmd(x)[+d.i];if(!p)break;const A=app(x.id);A.to=p[2];A.toName=p[0];A.toSrc="named";A.toSet=1;A.mailOk=false;if(!A.edited)A.body=draft(x).body;save();render();toast("Added, with their name in the greeting. Check their profile first.");return;}
+    case "useTo":{const x=co(d.id),f=x&&fnd(x);if(!f)break;const A=app(x.id);if(A.toSrc==="named"||A.toSrc==="db"){A.toName="";A.mailOk=false;if(!A.edited)A.body=draft(x).body;}A.to=f[0];A.toSrc=f[2];A.toSet=0;save();render();toast("Using their published address.");return;}
+    case "useNm":{const x=co(d.id),p=x&&nmd(x)[+d.i];if(!p)break;const A=app(x.id);A.to=p[2];A.toName=p[0];A.toSrc=nmDb(p)?"db":"named";A.toSet=1;A.mailOk=false;if(!A.edited)A.body=draft(x).body;save();render();toast("Added, with their name in the greeting. Check their profile first.");return;}
     case "mlUse":{S.mail.tpl=d.k;S.list.forEach(id=>{const A=app(id);A.tpl="";if(!A.edited)A.mailOk=false;});MLUI.pick=0;MLUI.edit="";if(!S.list.includes(S.sel))S.sel=S.list[0]||"";
       const go=S.list.map(co).filter(x=>x&&mlNeed(x)).length;MLUI.phase=go?"gen":"";save();render();window.scrollTo(0,0);if(go)mlRun(S.list);else toast("Your emails are ready to check.");return;}
     case "msPickOpen":MLUI.pick=1;render();window.scrollTo(0,0);return;
@@ -3921,7 +3927,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "mlStop":ML.stop=1;ML.q=[];MLUI.phase="";render();return;
     case "msPh":MLUI.phase=d.k;render();window.scrollTo(0,0);return;
     case "msSend":location.hash="send";return;
-    case "approveMail":{const A=app(S.sel);A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
+    case "approveMail":{const A=app(S.sel);if(needTo(co(S.sel))){toast("Paste the scientist's email address first.");return;}A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
     case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
     case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
