@@ -3185,7 +3185,7 @@ ${ai()?`<p style="margin-top:8px"><button class="link m" data-act="aiWhyCo">Draf
 <div class="field"><span class="lab">Who you are writing to</span><input class="in" placeholder="${isRes(c)?"e.g. Dr Tan, the scientist whose work you read":"e.g. Dr Tan. Leave empty for Hiring Team"}" value="${esc(A.toName)}" data-app="toName" data-redraft="1"></div>
 ${isRes(c)?resHelp(c):""}${viaForm(c)?"":`<div class="field"><span class="lab">Their email</span><input class="in" placeholder="Optional: add a different address" value="${esc(A.to)}" data-app="to" data-rerender="1">${isRes(c)?"":toNote(c)}</div>`}
 <div class="checks" style="margin-top:22px">${msChecks(c)}<p>Follow-ups are written for you on day ${FU_DAYS[0]} and day ${FU_DAYS[1]} after you send. They wait in your tracker.</p></div>
-<div class="row" style="margin-top:24px"><button class="btn" data-act="approveMail" ${ph||bad.length?"disabled":""}>${A.mailOk?"Approved ✓ Go to Send":"Approve and go to Send"}</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from the template</button>`:""}</div>${ph||bad.length?`<p class="bad" style="margin-top:8px">${esc(ph?"Fill in the [brackets] in the email first.":"Remove the numbers that aren't in your profile first.")}</p>`:""}
+<div class="row" style="margin-top:24px">${needTo(c)?`<p class="note warn">Research organisations need a named scientist: paste their email address above before you can approve this email.</p>`:""}<button class="btn" data-act="approveMail" ${ph||bad.length||needTo(c)?"disabled":""}>${A.mailOk?"Approved ✓ Go to Send":"Approve and go to Send"}</button><button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${A.edited?`<button class="link m" data-act="resetMail">Start again from the template</button>`:""}</div>${ph||bad.length?`<p class="bad" style="margin-top:8px">${esc(ph?"Fill in the [brackets] in the email first.":"Remove the numbers that aren't in your profile first.")}</p>`:""}
 ${ai()?`<p style="margin-top:16px"><button class="link" data-act="aiMail">Smooth the wording</button></p><p class="note" id="aiMailN">Rephrases only. Nothing is added, and you read it before approving.</p>`:""}
 </aside></div>`;};
 /* the checks shown beside every email */
@@ -3430,7 +3430,8 @@ V.send=()=>S.sq?(sqOn()?sdRun():sdDone()):sdHub();
 sqWake();if(S.sq&&sqOn())sqLoop();
 
 
-const mailProblems=c=>{const A=ensureDraft(c),out=[];if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
+const needTo=c=>isRes(c)&&!app(c.id).to.trim();
+const mailProblems=c=>{const A=ensureDraft(c),out=[];if(needTo(c))out.push("paste the scientist's email address from their staff page");if(/\[[^\]]+\]/.test(A.body))out.push("some [brackets] still need your words");const bad=strayNumbers(A.body,c);if(bad.length)out.push("numbers not in your profile: "+bad.join(", "));return out;};
 /* ============ Gmail sending (optional) ============
    With a Google OAuth client ID set, the student can connect their own Gmail (scope gmail.send only) and send an approved
    email with the CV PDF attached in one press. The token lives in memory only (never saved) and is dropped on Disconnect or
@@ -3913,7 +3914,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "mlStop":ML.stop=1;ML.q=[];MLUI.phase="";render();return;
     case "msPh":MLUI.phase=d.k;render();window.scrollTo(0,0);return;
     case "msSend":location.hash="send";return;
-    case "approveMail":{const A=app(S.sel);A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
+    case "approveMail":{const A=app(S.sel);if(needTo(co(S.sel))){toast("Paste the scientist's email address first.");return;}A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
     case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
     case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
