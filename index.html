@@ -922,6 +922,10 @@ html.vt #app{view-transition-name:page}
 @keyframes pgFade{from{opacity:0}}
 #app.pgin{animation:pgFade .24s ease-out}
 @media (prefers-reduced-motion:reduce){#app.pgin{animation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.sdoc-f{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;background:var(--s3,transparent)}
+.sdoc-f .ic{color:var(--acc);display:flex}.sdoc-f .sd-g{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}.sdoc-f .sd-g b{word-break:break-all}
+.sdoc-f.miss{border-color:var(--warn)}.sdoc-f.miss .note{color:var(--warn)}
+.sdoc .tap.sm button{font-size:13px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -1029,7 +1033,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",sq:null,apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:"",own:[]},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",sdoc:null,keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",sq:null,apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:"",own:[]},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{}),mail:Object.assign(blank().mail,j.mail||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));if(!Array.isArray(S.soft))S.soft=[];return true;}
@@ -1625,7 +1629,7 @@ function ownWarn(o){const all=o.subject+"\n"+o.body,w=[];
 /* which template an organisation gets: research → scientist (unless the long one was chosen for it), else its own pick, the shared pick, or "short" */
 const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"&&!ownOf(t)?"sci":tplGet(t)?t:"short";};
 function tplRec(){const p=P();if(p.programme.trim())return "school";const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level)||n<2)return "shadow";return "short";}
-function draft(c,t){const x=mctx(c),d=(tplGet(t||tplOf(c))||MT.short).make(c,x);return {subject:d.subject,body:d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n")};}
+function draft(c,t){const k=t||tplOf(c),x=mctx(c),d=(tplGet(k)||MT.short).make(c,x),b=d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n");return {subject:d.subject,body:ownOf(k)?b:attFix(b)};}
 /* ---- AI for the email slots (task write_email; same text as in worker/ai-worker.js and docs/momen-setup.md) ----
    The AI writes only "why" and "fit". mlCheck throws away any slot with a fact, number, name, claim or stock phrase that
    isn't in the input, or the wrong length, and the rule sentence is used instead. Results are kept per organisation
@@ -1697,7 +1701,7 @@ function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name
 const FU_DAYS=[7,14];
 function followUp(l,n){const p=P(),sig=`\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`,to=`Dear ${l.toName||"Hiring Team"},\n\n`;n=n==null?fuNext(l)?fuNext(l).k:0:n;
   return n?`${to}I am writing once more about my email of ${fmtD(l.date)} on a short internship with ${l.name}. If someone else would be the right person to ask, I would be grateful if you could let me know.\n\nThank you for your time, and I hope to hear from you.${sig}`
-  :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV again in case it is useful.\n\nThank you for your time.${sig}`;}
+  :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV${sdOn()?" and "+sdLab():""} again in case ${sdOn()?"they are":"it is"} useful.\n\nThank you for your time.${sig}`;}
 function fuNext(l){if(!l||l.status!=="Waiting"||l.bounce)return null;const f=l.fu||[],k=f.length;if(k>=FU_DAYS.length)return null;
   const at=Math.max(new Date(l.date).getTime()+FU_DAYS[k]*864e5,k?new Date(f[k-1].at).getTime()+3*864e5:0);return {k,at,due:Date.now()>=at};}
 const fuSubj=l=>{const s=l.subj||(S.apps[l.id]||{}).subject||"Internship enquiry";return /^re:/i.test(s)?s:"Re: "+s;};
@@ -1710,6 +1714,49 @@ async function saveBlob(blob,filename){if(downloads){await downloads.save({filen
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 const cvFile=c=>`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,mailFile=c=>`email-${slug(c.name)}.pdf`;
 async function savePdf(make,c,file){try{await saveBlob(await make(c),file(c));toast("Saved to your device");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here. Use the copy button instead.");}}
+/* ---- School document (Dec 2026) ----
+   A letter or form from the student's school for internship hosts. The file lives only in this browser's IndexedDB
+   ("if_files", key "sdoc"), never in localStorage or Drive; P().sdoc = {name, size, at, label} holds its details. Images
+   become a one-page A4 PDF, so hosts always get a PDF. It goes with every email sent through Gmail (gmSend, the first
+   follow-up), next to the CV for that organisation's CV type; attFix() names it in the email's attachment sentence. */
+const SDOC_MAX=4*1024*1024,SDOC_L=["a letter from my school","my school's internship letter","my school's programme details"],SDOC_MISS="Your school document isn't on this device. Upload it again on your profile, or remove it there.";
+const FD={db:null,has:null,busy:false,msg:""};
+function fdDb(){return FD.db||(FD.db=new Promise((ok,no)=>{try{if(!window.indexedDB)return no(new Error("idb"));const r=indexedDB.open("if_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}}).catch(e=>{FD.db=null;throw e;}));}
+async function fdOp(mode,fn){const db=await fdDb();return new Promise((ok,no)=>{const tx=db.transaction("f",mode),r=fn(tx.objectStore("f"));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error);});}
+const fdPut=(k,b)=>fdOp("readwrite",o=>o.put(b,k)),fdGet=k=>fdOp("readonly",o=>o.get(k)).catch(()=>undefined),fdDel=k=>fdOp("readwrite",o=>o.delete(k)).catch(()=>{});
+async function fdWipe(){try{const db=FD.db&&await FD.db;if(db)db.close();}catch(_){}FD.db=null;FD.has=null;await new Promise(ok=>{try{const r=indexedDB.deleteDatabase("if_files");r.onsuccess=r.onerror=r.onblocked=()=>ok();}catch(_){ok();}});}
+const sdOn=()=>!!(P().sdoc&&P().sdoc.name),sdLab=()=>((P().sdoc||{}).label||"").trim()||SDOC_L[0];
+const sdFn=()=>{const n=((P().sdoc||{}).name||"school-document").replace(/\.[a-z0-9]+$/i,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");return (n||"school-document")+".pdf";};
+/* is the file here? (checked once per page load, then kept in FD.has) */
+function sdCheck(){if(!sdOn()){FD.has=false;return;}if(FD.has!==null||FD.busy)return;FD.busy=true;fdGet("sdoc").then(b=>{FD.has=!!b;FD.busy=false;if(route()==="profile"||route()==="send")render();});}
+/* the school document as base64 for an attachment: "" with none on file, null when it is on file but not on this device */
+async function sdB64(){if(!sdOn())return "";const b=await fdGet("sdoc");FD.has=!!b;return b?await blob64(b):null;}
+async function imgPdf(f){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
+  const cv=document.createElement("canvas"),k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+  const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),W=190,H=277,r=Math.min(W/cv.width,H/cv.height),w=cv.width*r,h=cv.height*r;d.addImage(cv.toDataURL("image/jpeg",0.88),"JPEG",10+(W-w)/2,10,w,h);return d.output("blob");}finally{URL.revokeObjectURL(u);}}
+async function sdAdd(f){if(!f)return;const nm=f.name||"school-document",ty=(f.type||"").toLowerCase(),pdf=ty==="application/pdf"||/\.pdf$/i.test(nm),img=/^image\/(png|jpe?g)$/.test(ty)||/\.(png|jpe?g)$/i.test(nm);
+  FD.msg="";if(!pdf&&!img){FD.msg="Use a PDF, JPG or PNG. For a Word file, save it as a PDF first.";render();return;}
+  if(f.size>SDOC_MAX){FD.msg=`That file is ${(f.size/1048576).toFixed(1)} MB. Use one under 4 MB so it fits in an email.`;render();return;}
+  FD.msg="Adding it…";render();let b;try{b=pdf?f:await imgPdf(f);}catch(e){FD.msg="That picture couldn't be read. Try a PDF or another photo.";render();return;}
+  if(b.size>SDOC_MAX){FD.msg="That picture is too big once turned into a PDF. Try a smaller one.";render();return;}
+  try{await fdPut("sdoc",b);}catch(e){FD.msg="This browser won't store files (private browsing can block it). Try a normal window.";render();return;}
+  const o=P().sdoc||{};P().sdoc={name:nm.replace(/\.(png|jpe?g)$/i,".pdf"),size:b.size,at:new Date().toISOString(),label:o.label||""};FD.has=true;FD.msg="";save();toast("School document added. It goes with every email.");render();}
+const kb=n=>n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB";
+function sdocBox(){const d=P().sdoc,on=sdOn();if(on)sdCheck();const miss=on&&FD.has===false,lab=sdLab();
+  return `<div class="sdoc"><p class="note" style="margin:0 0 12px">If your school gave you a letter or form for internship hosts, add it here. It goes with every email, next to the CV made for that kind of organisation.</p>
+  ${on?`<div class="sdoc-f${miss?" miss":""}"><span class="ic">${ICO.doc}</span><div class="sd-g"><b>${esc(d.name)}</b><span class="note">${miss?"Not on this device. Upload it again here.":kb(d.size||0)+" · kept in this browser only"}</span></div>
+    <div class="row" style="gap:12px">${miss?"":`<button class="link m" data-act="sdView">Preview</button>`}<label class="link m" style="cursor:pointer">${miss?"Upload again":"Replace"}<input type="file" id="sdocFile" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label><button class="link m" data-act="sdDel">Remove</button></div></div>
+    <div class="field" style="margin-top:14px"><span class="lab">Emails call it</span><div class="tap sm">${SDOC_L.map(x=>`<button class="${lab===x?"on":""}" data-act="sdLabel" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <input class="in" style="margin-top:8px" id="sdocLab" value="${esc((d.label||"").trim()&&!SDOC_L.includes(d.label.trim())?d.label:"")}" placeholder="Or in your words, e.g. my school's endorsement form"></div>
+    <p class="note" style="margin-top:8px">So emails say: “My CV and ${esc(lab)} are attached.”</p>`
+  :`<label class="btn ghost small" style="cursor:pointer">${ICO.plus} Add my school document<input type="file" id="sdocFile" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label><span class="note" style="margin-left:12px">PDF, JPG or PNG, up to 4 MB. Optional.</span>`}
+  ${FD.msg?`<p class="note" style="margin-top:10px;color:var(--warn)">${esc(FD.msg)}</p>`:""}</div>`;}
+/* names the school document in the email's attachment sentence (rule templates only; edited emails are left alone) */
+function attFix(body){if(!sdOn()||/school'?s? (document|internship document|letter)|school document/i.test(body))return body;const L=sdLab();
+  return body.replace(/\bMy (CV|resume) is attached\b/,`My $1 and ${L} are attached`).replace(/\bI have attached my (CV|resume)(?! and)\b/,`I have attached my $1 and ${L}`);}
+/* saves this organisation's CV and the school document, for sending from Gmail by hand */
+async function dlAtt(c){try{await saveBlob(await cvPDF(c),cvFile(c));if(sdOn()){const b=await fdGet("sdoc");if(b){await new Promise(r=>setTimeout(r,400));await saveBlob(b,sdFn());}else{toast(SDOC_MISS);return;}}toast(sdOn()?"CV and school document saved. Attach both in Gmail.":"CV saved. Attach it in Gmail.");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here.");}}
+const attNote=c=>`${esc(cvLabel(c))}${sdOn()?" + school document":""}`;
 /* The email as a PDF, for the student's own records: To, subject and body as they are now */
 async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),A=ensureDraft(c),L=20,W=170,BOT=280;let y=24,F="times";const R=lkR(lkOf(c));/* same font and colour as the student's CV */
   try{await fontLoad(R.f);F=await pdfFont(d,R.f);}catch(e){F="times";}
@@ -2290,19 +2337,20 @@ function nextBest(){const p=P(),E=RANKED.reduce((a,k)=>a+entN(k),0),T=RANKED.fil
     [!entN("experience"),"add any work experience. Job shadowing and helping out count.","experience",1],[!entN("awards"),"add an achievement or programme. Taking part counts.","awards",1],
     [T.length,`check the tip${T.reduce((a,k)=>a+tipN(k),0)>1?"s":""} under your ${SECL[T[0]]?SECL[T[0]].toLowerCase():"entries"}.`,T[0]]];
   const x=L.find(r=>r[0]);return x?{t:x[1],s:x[2],add:!!x[3]}:null;}
-const GSEC=[["about","About you"],["interests","Interests"],["education","Education"],["experience","Experience"],["projects","Projects"],["awards","Achievements"],["leadership","Leadership & CCA"],["community","Community service"],["skills","Skills & languages"],["statement","Personal statement"]];
+const GSEC=[["about","About you"],["interests","Interests"],["education","Education"],["experience","Experience"],["projects","Projects"],["awards","Achievements"],["leadership","Leadership & CCA"],["community","Community service"],["skills","Skills & languages"],["statement","Personal statement"],["sdoc","School document"]];
 function secSum(s){const p=P();if(s==="about")return [p.name,p.level,p.school].filter(x=>x.trim()).join(" · ");
   if(s==="interests"){const a=p.interests.map(k=>IND[k]);return a.length?a.slice(0,3).join(", ")+(a.length>3?` +${a.length-3} more`:""):p.keen.trim();}
   if(s==="skills")return [p.skills,p.languages].filter(x=>x.trim()).join(" · ");
   if(s==="statement")return p.statement.trim()?`Written · ${words(p.statement)} words`:S.stDraft?"A draft is waiting for you":"";
+  if(s==="sdoc")return sdOn()?p.sdoc.name+" · goes with every email":"";
   const L=p[s].filter(e=>e.title.trim()||e.detail.trim());if(!L.length)return "";if(s==="education"){const e=L[0];return [e.title,(e.subjects||"").trim()].filter(Boolean).join(" · ")+(L.length>1?` +${L.length-1} more`:"");}
   return L.slice(0,2).map(e=>e.title||e.detail).join("; ")+(L.length>2?` +${L.length-2} more`:"");}
-const NONE={experience:"Nothing yet. Job shadowing counts.",awards:"Nothing yet. Taking part counts.",leadership:"Nothing yet. CCA members count.",community:"Nothing yet",projects:"Nothing yet. School projects count.",education:"Nothing yet",about:"Add your name and school",interests:"Nothing picked yet",skills:"Nothing yet",statement:"Not written yet"};
+const NONE={experience:"Nothing yet. Job shadowing counts.",awards:"Nothing yet. Taking part counts.",leadership:"Nothing yet. CCA members count.",community:"Nothing yet",projects:"Nothing yet. School projects count.",education:"Nothing yet",about:"Add your name and school",interests:"Nothing picked yet",skills:"Nothing yet",statement:"Not written yet",sdoc:"Optional: a letter from your school for hosts"};
 function secTips(s){const p=P();if(LISTS.includes(s))return tipN(s);if(s==="about")return LINKS.filter(k=>linkBad(k,p[k])).length;if(s==="statement")return p.statement.trim()&&stHint(p.statement)?1:0;if(s==="skills")return (p.skills.trim()&&skHint(p.skills)?1:0)+(sfHint(p.soft)?1:0);return 0;}
 function secEdit(s){const p=P();
   if(s==="about")return `${pfIn("Full name","name","As it should appear on your CV")}${pfIn("Level","level","e.g. Secondary 4, JC1")}${pfIn("School","school","Your school")}${pfIn("Email","email","you@example.com")}${optIns()}`;
   if(s==="interests")return `${pfIn("Field you are keen on, in your words","keen","e.g. the tech industry")}<div class="field"><span class="lab">Areas you'd like to try (pick any)</span>${intGroups()}</div>`;
-  if(s==="skills")return skillsBox();if(s==="statement")return stmtBox();
+  if(s==="skills")return skillsBox();if(s==="statement")return stmtBox();if(s==="sdoc")return sdocBox();
   return entRows(s,PH[s][0],PH[s][1]);}
 
 /* Front door */
@@ -2336,7 +2384,7 @@ function pfStep(){const n=S.ob.step||1,p=P();let body="";
     ${RANKED.filter(s=>p[s].length).map(s=>`<div class="ecw"><div class="k">${SECL[s]}</div>${entRows(s,PH[s][0],PH[s][1])}</div>`).join("")||`<p class="note" style="margin-top:22px">Nothing yet? That's fine. Tap the closest one above, even if it was small or for school.</p>`}
     ${ai()&&RANKED.some(s=>p[s].some(e=>e.title.trim()))?`<p style="margin-top:16px"><button class="link" data-act="check">Get AI tips on these</button> <span class="note" id="aiCheck"></span></p>`:""}`;}
   else if(n===5)body=`<div class="fx">${skillsBox()}</div>`;
-  else{if(!p.statement.trim()&&!S.stDraft&&!S.ob.sdMsg&&!SD_BUSY)setTimeout(sdAuto,0);body=stmtBox();}
+  else{if(!p.statement.trim()&&!S.stDraft&&!S.ob.sdMsg&&!SD_BUSY)setTimeout(sdAuto,0);body=stmtBox()+`<div class="ecw" style="margin-top:28px"><div class="k">School document <span class="note">(optional)</span></div>${sdocBox()}</div>`;}
   return `<div class="wz"><div class="wzm"><div class="wzh"><div class="dots"><span>Step ${n} of 6</span>${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>${lvlHTML(pfScore())}</div>
   <h1 class="q">${STEPS[n-1]}</h1><p class="qs">${STEPSUB[n-1]}</p>${body}
   <div class="navb"><span>${n>1?`<button class="link m" data-act="obBack">← Back</button>`:backDoor.replace(/<\/?p[^>]*>/g,"")}</span><div class="r">${n<6?`<button class="link m" data-act="obNext">Skip for now</button><button class="btn" data-act="obNext">Next →</button>`:`<button class="btn" data-act="obDone">Finish ✓</button>`}</div></div>
@@ -2370,6 +2418,7 @@ function pfReview(){const ck=S.ob.chk||{},talk=S.ob.from==="talk"&&(S.ob.talk||[
   <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}${isNew(s)?'<span class="newt">New</span>':""}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${talk?say(s):voBtn(s)}${
     v?`<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${talk?"":`<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>`}${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
   ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.l)}: ${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
+  <details class="said"><summary>School document (optional)${sdOn()?" · added":""}</summary>${sdocBox()}</details>
   <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>
   ${talk?`<p class="peek"><button class="link" data-act="peek">${S.ob.peek?"Hide my CV":"Peek at my CV"}</button></p></div>
   <div class="pv${S.ob.peek?" show":""}"><div class="lab pvh"><span>Your CV, so far</span><span style="color:var(--acc)">From what you said</span></div><div class="cv" id="pvCv">${pvHTML()}</div></div>`:"</div>"}</div>`;}
@@ -2972,7 +3021,7 @@ function chMSnap(ids,msg){CH.undo.push({mail:1,items:ids.map(id=>{const A=app(id
 function chUndo(){const u=CH.undo.pop();if(!u)return;if(u.mail){u.items.forEach(x=>{const A=app(x.id);Object.assign(A,JSON.parse(x.s));if(!A.chg)delete A.chg;});CH.mmsg="Undone.";CH.mok=1;CH.mprev=null;return;}
   const K=S.cvs[u.cv];if(!K)return;const s=JSON.parse(u.s);K.ord=s.ord;K.drop=s.drop;K.keep=s.keep;if(s.look)K.look=s.look;else delete K.look;S.look=s.glook;K.approved=false;CH.msg="Undone.";CH.ok=1;}
 /* a sentence placed before the "My CV is attached" paragraph (or the thanks line) */
-function chInsert(body,s){const P2=body.split(/\n\s*\n/),i=P2.findIndex(x=>/\b(cv|resume) is attached|attached my (cv|resume)|my cv is attached/i.test(x)),j=i>=0?i:P2.findIndex(x=>/^(thank|thanks)/i.test(x.trim()));if(j<0)return body+"\n\n"+s;P2.splice(j,0,s);return P2.join("\n\n");}
+function chInsert(body,s){const P2=body.split(/\n\s*\n/),i=P2.findIndex(x=>/\b(cv|resume) is attached|attached my (cv|resume)|my cv is attached|(cv|resume) and [^.]* are attached/i.test(x)),j=i>=0?i:P2.findIndex(x=>/^(thank|thanks)/i.test(x.trim()));if(j<0)return body+"\n\n"+s;P2.splice(j,0,s);return P2.join("\n\n");}
 const SUBJ_V=[(c,x)=>"",(c,x)=>`Internship enquiry from a ${x.lv} student at ${x.sch}`,(c,x)=>`${x.lv} student at ${x.sch}: short internship${x.dt?" ("+x.dt+")":""}`,(c,x)=>`Could I learn from your team at ${x.co}?`];
 /* one rule action on one email; returns a message, or "" when it needs AI */
 function chMail1(c,k,arg){const A=ensureDraft(c),p=P(),ed=A.edited,res=isRes(c);
@@ -3143,7 +3192,8 @@ function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=tplGet(t).w,w=wor
   return `<p class="${w>hi+25?"bad":""}">${w} words${w>hi+25?`. Long for this template: aim for ${lo} to ${hi}. Short emails get more replies.`:`, in the ${lo} to ${hi} this template aims for.`}</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
-  <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`;}
+  <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>
+  ${sdOn()?`<p>${/school/i.test(A.body)?`Your school document goes with it, with your ${esc(cvLabel(c))}.`:`Your school document goes with it, but the email doesn't mention it. You could add “and ${esc(sdLab())}” where it says your CV is attached.`}</p>`:""}`;}
 const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":A.chg?"need":mailProblems(c).length||isRes(c)&&!A.to.trim()?"need":"ready";};
 const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no address on file");if(A.chg)return "Changed by your request, check it";const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(isRes(c)&&!A.to.trim())return "Paste the scientist's email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
 /* own template editor: paste or a file → ownFrom → edit with token chips and live preview → save to S.mail.own */
@@ -3226,7 +3276,7 @@ const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to
 const ready=K.approved&&A.mailOk&&(viaForm(c)||!isRes(c)||A.to.trim());
 return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
 <div class="mail"><div class="card">
-  <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"No address on file. Gmail opens with To empty.")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)} ${K.approved?"":"(not approved yet)"}</p></div>
+  <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"No address on file. Gmail opens with To empty.")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)}${sdOn()?" and "+esc(sdLab()):""} ${K.approved?"":"(not approved yet)"}</p></div>
   <p style="white-space:pre-wrap;font-size:16px">${esc(A.body)}</p></div>
 <aside>
   <div class="checks" style="margin-top:0">
@@ -3236,9 +3286,9 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     <p class="${cap?"bad":""}">${capLine()}.${cap?" "+capMsg():""}</p>
   </div>
   ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
-  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px"><button class="btn ghost" data-act="pdf">Save CV as PDF</button> <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
+  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px">${sdOn()?`<button class="btn ghost" data-act="dlAtt" data-id="${c.id}">Save CV + school document</button>`:`<button class="btn ghost" data-act="pdf">Save CV as PDF</button>`} <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
   <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
-  <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
+  <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":sdOn()?"Attach both PDFs in Gmail, then press send there. Gmail can't take an attachment from a link.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
 </aside></div>`;}
 /* ============ Send tab (Dec 2026) ============
@@ -3297,6 +3347,7 @@ async function sqTick(){const q=S.sq;sqPill();
   else if(!gmLive()||/ran out/.test(err)){delete q.done[id];q.st="auth";}
   else if(/Couldn't reach Gmail/.test(err)){delete q.done[id];q.st="offline";}
   else if(capMsg()&&err===capMsg()){delete q.done[id];q.st="cap";}
+  else if(err===SDOC_MISS){delete q.done[id];q.st="pause";toast(err);}
   else if(/^Gmail didn't send it/.test(err)&&!/invalid|address|recipient/i.test(err)&&((q.rt=q.rt||{})[id]||0)<2){q.rt[id]=(q.rt[id]||0)+1;delete q.done[id];q.at=Date.now()+SQ_GAP;}
   else{q.done[id]={s:"fail",m:err,at:Date.now()};q.at=sqNextAt(q);}
   if(q.st==="run"&&!sqPend().length){q.st="done";q.end=Date.now();}
@@ -3311,7 +3362,7 @@ function sqPill(){let p=$("#sqPill");const on=sqOn()&&route()!=="send";
 /* ---- views ---- */
 const sdMono=c=>`<span class="sd-mono" style="color:${(FIELD[fieldOf(c)]||{}).c||"var(--ink)"}">${esc(mono(c.name))}</span>`;
 function sdPreview(){if(!SUI.pv)return "";const ids=SUI.pv==="all"?sdReady().filter(c=>!SUI.off[c.id]).map(c=>c.id):[SUI.pv];
-  const one=id=>{const c=co(id);if(!c)return "";const A=ensureDraft(c);return `<div class="sd-pvm"><div class="sd-pvh"><b>${esc(c.name)}</b><span class="note">To ${esc(A.to||"no address on file")} · ${esc(cvLabel(c))} attached</span></div><p class="sd-pvs"><b>Subject</b> ${esc(A.subject)}</p><div class="sd-pvb">${esc(A.body)}</div></div>`;};
+  const one=id=>{const c=co(id);if(!c)return "";const A=ensureDraft(c);return `<div class="sd-pvm"><div class="sd-pvh"><b>${esc(c.name)}</b><span class="note">To ${esc(A.to||"no address on file")} · Attached: ${attNote(c)}</span></div><p class="sd-pvs"><b>Subject</b> ${esc(A.subject)}</p><div class="sd-pvb">${esc(A.body)}</div></div>`;};
   return `<div class="sd-dim"><div class="sd-modal sd-wide" role="dialog" aria-label="Preview"><div style="display:flex;justify-content:space-between;align-items:center;gap:14px"><h2>${SUI.pv==="all"?`All ${ids.length} emails`:"Preview"}</h2><button class="btn ghost small" data-act="sdPvX">Close</button></div><div class="sd-pvl">${ids.map(one).join("")}</div></div></div>`;}
 function sdConfirm(n){if(!SUI.ask)return "";const all=SUI.tk.every(Boolean),T=["I've read the emails.","Every contact is one I found myself, on their website or a real listing.",`I'll keep this tab open until it's done. <span class="note">You can pause or stop at any time.</span>`];
   return `<div class="sd-dim"><div class="sd-modal" role="dialog" aria-label="Last check"><p class="lab">Last check</p><h2>Send ${n} email${n>1?"s":""} from ${(GD&&GD.email)||gdMeta().e?esc((GD&&GD.email)||gdMeta().e):"your Gmail"}?</h2>
@@ -3320,7 +3371,7 @@ function sdConfirm(n){if(!SUI.ask)return "";const all=SUI.tk.every(Boolean),T=["
 <div class="row" style="margin-top:18px;gap:12px"><button class="btn" style="flex:1" data-act="sdGo"${all?"":" disabled"}>Start sending</button><button class="btn ghost" data-act="sdNo">Not yet</button></div>
 <p class="note" style="margin-top:12px">${all?"":"Tick all three to start. "}Sent emails can't be taken back, but each one waits until its minute comes and you can skip it until then.</p></div></div>`;}
 function sdNeed(rows){if(!rows.length)return "";const sh=SUI.more?rows:rows.slice(0,6);
-  const act=([c,s])=>s.k==="to"?`<input class="in sd-in" placeholder="${isRes(c)?"Paste the scientist's email":"Add an address (optional)"}" value="${esc(app(c.id).to)}" data-bapp="${c.id}.to" data-rerender="1" aria-label="Email for ${esc(c.name)}">${!isRes(c)&&cvSt(c).approved&&app(c.id).mailOk?`<a class="btn ghost small" href="${esc(gmailURL(app(c.id)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:""}${inf(c)[1]?`<a class="link m" href="${esc(inf(c)[1])}" target="_blank" rel="noopener">Find on their site ↗</a>`:""}`
+  const act=([c,s])=>s.k==="to"?`<input class="in sd-in" placeholder="${isRes(c)?"Paste the scientist's email":"Add an address (optional)"}" value="${esc(app(c.id).to)}" data-bapp="${c.id}.to" data-rerender="1" aria-label="Email for ${esc(c.name)}">${!isRes(c)&&cvSt(c).approved&&app(c.id).mailOk?`<button class="link m" data-act="dlAtt" data-id="${c.id}">Save attachments</button><a class="btn ghost small" href="${esc(gmailURL(app(c.id)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:""}${inf(c)[1]?`<a class="link m" href="${esc(inf(c)[1])}" target="_blank" rel="noopener">Find on their site ↗</a>`:""}`
     :s.k==="cv"?`<button class="btn ghost small" data-act="bCv" data-ret="send" data-id="${c.id}">Review CV</button>`
     :s.k==="mail"?`<button class="btn ghost small" data-act="bEdit" data-ret="send" data-id="${c.id}">${/·/.test(s.m)?"Fix email":"Read and approve"}</button>`
     :`<a class="btn ghost small" href="${esc(c.link)}" target="_blank" rel="noopener">Open their page</a><button class="link m" data-act="bSent" data-id="${c.id}">I've applied</button>`;
@@ -3333,10 +3384,10 @@ function sdHub(){const L=S.list.map(co).filter(Boolean);
   const on=ok.filter(c=>!SUI.off[c.id]),left=sendLeft(),n=Math.min(on.length,left),cvA=L.filter(c=>cvSt(c).approved).length,mA=L.filter(c=>cvSt(c).approved&&app(c.id).mailOk&&!mailProblems(c).length).length;
   const pc=v=>Math.round(100*v/L.length),g=gmOn(),one=!g||SUI.tab==="one";
   const fun=`<div class="sd-fun">${[[L.length,"selected"],[cvA,"CV approved"],[mA,"email approved"],[ok.length,"ready to send"]].map(([v,t],i)=>`<div class="${i===3&&ok.length<L.length?"w":""}"><b>${v}</b><span>${t}</span><i style="width:${pc(v)}%"></i></div>`).join("")}</div>`;
-  const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${esc(cvLabel(c))}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
+  const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${attNote(c)}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<button class="link m" data-act="dlAtt" data-id="${c.id}" title="Save the files to attach in Gmail">Save attachments</button><a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
   const plan=`<div class="sd-panel"><div class="sd-card"><p class="lab">Your send plan</p><p class="sd-who"><i class="sd-dot ok"></i>${sdWho()}</p>
 <div class="sd-pace"><b>One email a minute</b><p>${n?`${n} email${n>1?"s":""} in about ${n} minute${n>1?"s":""}.`:""} Spacing them out looks like a person writing, so fewer land in spam.</p></div>
-<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
+<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size)+(sdOn()?" + school document":""):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
 <button class="btn sd-big" data-act="sdAsk"${n?"":" disabled"}>${n?"Review and start sending":!left?"No sends left today":ok.length?"Nothing ticked to send":"Nothing ready yet"}</button><p class="note" style="text-align:center;margin-top:10px">${on.length>left&&left?`Only ${left} can go today. The rest wait for tomorrow.`:"Nothing goes out until you confirm."}</p></div>
 <div class="sd-card"><div style="display:flex;justify-content:space-between"><span class="lab">Today's limit</span><span class="note">${sentToday()+n} of ${DAY_CAP}</span></div><div class="sd-meter"><i style="width:${Math.min(100,100*(sentToday()+n)/DAY_CAP)}%"></i></div><p class="note" style="margin-top:8px">Up to ${DAY_CAP} a day and ${TOTAL_CAP} in total, so your emails stay personal and out of spam. ${Math.max(0,TOTAL_CAP-S.log.length-n)} left in total after these.</p></div></div>`;
   return `<div class="sd-top"><div><h1>${L.length} selected. ${ok.length?`${ok.length} ready to go.`:"None ready yet."}</h1><p class="sub">${one?(g?"Send each one on its own: press Send now, or open it in Gmail, attach the CV and send it there, then tick it off.":"Send each one yourself: open it in Gmail, attach the CV and press send there, then tick it off here."):need.length?`Check the list, fix the ${need.length===1?"one":numw(need.length).toLowerCase()} that need${need.length===1?"s":""} you, then send them all in one go.`:"Check the list, then send them all in one go."} Each email still goes to one organisation, from your own Gmail, with the right CV attached.</p></div>
@@ -3406,7 +3457,7 @@ const gmMid=()=>`<if.${Date.now().toString(36)}.${uid()}${uid()}@${(location.hos
 function gmRaw(o){const bd="if"+uid()+uid(),h=[`To: ${o.to}`,`Subject: ${mHdr(o.subject.replace(/[\r\n]+/g," "))}`,`Message-ID: ${o.msgId}`];
   if(o.reply)h.push(`In-Reply-To: ${o.reply}`,`References: ${o.reply}`);
   const parts=[`--${bd}`,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",wrap76(b64u(o.body))];
-  if(o.pdf)parts.push(`--${bd}`,`Content-Type: application/pdf; name="${o.fn}"`,`Content-Disposition: attachment; filename="${o.fn}"`,"Content-Transfer-Encoding: base64","",wrap76(o.pdf));
+  (o.att||(o.pdf?[{pdf:o.pdf,fn:o.fn}]:[])).filter(a=>a&&a.pdf).forEach(a=>parts.push(`--${bd}`,`Content-Type: application/pdf; name="${a.fn}"`,`Content-Disposition: attachment; filename="${a.fn}"`,"Content-Transfer-Encoding: base64","",wrap76(a.pdf)));
   return [...h,"MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${bd}"`,"",...parts,`--${bd}--`,""].join("\r\n");}
 /* Posts it (into threadId when given). Returns {id, threadId} or {err}. */
 async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};if(threadId)body.threadId=threadId;
@@ -3414,15 +3465,18 @@ async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-")
   if(r.status===401){GM.tok="";return {err:"Your Gmail connection ran out. Press Send again to reconnect."};}
   if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return {err:"Gmail didn't send it"+(m?": "+m:".")};}
   try{const j=await r.json();return {id:j.id||"",threadId:j.threadId||""};}catch(_){return {id:"",threadId:""};}}
-const gmFn=()=>((P().name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,"");
+/* the CV file is named after its CV type, e.g. Aisha-Tan-Startup-CV-tech-software.pdf */
+const gmFn=c=>(((P().name||"My").trim()+(c?" "+cvLabel(c):" CV")).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf");
 /* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message.
    The tracker row keeps Gmail's message and conversation ids (gid, tid) and our Message-ID (mid) for follow-ups. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
-  if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
+  if(!cvSt(c).approved)return `Approve the ${cvLabel(c)} first.`;if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
   if(!okAddr(to))return "That contact doesn't look like an email address.";if(capMsg())return capMsg();
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
+  /* the CV is cvPDF(c): the saved CV for this organisation's own CV type (cvKey), so each email carries the CV made for it */
   let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
-  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:A.subject,body:A.body,pdf,fn:gmFn(),msgId:mid}));if(r.err)return r.err;
+  const sd=await sdB64();if(sd===null)return SDOC_MISS;
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:A.subject,body:A.body,att:[{pdf,fn:gmFn(c)},sd&&{pdf:sd,fn:sdFn()}],msgId:mid}));if(r.err)return r.err;
   S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:cvLabel(c),status:"Waiting",to,toName:A.toName,via:"gmail",subj:A.subject,gid:r.id,tid:r.threadId,mid});S.list=S.list.filter(i=>i!==c.id);if(S.sel===c.id)S.sel="";save();return "";}
 /* Sends follow-up number fuNext(l).k as a reply in the same Gmail conversation. The first one re-attaches the saved CV
    when the organisation is still listed. With the reply check on, it looks at the conversation first and stops if they
@@ -3431,9 +3485,9 @@ async function gmFollow(l){const nx=fuNext(l);if(!nx)return "No follow-up is due
   if(!okAddr(to))return "This row has no email address to follow up with.";
   if(gmRLive()){await gmCheckOne(l);if(!fuNext(l))return l.bounce?"That email didn't arrive, so no follow-up was sent. Check the address.":"They've replied, so no follow-up was sent. Have a look in Gmail.";}
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
-  let pdf="";const c=co(l.id);if(!nx.k&&c){try{pdf=await blob64(await cvPDF(c));}catch(_){pdf="";}}
-  const body=!nx.k&&!pdf?followUp(l,0).replace(" I have attached my CV again in case it is useful.",""):followUp(l,nx.k);
-  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:fuSubj(l),body,pdf,fn:gmFn(),msgId:mid,reply:l.mid}),l.tid);if(r.err)return r.err;
+  let pdf="",sd="";const c=co(l.id);if(!nx.k&&c){try{pdf=await blob64(await cvPDF(c));}catch(_){pdf="";}if(pdf){sd=await sdB64();if(sd===null)return SDOC_MISS;}}
+  const body=!nx.k&&!pdf?followUp(l,0).replace(/ I have attached my CV[^.]* again in case [^.]*\./,""):followUp(l,nx.k);
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:fuSubj(l),body,att:[pdf&&{pdf,fn:gmFn(c)},sd&&{pdf:sd,fn:sdFn()}],msgId:mid,reply:l.mid}),l.tid);if(r.err)return r.err;
   (l.fu=l.fu||[]).push({at:new Date().toISOString(),via:"gmail",gid:r.id,mid});if(r.threadId&&!l.tid)l.tid=r.threadId;save();return "";}
 /* ---- Optional reply check (GMAIL_READ). Off by default: gmail.metadata is a restricted Google scope, so turn it on only
    once the Google project is verified for it, or for listed test users. It asks separately, only when the student presses
@@ -3484,7 +3538,7 @@ const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailO
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
 const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;if(!cvSt(c).obj)genObj(c);return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button><button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
-const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
+const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${attNote(c)}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}${viaForm(c)?"":`<button class="link m" data-act="dlAtt" data-id="${c.id}">Save attachments</button>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
 return `<p style="margin-bottom:14px"><a class="link" href="#mix">← Change my selection</a></p><h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
 <h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
 <h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
@@ -3630,6 +3684,8 @@ document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))retur
 document.addEventListener("input",e=>{const t=e.target;if(t.type==="color"&&t.dataset&&t.dataset.lk){const c=co(S.sel);if(!c||route()!=="cv")return;lkT(c)[t.dataset.lk]=t.value;cvRepaint(c);}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.sdtk!=null){SUI.tk[+t.dataset.sdtk]=t.checked?1:0;render();return;}if(t.dataset&&t.dataset.sdsel){if(t.checked)delete SUI.off[t.dataset.sdsel];else SUI.off[t.dataset.sdsel]=1;render();return;}if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
+  if(t.id==="sdocFile"){const f=t.files[0];t.value="";sdAdd(f);return;}
+  if(t.id==="sdocLab"&&P().sdoc){P().sdoc.label=t.value.trim();save();render();return;}
   else if(t.id==="ownFile"){const f=t.files[0];t.value="";if(f&&MLUI.own)fileText(f).then(x=>{MLUI.own.paste=String(x||"").trim();render();if(!MLUI.own.paste)toast("No text found in that file.");}).catch(()=>toast("Couldn't read that file. Try pasting the text."));}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
@@ -3719,6 +3775,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
     case "rvDone":S.ob.done=true;S.ob.path="";S.open="";save();render();window.scrollTo(0,0);return;
     case "rvOpen":S.ob.done=true;S.ob.path="";S.open=d.s;if(d.add&&LISTS.includes(d.s))P()[d.s].push({id:uid(),title:"",detail:""});save();render();window.scrollTo(0,0);if(d.draft&&!S.stDraft)sdAuto();secFocus(d.add);return;
+    case "sdView":{const w=window.open("","_blank");const b2=await fdGet("sdoc");if(!b2){if(w)w.close();FD.has=false;render();return;}const u=URL.createObjectURL(b2);if(w)w.location.href=u;else saveBlob(b2,sdFn());setTimeout(()=>URL.revokeObjectURL(u),120000);return;}
+    case "sdDel":{await fdDel("sdoc");P().sdoc=null;FD.has=false;FD.msg="";save();toast("School document removed");render();return;}
+    case "sdLabel":{if(P().sdoc){P().sdoc.label=d.v===SDOC_L[0]?"":d.v;}break;}
+    case "dlAtt":{const x=co(d.id);if(x)await dlAtt(x);return;}
     case "secOpen":{const same=S.open===d.s;S.open=same&&!d.add?"":d.s;if(d.add&&LISTS.includes(d.s)&&!P()[d.s].some(e=>!e.title.trim()&&!e.detail.trim()))P()[d.s].push({id:uid(),title:"",detail:""});save();render();if(!same||d.add){const r=document.querySelector(".gr .r.o");if(r&&r.getBoundingClientRect().top<0)r.scrollIntoView({block:"start"});secFocus(d.add);}return;}
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser${gdLive()?" and from your Google Drive":""}.${!gdLive()&&gdMeta().e?` Your Google Drive copy stays unless you <button class="link" data-act="gdIn">sign in</button> first.`:""} <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
@@ -3755,7 +3815,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
-    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");localStorage.removeItem("if_sq");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":await gdWipe();await fdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");localStorage.removeItem("if_sq");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
