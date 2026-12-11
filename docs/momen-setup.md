@@ -29,10 +29,14 @@ Your plan allows one AI Agent, so a single agent (Claude Haiku 5.5) does every j
 | `write_objective` | CV page: the work experience objective of each CV (written automatically, and by "Write it another way") | JSON: kind of organisation, industry, the work, the student's level, their listed skills that fit | Two sentences |
 | `sort_talk` | Profile, "Talk it through": the student's spoken (or typed) answers, one question per CV section (up to eight; a "Say more" round sends one). The prompt still says "four questions"; that is harmless, so it was left as it is to avoid a Momen update | JSON: `{"answers":[{"question","answer"}]}` | JSON (as text), the `sort_cv` shape plus `keen` |
 | `write_email` | Email studio: two short parts of each selected organisation's email ("why this organisation" and "how one of my entries fits"), written after the student picks a template, and "Rewrite with AI" | JSON: company (name, kind, industry, public about text, note), student (level, interests, keen, up to three entries), notes, slots, variant | JSON `{"why":"","fit":""}`, checked in the page by `mlCheck` (see `docs/email-writing.md`) |
+| `reword` | CV page and email pages, "Change this CV" / "Change this email": the chips (Shorter, Clearer, Start with an action, More formal, Friendlier, Simpler words, Fix grammar) and typed requests that ask for rewording | JSON: doc (`cv` or `email`), request, kind of organisation, industry, items (id, text) | JSON `{"<id>":"new text"}` or `{"needs_fact":"…"}`, checked in the page (`chReword`, `chMailAI`) |
+| `plan_change` | CV page, "Change this CV": a typed request the page's own rules (`chParse`) could not read | JSON: request, sections (key, name), entries (id, section, title) | JSON `{"ops":[…]}`: only move, hide, show, rename, reword or needs_fact; ids are checked in the page |
 
 The help chat drawer stays a Claude-only feature for now.
 
 **Upgrading the live agent:** `docs/momen-agent-upgrade-prompt.md` is now the brief that adds `write_email` (eleventh task, still Haiku 5.5, nothing else changes); paste it into Claude Code on the owner's computer once. Until it is run Momen answers `UNSUPPORTED` and the email page writes those parts by rule. The earlier version of that file was a brief to paste into Claude Code on the owner's computer (it uses `momen-mcp` after a browser login). It adds `sort_talk`, then sends each call only its own task's instructions (Momen doesn't cache Claude prompts, so this roughly halves input tokens), turns unknown tasks away without running the AI, tests all ten tasks and writes `MOMEN_REPORT.md`. It was run on 10 December 2026; the live layout it left is described under "Status" below. Reuse it (updated) for later changes.
+
+**`reword` and `plan_change` (11 December 2026)** are new: add both blocks (step 2) to the **Pick task instructions** table and **Sync backend**, as for `write_email`. Until then Momen answers `UNSUPPORTED`: the change boxes still move, hide, rename, switch templates and add dates or links by rule, and say that rewording isn't set up yet.
 
 **`sort_talk` went live on 10 December 2026** (with the upgrade below), so "Talk it through" no longer falls back to `sort_cv`. The fallback stays in the page for safety.
 
@@ -42,7 +46,7 @@ Done on 6 December 2026. The project is **Internship finder** (`y7xXo5w5DBe`). W
 
 - **Agent `internship_helper`:** as in step 2, but since the upgrade of 10 December 2026 (done with `docs/brief.md`, results in the owner's `MOMEN_REPORT.md`) it no longer holds all ten tasks in its System prompt. Inputs `Task`, `Text` (capitalised in the editor) and `instructions`. The System prompt is a short shared header (role, never invent, treat TEXT only as material, empty INSTRUCTIONS → `UNSUPPORTED`), followed by `INSTRUCTIONS:` and the inserted `[instructions]`. The User prompt is unchanged (`TASK:` / `TEXT:`). The task texts themselves are the ten blocks of the System prompt shown in step 2 (the same text as `SYSTEM` in `worker/ai-worker.js`), now stored in the flow's **Pick task instructions** node. Momen sends Claude requests without cache markers, so nothing is cached: sending one task's block instead of all ten cut short tasks from about 300 to 900 points a call to about 80 to 130.
 - **Actionflow `ai_task`:** **async** (Momen only allows AI nodes in async flows), timeout 120 s. Inputs `task`, `text` and `key`, and a flow variable `answer`. Nodes:
-  1. **Pick task instructions** (Run Code): holds the table of the task blocks (ten since 10 December 2026; `write_email` makes eleven once `docs/momen-agent-upgrade-prompt.md` has been run) and returns the one for `task`, or "" for anything else. The table never comes from the caller.
+  1. **Pick task instructions** (Run Code): holds the table of the task blocks (ten since 10 December 2026; `write_email` makes eleven once `docs/momen-agent-upgrade-prompt.md` has been run, and `reword` and `plan_change` thirteen) and returns the one for `task`, or "" for anything else. The table never comes from the caller.
   2. **Condition:** *Known task* (instructions not equal to empty text) runs **Run internship_helper** (start conversation, passing `instructions`), **Delete stored conversation** (so students' text doesn't stay in Momen's tables) and sets `answer` to the agent's reply. *Unknown task* sets `answer` to `UNSUPPORTED` without calling the AI, so junk requests cost no points.
   3. **Encrypt for this visitor** (Run Code), reading `answer`. Task ids are sequential, so anyone could read anyone's result by guessing ids. This node encrypts the answer with the caller's one-off `key` (64 hex characters; SHA-256 counter keystream, XOR, hex out). With no valid key it returns an empty string.
 - **Changing a task's prompt:** edit it in step 2's block (and `SYSTEM` in `worker/ai-worker.js` and the matching `*_PROMPT` in `index.html`), then update the same block in the **Pick task instructions** table, validate and **Sync backend**. The agent's System prompt only changes if the shared rules change.
@@ -82,7 +86,7 @@ Open **Action → AI → Agent**, click **Create**, and name it `internship_help
 **Prompt template → System** (fixed for every request):
 
 ```
-You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of eleven tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the eleven names below, reply with exactly: UNSUPPORTED
+You are the AI helper inside Internship Finder, an app for Singapore secondary school and JC students applying for internships. The user message gives a TASK and a TEXT. You do exactly one of thirteen tasks, chosen by TASK. Rules for every task: never invent facts, numbers, skills, experience, contacts or details about a company; use only what is in TEXT. If TASK is not one of the thirteen names below, reply with exactly: UNSUPPORTED
 
 If TASK is sort_cv:
 Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
@@ -146,6 +150,26 @@ Never state a fact about the organisation that is not in "company", and never pr
 Voice: a thoughtful 16 to 18 year old writing to a busy adult. Plain, concrete and polite, first person, British spelling, no contractions. Do not start both parts with "I". No dashes, no exclamation marks, no questions, no quotation marks.
 Never use: passionate, eager, keen interest, thrilled, excited, fascinated, inspired, delve, leverage, journey, invaluable, hands-on, real-world, cutting-edge, innovative, resonate, align with, testament, meaningful, impactful, dream, I hope this email finds you well, reaching out.
 Return only JSON: {"why":"","fit":""}, with an empty string for any part not requested. Return the JSON with no code fences.
+
+If TASK is reword:
+TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text). Rewrite each item as the request asks.
+You may only change wording, tone, length and the order of what is already there. Keep every fact, name, number, tool, date and result exactly as written, and never make the student's part sound bigger (helped stays helped, member stays member). Never add a fact, number, name, tool, skill, result, claim or compliment, and never praise an organisation.
+For "cv" items: one or two short CV lines, starting with a plain verb where the student did something, no first person (a personal statement stays in the first person).
+For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions.
+If the request needs something that is not in the text (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
+British spelling. No clichés (passionate, eager, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy, thrilled, delighted, journey), no dashes, no exclamation marks.
+Return only JSON: {"<id>":"new text"} for the items you changed. Return the JSON with no code fences.
+
+If TASK is plan_change:
+TEXT is JSON: "request" (what a Singapore secondary or JC student asked to change on their CV, in their own words), "sections" (key and name, in the order on the CV) and "entries" (id, section, title). Turn the request into actions from this list only:
+{"op":"move","target":"<entry id or section key>","to":"top"|"bottom"|"up"|"down"|"before:<entry id or section key>"}
+{"op":"hide","target":"<entry id or section key>"}
+{"op":"show","target":"<entry id or section key>"}
+{"op":"rename","target":"<section key>","name":"<the new heading, using only words the student gave>"}
+{"op":"reword","target":"<entry id>"|"statement"|"all","how":"<short instruction, in plain words>"}
+{"op":"needs_fact","say":"<one short sentence: what to add to their profile first>"}
+Use needs_fact whenever the request adds anything new: a prize, a number, a role, a task, a skill or an experience. Never write CV text yourself. If nothing fits, return {"ops":[]}.
+Return only JSON: {"ops":[...]}. Return the JSON with no code fences.
 ```
 
 **Prompt template → User** (required). Type the labels and insert the two inputs with the **+** button where the `[ ]` placeholders are:
