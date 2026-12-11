@@ -63,6 +63,10 @@ Then open http://localhost:8000. You can also just open `index.html` in a browse
 
 An internet connection is needed for the Google Fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs.
 
+### Live site and custom domain
+
+The site is served by GitHub Pages from `main` at **https://intern-net.xyz** (the `CNAME` file holds the domain). DNS is set at gen.xyz (default nameservers, then Manage DNS): four `A` records for the bare domain (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `CNAME` for `www` to `tahabaliwala-create.github.io`. Turn on **Enforce HTTPS** in Settings → Pages once GitHub has issued the certificate. If the domain changes, add the new address to the Google OAuth client's Authorised JavaScript origins (`docs/gmail-setup.md`) and, if the AI Worker is used, to its `ORIGINS`.
+
 ## How it works
 
 The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, `#email`, `#send`, `#tracker`):

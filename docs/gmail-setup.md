@@ -44,7 +44,7 @@ Set `GMAIL_READ=true` in `index.html` to show **Check Gmail for replies** on the
    - **Branding**: app name, support email, developer contact.
    - **Audience**: user type **External**, publishing status **Testing**. Under **Test users**, add each Gmail address that should be able to send (up to 100).
    - **Data access**: add the scope `https://www.googleapis.com/auth/gmail.send`.
-4. **Clients → Create client**: type **Web application**. Under **Authorised JavaScript origins** add the address the site is served from (for example `https://<your-site>` and `http://localhost:8000` for testing). No redirect URI is needed.
+4. **Clients → Create client**: type **Web application**. Under **Authorised JavaScript origins** add the address the site is served from (the live site is `https://intern-net.xyz`: add it, `https://www.intern-net.xyz` and `https://tahabaliwala-create.github.io`, plus `http://localhost:8000` for testing). No redirect URI is needed.
 5. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) into `GMAIL_CLIENT_ID` near the top of the Gmail section in `index.html`. A client ID is public by design and safe to commit. There is **no client secret** in this flow: never put one in the repo.
 
 ## Before opening it to everyone
