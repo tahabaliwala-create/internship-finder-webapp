@@ -805,6 +805,7 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
 .cvside .tabs2{margin-bottom:14px}
 .ch .ch-tg{margin-top:10px;width:100%}.ch-in{display:flex;gap:8px;margin-top:12px;align-items:center}.ch-in .in{flex:1;min-width:0}.ch-msg{margin-top:10px;font-size:14px;line-height:1.45}.ch-msg.bad{color:var(--warn)}
 .chm{margin-top:20px}.chm.card{padding:16px 18px}.chm h3{font:500 15px var(--sans);letter-spacing:0}.ch-ent{display:flex;align-items:center;gap:8px;margin-top:10px}.ch-ent .in{flex:1;min-width:0}
+.ch-scope{margin:10px 0 4px;display:grid;gap:8px}.ch-scope .tones{flex-wrap:wrap}.ch-inc{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}.ch-pk{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--s3)}.ch-pk label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}.ch-pk .lab{margin:8px 0 2px}.ch-pk small{color:var(--quiet)}.ch-fail{margin-top:8px;font-size:13px;color:var(--mute)}.ch-fail ul{margin:6px 0 0 18px}.ms-chg{margin:8px 0 0}
 .ch-pv{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}.ch-pv .ms-body{max-height:360px;overflow:auto;white-space:pre-wrap;margin-top:6px}.ch-pv .row{margin-top:10px;gap:12px;align-items:center}
 .rc{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin-bottom:12px}
 .rc h3{font:500 15px var(--sans);letter-spacing:0;display:flex;align-items:center;gap:8px}
@@ -2809,12 +2810,12 @@ function needSel(what){const n=S.list.length;return n?`<h1>Open one of your ${n}
    every other AI text (newFacts, slopNew, strayNumbers, stock phrases, length), and offered as old/new to Use or Skip.
    A request that needs a new fact ("add that I won gold") is never put on the CV: the student is sent to their profile.
    CH is page-only: nothing here is saved except the changes the student keeps. */
-const CH={tg:"",txt:"",msg:"",ok:0,busy:0,undo:[],mtxt:"",mmsg:"",mok:0,mbusy:0,mprev:null,mlast:null,mall:""};
-const REWORD_PROMPT=`TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text). Rewrite each item as the request asks.
+const CH={tg:"",txt:"",msg:"",ok:0,busy:0,undo:[],mtxt:"",mmsg:"",mok:0,mbusy:0,mprev:null,mlast:null,mall:"",scope:"one",pick:[],incOk:false,mpick:null,mask:null,mfail:[],mstop:0};
+const REWORD_PROMPT=`TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text); for "email" also "profile_entries" (the student's own CV entries, title and detail). Rewrite each item as the request asks.
 You may only change wording, tone, length and the order of what is already there. Keep every fact, name, number, tool, date and result exactly as written, and never make the student's part sound bigger (helped stays helped, member stays member). Never add a fact, number, name, tool, skill, result, claim or compliment, and never praise an organisation.
 For "cv" items: one or two short CV lines, starting with a plain verb where the student did something, no first person (a personal statement stays in the first person).
-For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions.
-If the request needs something that is not in the text (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
+For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions. The facts in profile_entries are the student's own: when the request asks the email to talk about one of them, you may use it, worded as in the entry.
+If the request needs something that is not in the text or in profile_entries (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
 British spelling. No clichés (passionate, eager, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy, thrilled, delighted, journey), no dashes, no exclamation marks.
 Return only JSON: {"<id>":"new text"} for the items you changed. Return the JSON with no code fences.`;
 const PLAN_PROMPT=`TEXT is JSON: "request" (what a Singapore secondary or JC student asked to change on their CV, in their own words), "sections" (key and name, in the order on the CV) and "entries" (id, section, title). Turn the request into actions from this list only:
@@ -2835,12 +2836,36 @@ const SECRE={soft:/\bsoft skills?\b/i,skills:/\bskills?\b/i,languages:/\blanguag
 const chEnts=()=>{const p=P();return LISTS.flatMap(k=>p[k].filter(e=>e.title.trim()).map(e=>({id:e.id,k,title:e.title,detail:e.detail||""})));};
 const chSecOf=id=>LISTS.find(k=>P()[k].some(e=>e.id===id));
 const chTitle=id=>{const e=chEnts().find(x=>x.id===id);return e?e.title:SECL[id]||id;};
-/* the entry a piece of text names: most title words in it (two, or half the title) */
-function chFind(text){const tw=new Set(toks(text));let best=null,bs=0;for(const e of chEnts()){const w=[...new Set(toks(e.title))];if(!w.length)continue;const h=w.filter(x=>tw.has(x)).length,s=h+h/w.length;if(h&&(h>=2||h/w.length>=.5)&&s>bs){bs=s;best=e;}}return best;}
+/* Which of the student's entries a request names (Dec 2026). Lenient on purpose: "DeepLearning AI course" finds
+   "Machine Learning Specialisation, DeepLearning.AI". camelCase and dots are split, words joined or apart match
+   ("deep learning" = "deeplearning"), short known words count (AI, ML, UX), the start of a long word matches ("robot" →
+   "robotics"), and a word found in few entries counts more. Titles count fully, details half. Returns {one} when one entry
+   clearly wins, else {cands} (up to 3 close ones) for "Which one did you mean?", else {}. */
+const CH_SHORT=new Set(["ai","ml","ux","ui","3d","vr","ar","it","iot","pr","hr","cs"]);
+const CH_FILL=new Set("talk talking talks about mention mentioning focus focusing use using replace replacing swap switch change instead rather email emails letter part bit sentence line paragraph want would like please make write say based thing stuff one entry entries project projects experience work my me the that this those them it its can could should not".split(" ").concat(Object.keys(SECRE)));
+const chNorm=t=>String(t||"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1 $2").replace(/[._/\\()\[\]:;,–—-]/g," ").toLowerCase();
+const chW=t=>(chNorm(t).match(/[a-z0-9+#]+/g)||[]).filter(w=>(w.length>2||CH_SHORT.has(w))&&!STOP.has(w)).map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w);
+const chJoin=w=>{const o=[...w];for(let i=0;i+1<w.length;i++)o.push(w[i]+w[i+1]);return o;};
+function chMatch(text,not){const q=[...new Set(chJoin(chW(text)))].filter(w=>!CH_FILL.has(w));const E=chEnts();if(!q.length||!E.length)return {};
+  const W=E.map(e=>({e,t:new Set(chJoin(chW(e.title))),d:new Set(chJoin(chW(e.detail)))})),df=w=>W.filter(x=>x.t.has(w)||x.d.has(w)).length||1,N=E.length;
+  const hit=(set,w)=>{if(set.has(w))return 1;if(w.length>=4)for(const x of set)if(x.length>=4&&(x.startsWith(w)||w.startsWith(x)))return .7;return 0;};
+  const sc=W.filter(x=>x.e.id!==not).map(x=>{let s=0;for(const w of q){const h=Math.max(hit(x.t,w),hit(x.d,w)*.5);if(h)s+=h*(1+Math.log(N/df(w)));}return {e:x.e,s};}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  if(!sc.length)return {};const [a,b]=sc;if(a.s>=1&&(!b||a.s>=1.4*b.s))return {one:a.e};if(a.s>=.6)return {cands:sc.filter(x=>x.s>=.5*a.s).slice(0,3).map(x=>x.e)};return {};}
+function chFind(text){return chMatch(text).one||null;}
+/* "replace A with B", "talk about B instead of A", "instead of A, talk about B", "use B not A": B is the entry wanted, A the one to drop */
+function chSplit(text){const t=String(text);let m;
+  if(m=t.match(/^(.*?)\binstead of\b(.*?),(.*)$/i))return {to:m[3],from:m[2]};
+  if(m=t.match(/^(.*?)\b(?:instead of|rather than|not)\b(.*)$/i))return {to:m[1],from:m[2]};
+  if(m=t.match(/\b(?:replace|swap|switch|change)\b(.*?)\b(?:with|for|to|so (?:it|that it))\b(.*)$/i))return {to:m[2],from:m[1]};
+  return {to:t,from:""};}
+const CH_ENTW=/\b(mention|talk(?:ing)? about|focus(?:ing)? on|use|using|replace|swap|switch|instead|rather|about)\b/i;
+/* an email request that names an entry: {k:"ent",arg} for a clear one, {pick:[...]} for close ones */
+function chEntReq(text){if(!CH_ENTW.test(text))return null;const sp=chSplit(text),old=sp.from?chMatch(sp.from).one:null,m=chMatch(sp.to,old&&old.id);
+  if(m.one)return {k:"ent",arg:m.one.id};if(m.cands)return {pick:m.cands.map(e=>e.id)};return null;}
 const chSec=text=>{const sk=Object.keys(SECRE).find(k=>SECRE[k].test(text));return sk||"";};
 const chSkill=text=>{const lc=text.toLowerCase();return (P().skills||"").split(/\s*,\s*/).filter(Boolean).filter(s=>new RegExp("(^|[^a-z0-9+#])"+reEsc(s.toLowerCase())+"($|[^a-z0-9+#])").test(lc));};
 /* a request that would add a fact: "add / mention / say" with a number or a claim word that isn't in the profile */
-function chNewFact(text){if(!/\b(add|mention|say|include|put in|write|claim|state)\b/i.test(text))return "";const pt=profileText(),dates=String(P().dates||"");
+function chNewFact(text){if(!/\b(add|mention|say|include|put in|write|claim|state)\b/i.test(text))return "";const p0=P(),pt=profileText()+" "+[p0.linkedin,p0.github,p0.site,p0.email].join(" ").toLowerCase(),dates=String(P().dates||"");
   const nums=(text.match(/\d[\d,.]*/g)||[]).filter(n=>!pt.includes(n)&&!dates.includes(n)),cl=(text.match(CLAIM)||[]).filter(w=>!pt.includes(w.toLowerCase()));
   return nums.length||cl.length?"That would add something that isn't in your profile yet ("+[...nums,...cl].join(", ")+"). Add it to the right entry in your profile first, only if it's true, and it will show on every CV.":"";}
 /* ---- CV ---- */
@@ -2929,8 +2954,8 @@ function chCvBox(c){if(CH.for!==cvKey(c)){CH.for=cvKey(c);CH.tg="";CH.msg="";CH.
   ${CH.msg?`<p class="ch-msg${CH.ok?"":" bad"}">${esc(CH.msg)}${/profile/.test(CH.msg)&&!CH.ok?` <a href="#profile">Open my profile</a>`:""}</p>`:""}${last?`<p class="ch-msg"><button class="link" data-act="chUndo">Undo “${esc(CH.undo[CH.undo.length-1].msg.slice(0,40))}”</button></p>`:""}
   <p class="note" style="margin-top:8px">Order and names apply to this CV only. To change a fact, change it in <a href="#profile">your profile</a>.</p></div>`;}
 /* ---- Email ---- */
-function chMSnap(ids,msg){CH.undo.push({mail:1,items:ids.map(id=>{const A=app(id);return {id,s:JSON.stringify({body:A.body,subject:A.subject,edited:A.edited,tpl:A.tpl,tone:A.tone,mailOk:A.mailOk,toName:A.toName,fitId:A.fitId||"",subj:A.subj||""})};}),msg});if(CH.undo.length>20)CH.undo.shift();}
-function chUndo(){const u=CH.undo.pop();if(!u)return;if(u.mail){u.items.forEach(x=>Object.assign(app(x.id),JSON.parse(x.s)));CH.mmsg="Undone.";CH.mok=1;CH.mprev=null;return;}
+function chMSnap(ids,msg){CH.undo.push({mail:1,items:ids.map(id=>{const A=app(id);return {id,s:JSON.stringify({body:A.body,subject:A.subject,edited:A.edited,tpl:A.tpl,tone:A.tone,mailOk:A.mailOk,toName:A.toName,fitId:A.fitId||"",subj:A.subj||"",chg:A.chg||null})};}),msg});if(CH.undo.length>20)CH.undo.shift();}
+function chUndo(){const u=CH.undo.pop();if(!u)return;if(u.mail){u.items.forEach(x=>{const A=app(x.id);Object.assign(A,JSON.parse(x.s));if(!A.chg)delete A.chg;});CH.mmsg="Undone.";CH.mok=1;CH.mprev=null;return;}
   const K=S.cvs[u.cv];if(!K)return;const s=JSON.parse(u.s);K.ord=s.ord;K.drop=s.drop;K.keep=s.keep;if(s.look)K.look=s.look;else delete K.look;S.look=s.glook;K.approved=false;CH.msg="Undone.";CH.ok=1;}
 /* a sentence placed before the "My CV is attached" paragraph (or the thanks line) */
 function chInsert(body,s){const P2=body.split(/\n\s*\n/),i=P2.findIndex(x=>/\b(cv|resume) is attached|attached my (cv|resume)|my cv is attached/i.test(x)),j=i>=0?i:P2.findIndex(x=>/^(thank|thanks)/i.test(x.trim()));if(j<0)return body+"\n\n"+s;P2.splice(j,0,s);return P2.join("\n\n");}
@@ -2945,14 +2970,14 @@ function chMail1(c,k,arg){const A=ensureDraft(c),p=P(),ed=A.edited,res=isRes(c);
   if(k==="dates"){const d=(p.dates||"").trim().replace(/\.$/,"");if(!d)return "Add your internship dates in your profile first (About you), and they go into every email.";if(A.body.includes(d))return "Your dates are already in it.";A.body=chInsert(A.body,`I am available ${/^(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(d)?"from":"during"} ${d}.`);A.edited=true;A.mailOk=false;return "Added your dates.";}
   if(k==="links"){const l=(p.site||p.github||p.linkedin||"").trim();if(!l)return "Add your LinkedIn, GitHub or website in your profile first.";if(A.body.includes(shortUrl(l))&&A.body.split(shortUrl(l)).length>2)return "Your link is already in it.";A.body=chInsert(A.body,`${p.site||p.github?"You can see examples of my work at":"My LinkedIn profile is at"} ${shortUrl(l)}.`);A.edited=true;A.mailOk=false;return "Added a line with your link.";}
   if(k==="subj"){const x=mctx(c),n=((A.subjN||0)+1)%SUBJ_V.length;A.subjN=n;A.subj=SUBJ_V[n](c,x);if(A.subj)A.subject=A.subj;else{A.subject=draft(c).subject;}A.mailOk=false;return "Subject: “"+A.subject+"”";}
-  if(k==="ent"){const e=chEnts().find(x=>x.id===arg);if(!e)return "";A.fitId=e.id;if(ed){A.edited=false;}A.mailOk=false;return `It now talks about ${e.title}`+(ed?". Your hand edits were replaced (Undo brings them back).":".");}
+  if(k==="ent"){const e=chEnts().find(x=>x.id===arg);if(!e)return "";if(res)return "Research organisations always get the scientist email, which doesn't name an entry.";if(!tplSlots(c).fit)return "This template has no line about one of your entries, so there's nothing to swap. Switch template, or say how to change it.";if(A.fitId===e.id&&!ed)return "It already talks about "+e.title+".";A.fitId=e.id;if(ed){A.edited=false;}A.mailOk=false;return `It now talks about ${e.title}`+(ed?". Your hand edits were replaced (Undo brings them back).":".");}
   if(k==="to"){A.toName=arg;A.mailOk=false;if(ed)A.body=A.body.replace(/^[^\n]*/,`${A.tone==="friendly"?"Hi":"Dear"} ${arg},`);return `It now starts “${A.tone==="friendly"?"Hi":"Dear"} ${arg},”.`;}
   return "";}
 /* AI rewording of one whole email, checked: same greeting and signature, no new facts, numbers or stock phrases */
 async function chMailAI(c,how){const A=ensureDraft(c),p=P(),req=HOW[how]||how.slice(0,160),from=A.body;
-  const j=pJSON(await aiRun("reword",REWORD_PROMPT,{doc:"email",request:req,kind_of_organisation:TYPE[c.type],industry:indL(c.ind),items:[{id:"email",text:from}]}));
+  const j=pJSON(await aiRun("reword",REWORD_PROMPT,{doc:"email",request:req,kind_of_organisation:TYPE[c.type],industry:indL(c.ind),items:[{id:"email",text:from}],profile_entries:chEnts().map(e=>({title:e.title,detail:e.detail.slice(0,300)}))}));
   if(!j||typeof j!=="object")return {err:NO_TASK.reword?"AI rewording isn't set up yet. The buttons that switch templates still work.":"AI couldn't do that right now. Try again in a minute."};
-  if(typeof j.needs_fact==="string")return {err:j.needs_fact+" Add it in your profile, only if it's true."};
+  if(typeof j.needs_fact==="string")return {fact:j.needs_fact,err:j.needs_fact+" Add it in your profile, only if it's true."};
   let to=typeof j.email==="string"?j.email.replace(/\r/g,"").replace(/[ \t]+$/gm,"").trim():"";if(!to||to===from)return {err:"AI didn't change anything. Try saying it another way."};
   const g=s=>s.split("\n")[0].replace(/^(dear|hi|hello)\s+/i,"").trim(),src=from+" "+profileText()+" "+(about(c)||"")+" "+c.name+" "+[p.name,p.school,p.level,p.dates,p.email,p.phone].join(" ")+" Dear Hi Hello Yours Sincerely Best Kind Warm Regards Thank Thanks Many Cheers",bad=[];
   if(!/^(dear|hi|hello)\b/i.test(to)||g(to).toLowerCase()!==g(from).toLowerCase())bad.push("it changed the greeting");
@@ -2969,40 +2994,73 @@ async function chMailAI(c,how){const A=ensureDraft(c),p=P(),req=HOW[how]||how.sl
   return {to};}
 /* typed request for an email → rule action, or an AI rewording */
 function chMParse(text){const t=" "+text.toLowerCase()+" ";const nf=chNewFact(text);if(nf)return {fact:nf};
+  const er=chEntReq(text);if(er)return er;
   const to=text.match(/\b(?:address(?:ed)?(?: it)? to|send(?: it)? to|write to|start with|dear)\s+((?:mr|mrs|ms|miss|mdm|dr|prof)\.?\s+[a-z][a-z'-]+(?:\s+[a-z][a-z'-]+)?)/i);if(to)return {k:"to",arg:to[1].replace(/\b\w/g,m=>m.toUpperCase()).replace(/^(Mr|Mrs|Ms|Miss|Mdm|Dr|Prof)\./,"$1")};
   if(/\b(chat|call|coffee|15 minutes|fifteen minutes)\b/.test(t))return {k:"chat"};if(/\b(shadow\w*)\b/.test(t))return {k:"shadow"};if(/\b(detailed|longer|more detail|list my projects)\b/.test(t))return {k:"long"};
   if(/\b(dates?|when i('m| am)? (free|available)|availability)\b/.test(t))return {k:"dates"};if(/\b(links?|github|linkedin|portfolio|website)\b/.test(t))return {k:"links"};if(/\bsubject\b/.test(t))return {k:"subj"};
-  const e=chFind(text);if(e&&/\b(mention|talk about|use|about|instead|focus)\b/.test(t))return {k:"ent",arg:e.id};
   if(/\b(lead with|start with|open with) (my )?(project|experience|what i (did|built))\b/.test(t))return {k:"proj"};
   const h=chHow(text);if(h&&h!=="clear")return {k:h};return {ai:text.slice(0,160)};}
-async function chMailGo(c,k,arg,label){if(CH.mbusy)return;const A=ensureDraft(c);CH.mprev=null;
-  let r=k?{k,arg}:chMParse(String(arg||"").trim());if(r.fact){CH.mmsg=r.fact;CH.mok=0;render();return;}
-  if(r.k){chMSnap([c.id],label);const m=chMail1(c,r.k,r.arg);if(m){if(/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(m))CH.mlast=r.k==="to"?null:{k:r.k,arg:r.arg,label};else{CH.undo.pop();CH.mlast=null;}CH.mmsg=m;CH.mok=!/first|already|always/.test(m);CH.mtxt="";save();render();return;}CH.undo.pop();}
+/* which emails a change goes to: this one, all selected, or the ones ticked ("Apply to"); approved ones only when asked */
+function chTargets(c){if(!CH.scope||CH.scope==="one"||S.list.length<2)return [c];const ids=CH.scope==="all"?S.list:S.list.filter(id=>CH.pick.includes(id));
+  return ids.map(co).filter(x=>x&&(CH.incOk||!app(x.id).mailOk));}
+const chOkMsg=m=>/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(m);
+async function chMailGo(c,k,arg,label){if(CH.mbusy)return;const A=ensureDraft(c);CH.mprev=null;CH.mpick=null;CH.mfail=[];
+  const text=String(arg||"").trim();let r=k?{k,arg}:chMParse(text);if(r.fact){CH.mmsg=r.fact;CH.mok=0;render();return;}
+  if(r.pick){CH.mpick={ids:r.pick};CH.mmsg="Which one did you mean?";CH.mok=1;render();return;}
+  const T=chTargets(c);if(!T.length){CH.mmsg="Nothing to change: tick some emails, or include approved ones.";CH.mok=0;render();return;}
+  if(T.length>1&&r.k!=="to")return chMailMany(c,T,r,label);
+  const x=T[0];if(r.k){chMSnap([x.id],label);const m=chMail1(x,r.k,r.arg);if(m){if(chOkMsg(m))CH.mlast=r.k==="to"?null:{k:r.k,arg:r.arg,label};else{CH.undo.pop();CH.mlast=null;}CH.mmsg=m+(T.length>1?" The name only goes on this email.":"");CH.mok=chOkMsg(m);CH.mtxt="";save();render();return;}CH.undo.pop();}
   const how=r.k||r.ai;if(!ai()){CH.mmsg="Rewording needs AI, which isn't available right now. The other buttons still work.";CH.mok=0;render();return;}
-  CH.mbusy=1;CH.mmsg="";render();const o=await chMailAI(c,how);CH.mbusy=0;
-  if(o.err){CH.mmsg=o.err;CH.mok=0;}else{CH.mprev={id:c.id,from:A.body,to:o.to,how,label};CH.mmsg="";CH.mtxt="";}render();}
+  CH.mbusy=1;CH.mmsg="";render();const o=await chMailAI(x,how);CH.mbusy=0;
+  if(o.fact){/* AI couldn't see it, but it may be in the profile: check before asking the student to add it */const er=chEntReq("talk about "+(text||how))||chEntReq("talk about "+o.fact);
+    if(er&&er.k){CH.mbusy=0;return chMailGo(c,"ent",er.arg,label);}if(er&&er.pick){CH.mpick={ids:er.pick};CH.mmsg="Is it one of these? Pick it and the email will talk about it.";CH.mok=1;render();return;}}
+  if(o.err){CH.mmsg=o.err;CH.mok=0;}else{CH.mprev={id:x.id,from:app(x.id).body,to:o.to,how,label};CH.mmsg="";CH.mtxt="";}render();}
+/* one change on many emails: rules at once, AI rewording one email at a time (with Stop); each AI change is marked "Changed,
+   check it" with its own undo (A.chg), and the whole run is one Undo step */
+async function chMailMany(c,T,r,label,go){const ids=T.map(x=>x.id);
+  const aiL=[],skip={};let ok=0;
+  if(r.k&&r.k!=="ai"){chMSnap(ids,label+" ("+T.length+")");for(const x of T){const m=chMail1(x,r.k,r.arg);if(m&&chOkMsg(m))ok++;else if(!m)aiL.push(x);else skip[m]=(skip[m]||0)+1;}}
+  else aiL.push(...T);
+  const how=r.k&&r.k!=="ai"?r.k:r.ai||r.how;
+  if(aiL.length&&!ai()){CH.mmsg=(ok?`Changed ${ok}. `:"")+`${aiL.length} need AI rewording, which isn't available right now.`;CH.mok=!!ok;save();render();return;}
+  if(aiL.length>10&&!go){if(!(r.k&&r.k!=="ai"))CH.mask={id:c.id,ids:aiL.map(x=>x.id),r,label};else CH.mask={id:c.id,ids:aiL.map(x=>x.id),r:{ai:how},label,ok};CH.mmsg="";render();return;}
+  if(!(r.k&&r.k!=="ai"))chMSnap(ids,label+" ("+T.length+")");
+  let n=0;const bad=[];CH.mbusy=1;CH.mstop=0;
+  for(const x of aiL){if(CH.mstop)break;n++;CH.mall=`Changing ${n} of ${aiL.length}…`;render();const A=ensureDraft(x),from=A.body,ed=A.edited,o=await chMailAI(x,how);
+    if(o.to){A.chg={how:HOWL[how]||label,from,ed,ok:A.mailOk};A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad.push({id:x.id,why:o.fact?"AI said: "+o.fact:o.err.replace(/^We threw away AI's version because /,"").replace(/\. Your email is unchanged\.$/,"")});}
+  const left=CH.mstop?aiL.length-n:0;CH.mbusy=0;CH.mall="";CH.mstop=0;CH.mfail=bad;
+  const sk=Object.entries(skip).map(([m,k])=>`${k} not changed: ${m}`).join(" ");
+  CH.mmsg=`Changed ${ok} email${ok===1?"":"s"}.`+(bad.length?` ${bad.length} kept as they were (see why below).`:"")+(left?` Stopped, ${left} not tried.`:"")+(sk?" "+sk:"")+(ok?" Read each one before you approve it.":"");CH.mok=ok>0;
+  CH.mtxt="";save();render();}
 /* words in the new version that weren't in the old one, highlighted */
 function chDiff(from,to){const have=new Map();for(const w of from.toLowerCase().match(/[\w']+/g)||[])have.set(w,(have.get(w)||0)+1);
   return esc(to).replace(/[\w']+/g,w=>{const l=w.toLowerCase(),n=have.get(l)||0;if(n){have.set(l,n-1);return w;}return `<mark class="ms-hl">${w}</mark>`;});}
-async function chMailAll(c){const L=S.list.filter(id=>id!==c.id).map(co).filter(x=>x&&!app(x.id).mailOk),m=CH.mlast;if(!m||!L.length)return;chMSnap(L.map(x=>x.id),m.label+" (all)");let ok=0,bad=0,n=0;
-  CH.mbusy=1;for(const x of L){n++;CH.mall=`Changing ${n} of ${L.length}…`;render();
-    if(m.k&&m.k!=="ai"){const s=chMail1(x,m.k,m.arg);if(s&&/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(s))ok++;else if(!s){const o=await chMailAI(x,m.k);if(o.to){const A=app(x.id);A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad++;}}
-    else{const o=await chMailAI(x,m.how);if(o.to){const A=app(x.id);A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad++;}}
-  CH.mbusy=0;CH.mall="";CH.mmsg=`Changed ${ok} more email${ok===1?"":"s"}`+(bad?`; ${bad} kept as they were because AI's version didn't pass our checks`:"")+". Read each one before you approve it.";CH.mok=1;CH.mlast=null;save();render();}
+async function chMailAll(c){const L=S.list.filter(id=>id!==c.id).map(co).filter(x=>x&&!app(x.id).mailOk),m=CH.mlast;if(!m||!L.length)return;
+  await chMailMany(c,L,m.k==="ai"?{ai:m.how}:{k:m.k,arg:m.arg},m.label);CH.mlast=null;render();}
 function chMailBox(c,studio){const A=ensureDraft(c),can=ai(),ed=A.edited,res=isRes(c),p=P(),n=S.list.filter(id=>id!==c.id&&co(id)&&!app(id).mailOk).length;
-  if(CH.mfor!==c.id){CH.mfor=c.id;CH.mmsg="";CH.mprev=null;}const I=` data-id="${esc(c.id)}"`,B=(k,l)=>`<button class="chip" data-act="chM" data-k="${k}"${I}${CH.mbusy?" disabled":""}>${l}</button>`;
+  if(CH.mfor!==c.id){CH.mfor=c.id;CH.mmsg="";CH.mprev=null;CH.mpick=null;CH.mask=null;CH.mfail=[];}const T=chTargets(c),many=T.length>1,I=` data-id="${esc(c.id)}"`,B=(k,l)=>`<button class="chip" data-act="chM" data-k="${k}"${I}${CH.mbusy?" disabled":""}>${l}</button>`;
   const chips=[(!ed&&!res&&tplOf(c)!=="short")||can?B("short","Shorter"):"",(!ed||can)?B("formal","More formal"):"",(!ed||can)?B("friendly","Friendlier"):"",can?B("simple","Simpler words"):"",can?B("grammar","Fix grammar"):"",!res&&(!ed||can)?B("proj","Lead with my project"):"",
     B("dates","Add my dates"),p.site||p.github||p.linkedin?B("links","Add my link"):"",!res?B("chat","Ask for a quick chat instead"):"",!res?B("shadow","Ask to shadow instead"):"",B("subj","Another subject line")].filter(Boolean);
   const ents=chEnts().filter(e=>RANKED.includes(e.k)),fe=A.fitId&&ents.some(e=>e.id===A.fitId)?A.fitId:"";
   const pv=CH.mprev&&CH.mprev.id===c.id?CH.mprev:null;
   const last=CH.undo.length&&CH.undo[CH.undo.length-1].mail&&CH.undo[CH.undo.length-1].items.some(x=>x.id===c.id);
-  return `<div class="ch chm${studio?" card":""}"><h3>Change this email</h3><p class="note">Tap what you want, or type it. Nothing new is added: AI only rewords, and every version is checked.</p>
-  <div class="chips">${chips.join("")}</div>
+  const L=S.list.map(co).filter(Boolean),sc=CH.scope||"one",SB=(k,l)=>`<button class="${sc===k?"on":""}" data-act="chScope" data-k="${k}" aria-pressed="${sc===k}">${l}</button>`;
+  const grpd={};L.forEach(x=>(grpd[cvLabel(x)]=grpd[cvLabel(x)]||[]).push(x));
+  const scope=studio&&L.length>1?`<div class="ch-scope"><span class="note">Apply to</span><div class="tones">${SB("one","This email")}${SB("all",`All ${L.length} selected`)}${SB("pick","Choose…")}</div>
+   ${sc!=="one"?`<label class="ch-inc"><input type="checkbox" id="chIncOk"${CH.incOk?" checked":""}> Include approved ones (they'll need approving again)</label>`:""}
+   ${sc==="pick"?`<div class="ch-pk"><p class="row"><button class="link" data-act="chPkAll" data-k="1">All</button><button class="link" data-act="chPkAll" data-k="0">None</button><span class="note">${CH.pick.length} ticked</span></p>${Object.entries(grpd).map(([g,xs])=>`<p class="lab">${esc(g)}</p>${xs.map(x=>`<label><input type="checkbox" data-chpk="${esc(x.id)}"${CH.pick.includes(x.id)?" checked":""}> ${esc(x.name)}${app(x.id).mailOk?` <small>approved</small>`:""}</label>`).join("")}`).join("")}</div>`:""}
+   ${sc!=="one"?`<p class="note">${T.length?`Changes go to ${T.length} email${T.length>1?"s":""}. Rule changes are instant; AI rewords them one at a time. A contact name only goes on the email you're on.`:"No emails to change yet."}</p>`:""}</div>`:"";
+  const ask=CH.mask&&CH.mask.id===c.id?CH.mask:null,fails=(CH.mfail||[]).filter(f=>co(f.id));
+  return `<div class="ch chm${studio?" card":""}"><h3>Change ${many?`${T.length} emails`:"this email"}</h3><p class="note">Tap what you want, or type it. Nothing new is added: AI only rewords, and every version is checked.</p>
+  ${scope}<div class="chips">${chips.join("")}</div>
   ${ents.length>1&&!res?`<label class="ch-ent"><span class="note">Talk about</span><select class="in" id="chEnt" data-id="${esc(c.id)}" aria-label="Which entry the email talks about"><option value="">The best fit (our pick)</option>${ents.map(e=>`<option value="${esc(e.id)}"${fe===e.id?" selected":""}>${esc(e.title)}</option>`).join("")}</select></label>`:""}
-  <div class="ch-in"><input class="in" id="chMIn" value="${esc(CH.mtxt)}" placeholder="e.g. make it less stiff, address it to Ms Lee, mention my robotics project" aria-label="What should change?"${CH.mbusy?" disabled":""}><button class="btn small" data-act="chMGo"${I}${CH.mbusy?" disabled":""}>${CH.mbusy?CH.mall||"Working…":"Do it"}</button></div>
+  <div class="ch-in"><input class="in" id="chMIn" value="${esc(CH.mtxt)}" placeholder="e.g. make it less stiff, address it to Ms Lee, mention my robotics project" aria-label="What should change?"${CH.mbusy?" disabled":""}><button class="btn small" data-act="chMGo"${I}${CH.mbusy?" disabled":""}>${CH.mbusy?CH.mall||"Working…":many?`Do it to ${T.length}`:"Do it"}</button>${CH.mbusy&&CH.mall?`<button class="link m" data-act="chMStop">Stop</button>`:""}</div>
   ${CH.mmsg?`<p class="ch-msg${CH.mok?"":" bad"}">${esc(CH.mmsg)}${/profile/.test(CH.mmsg)&&!CH.mok?` <a href="#profile">Open my profile</a>`:""}</p>`:""}
+  ${CH.mpick?`<div class="chips">${CH.mpick.ids.map(id=>ents.find(e=>e.id===id)||chEnts().find(e=>e.id===id)).filter(Boolean).map(e=>`<button class="chip" data-act="chMPick" data-e="${esc(e.id)}"${I}>${esc(e.title)}</button>`).join("")}<button class="link m" data-act="chMPickNo">None of these</button></div>`:""}
+  ${ask?`<div class="ch-pv"><p>This asks AI to rewrite ${ask.ids.length} emails, one at a time (about a minute for every ten). You can stop it part-way.</p><div class="row"><button class="btn small" data-act="chMYes"${I}>Go ahead</button><button class="link m" data-act="chMAsk0">Cancel</button></div></div>`:""}
+  ${fails.length?`<details class="ch-fail"><summary>${fails.length} kept as they were</summary><ul>${fails.map(f=>`<li><b>${esc(co(f.id).name)}</b>: ${esc(f.why)}</li>`).join("")}</ul></details>`:""}
   ${pv?`<div class="ch-pv"><p class="lab">New version (${esc(HOWL[pv.how]||"your request")}). New words are highlighted.</p><div class="ms-body">${chDiff(pv.from,pv.to)}</div><div class="row"><button class="btn small" data-act="chMUse"${I}>Use this</button><button class="link m" data-act="chMRe"${I}>Try again</button><button class="link m" data-act="chMNo"${I}>Keep mine</button></div></div>`:""}
-  ${last||CH.mlast&&n&&studio?`<p class="ch-msg">${last?`<button class="link" data-act="chUndo">Undo</button>`:""}${CH.mlast&&n&&studio?`${last?" · ":""}<button class="link" data-act="chMAll"${I}${CH.mbusy?" disabled":""}>Do “${esc(CH.mlast.label)}” to the other ${n} email${n>1?"s":""} not yet approved</button>`:""}</p>`:""}</div>`;}
+  ${last||CH.mlast&&n&&studio&&!many?`<p class="ch-msg">${last?`<button class="link" data-act="chUndo">Undo</button>`:""}${CH.mlast&&n&&studio&&!many?`${last?" · ":""}<button class="link" data-act="chMAll"${I}${CH.mbusy?" disabled":""}>Do “${esc(CH.mlast.label)}” to the other ${n} email${n>1?"s":""} not yet approved</button>`:""}</p>`:""}</div>`;}
 /* CV page (Dec 2026 redesign): header with status pills, a sticky action bar (view switch, design chip, Approve, PDF menu, copy),
    then a large A4 preview beside a sidebar with Review | Themes and fonts. "Side by side" shows the master and tailored CVs as
    same-size pages at full width. Page-only state lives in CVUI (view, pg, zoom, open rows, pdf menu); none of it is saved. */
@@ -3072,8 +3130,8 @@ function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=tplGet(t).w,w=wor
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
   <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`;}
-const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":mailProblems(c).length||!viaForm(c)&&!A.to.trim()?"need":"ready";};
-const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no contact yet");const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(!viaForm(c)&&!A.to.trim())return "Paste their email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
+const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":A.chg?"need":mailProblems(c).length||!viaForm(c)&&!A.to.trim()?"need":"ready";};
+const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no contact yet");if(A.chg)return "Changed by your request, check it";const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(!viaForm(c)&&!A.to.trim())return "Paste their email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
 /* own template editor: paste or a file → ownFrom → edit with token chips and live preview → save to S.mail.own */
 const ownPc=()=>{const L=S.list.map(co).filter(Boolean);return L.find(c=>!isRes(c))||L[0]||co(MLUI.ownFor)||co(S.sel)||COS.find(c=>!isRes(c));};
 const ownPv=()=>{const o=MLUI.own,c=ownPc();if(!c)return "";const d=ownMake(o)(c,mctx(c)),b=d.body.map(x=>String(x||"").trim()).filter(Boolean).join("\n\n");return `<p class="ms-sj">${esc(d.subject)}</p>${esc(b)}`;};
@@ -3124,6 +3182,7 @@ function msView(){const L=S.list.map(co).filter(Boolean),c=co(S.list.includes(S.
     <label><span>To</span>${f?`<a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">Official application form</a>`:`<input class="in" placeholder="Paste a contact you found" value="${esc(A.to)}" data-bapp="${c.id}.to" data-rerender="1">`}</label>
     <label><span>Name</span><input class="in" placeholder="${isRes(c)?"e.g. Dr Tan, the scientist whose work you read":"Leave empty for Hiring Team"}" value="${esc(A.toName)}" data-bapp="${c.id}.toName" data-rerender="1"></label>
     <label><span>Subject</span><input class="in" value="${esc(A.subject)}" data-bapp="${c.id}.subject"></label></div>
+    ${A.chg&&!A.mailOk?`<p class="ch-msg ms-chg">Changed by your request (${esc(A.chg.how)}). Read it through, then approve. <button class="link" data-act="chgUndo" data-id="${c.id}">Undo on this one</button></p>`:""}
     ${ed?`<textarea class="ms-ta grow" data-bbody="${c.id}" spellcheck="true">${esc(A.body)}</textarea>`:`<div class="ms-body">${msMarked(c)}</div>`}
     ${A.edited?`<p class="note ms-src">Edited by you.</p>`:own?`<p class="note ms-src">The part about ${esc(c.name)} is in your own words.</p>`:isRes(c)?"":`<p class="note ms-src"><mark class="ms-hl">Highlighted</mark> ${a?"written by AI":"written by rule"} for ${esc(c.name)} from ${coWhat(c)||a?esc((aboutSrc(c)||"its public listing").replace(/^About text from /,"").replace(/\.$/,"")):"its industry"} and your profile${a?", then checked":""}. Check it is true.</p>`}</div>
    <div class="row" style="margin-top:16px">${A.mailOk?(G.ok.length===L.length?`<a class="btn" href="#send">Go to Send →</a>`:`<button class="btn" data-act="msNext">Next email</button>`):`<button class="btn" data-act="msOk" data-id="${c.id}" ${pr.length?"disabled":""}>Approve and next</button>`}<button class="btn ghost small" data-act="msEdit" data-id="${c.id}">${ed?"Done editing":"Edit the text"}</button>${mlCan()&&!isRes(c)&&!A.edited&&!own?`<button class="link m" data-act="msRe" data-id="${c.id}" ${ML.cur===c.id||ML.q.includes(c.id)?"disabled":""}>${ML.cur===c.id?"Rewriting…":"Rewrite with AI"}</button>`:""}${A.edited?`<button class="link m" data-act="msReset" data-id="${c.id}">Start again from the template</button>`:""}</div>
@@ -3572,7 +3631,7 @@ document.addEventListener("toggle",e=>{const x=e.target;if(x&&x.dataset&&x.datas
 /* "Change this CV / email" boxes: keep typed text across re-renders, Enter runs it, the pickers apply at once */
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="chIn")CH.txt=t.value;else if(t.id==="chMIn")CH.mtxt=t.value;});
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&(t.id==="chIn"||t.id==="chMIn")){e.preventDefault();e.stopPropagation();const b=document.querySelector(t.id==="chIn"?'[data-act="chGo"]':'[data-act="chMGo"]');if(b)b.click();}},true);
-document.addEventListener("change",async e=>{const t=e.target;if(t.id==="chTg"){CH.tg=t.value;CH.msg="";render();}else if(t.id==="chEnt"){const x=co(t.dataset.id);if(!x)return;if(!t.value){chMSnap([x.id],"Talk about");app(x.id).fitId="";CH.mmsg="Back to our pick.";CH.mok=1;save();render();}else await chMailGo(x,"ent",t.value,"Talk about "+t.options[t.selectedIndex].text.slice(0,30));}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="chIncOk"){CH.incOk=t.checked;render();return;}if(t.dataset&&t.dataset.chpk){const id=t.dataset.chpk;CH.pick=t.checked?[...new Set([...CH.pick,id])]:CH.pick.filter(x=>x!==id);render();return;}if(t.id==="chTg"){CH.tg=t.value;CH.msg="";render();}else if(t.id==="chEnt"){const x=co(t.dataset.id);if(!x)return;if(!t.value){chMSnap([x.id],"Talk about");app(x.id).fitId="";CH.mmsg="Back to our pick.";CH.mok=1;save();render();}else await chMailGo(x,"ent",t.value,"Talk about "+t.options[t.selectedIndex].text.slice(0,30));}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CVUI.pdf){CVUI.pdf=0;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DP.open){DP.open=0;render();}});
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.bind==="dates"){DP.a=DP.b="";P().dr=null;}});
@@ -3769,7 +3828,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "msAll":S.sel=S.list[0];break;
     case "msGo":S.sel=d.id;MLUI.edit="";break;
     case "msNext":{const n=msNextId(S.sel);if(n){S.sel=n;MLUI.edit="";}else toast("Every email is approved.");break;}
-    case "msOk":{const x=co(d.id);if(!x||mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;MLUI.edit="";if(RET==="send"){RET="";save();toast("Approved.");location.hash="send";return;}const n=msNextId(d.id);if(n)S.sel=n;else if(S.list.every(id=>app(id).mailOk)){save();toast("Every email is approved. Here is your send list.");location.hash="send";return;}else toast("Every email is approved.");break;}
+    case "msOk":{const x=co(d.id);if(!x||mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;delete app(d.id).chg;MLUI.edit="";if(RET==="send"){RET="";save();toast("Approved.");location.hash="send";return;}const n=msNextId(d.id);if(n)S.sel=n;else if(S.list.every(id=>app(id).mailOk)){save();toast("Every email is approved. Here is your send list.");location.hash="send";return;}else toast("Every email is approved.");break;}
     case "msEdit":MLUI.edit=MLUI.edit===d.id?"":d.id;render();if(MLUI.edit){const x=document.querySelector(".ms-ta");if(x)x.focus();}return;
     case "msReset":{const A=app(d.id);A.edited=false;A.mailOk=false;MLUI.edit="";break;}
     case "msRe":{const A=app(d.id);A.aiN=(A.aiN||0)+1;mlRun([d.id],true);toast("Rewriting the part about this organisation…");return;}
@@ -3777,7 +3836,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "mlStop":ML.stop=1;ML.q=[];MLUI.phase="";render();return;
     case "msPh":MLUI.phase=d.k;render();window.scrollTo(0,0);return;
     case "msSend":location.hash="send";return;
-    case "approveMail":{const A=app(S.sel);A.mailOk=true;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
+    case "approveMail":{const A=app(S.sel);A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
     case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
     case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
@@ -3787,7 +3846,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
-    case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
+    case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;delete A.chg;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
     case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "chCv":{if(!c)return;const k=d.k,tg=CH.tg,lab=b.textContent.trim();
@@ -3803,6 +3862,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "chMRe":{const x=co(d.id),pv=CH.mprev;if(!x||!pv)return;CH.mbusy=1;render();const o=await chMailAI(x,pv.how);CH.mbusy=0;if(o.err){CH.mmsg=o.err;CH.mok=0;}else CH.mprev={...pv,to:o.to};render();return;}
     case "chMNo":CH.mprev=null;CH.mmsg="Kept yours.";CH.mok=1;render();return;
     case "chMAll":{const x=co(d.id);if(x)await chMailAll(x);return;}
+    case "chScope":CH.scope=d.k;if(d.k==="pick"&&!CH.pick.length)CH.pick=S.list.filter(id=>!app(id).mailOk);CH.mmsg="";CH.mask=null;render();return;
+    case "chPkAll":CH.pick=d.k==="1"?[...S.list]:[];render();return;
+    case "chMPick":{const x=co(d.id);if(!x)return;CH.mpick=null;const e=chEnts().find(y=>y.id===d.e);await chMailGo(x,"ent",d.e,"Talk about "+(e?e.title.slice(0,30):"it"));return;}
+    case "chMPickNo":CH.mpick=null;CH.mmsg="Then it may not be in your profile yet. Add it there first, only if it's true.";CH.mok=0;render();return;
+    case "chMYes":{const x=co(d.id),q=CH.mask;if(!x||!q)return;CH.mask=null;await chMailMany(x,q.ids.map(co).filter(Boolean),q.r,q.label,1);return;}
+    case "chMAsk0":CH.mask=null;CH.mmsg="Cancelled. Nothing changed.";CH.mok=1;render();return;
+    case "chMStop":CH.mstop=1;CH.mall="Stopping after this one…";render();return;
+    case "chgUndo":{const A=app(d.id);if(!A.chg)return;A.body=A.chg.from;A.edited=A.chg.ed;A.mailOk=false;delete A.chg;toast("Put back as it was.");break;}
     case "sgAll":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(!g)break;const e=LISTS.flatMap(s2=>P()[s2]).find(y=>y.id===g.id);if(e&&e.detail===g.from){e.detail=g.to;scoreDirty=true;toast("Changed in your profile, so every CV uses it.");}K.sugg.splice(+d.i,1);if(K.edit)delete K.edit[g.id];K.approved=false;break;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
