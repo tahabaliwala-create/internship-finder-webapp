@@ -798,6 +798,53 @@ details.rw .dd i{color:var(--ink)}
 .rc .sg{border-top:1px solid var(--rule);padding:12px 0 2px;margin-top:10px}.rc .sg .was{margin-top:4px;text-decoration:line-through;color:var(--mute);font-size:13.5px}.rc .sg p+p{margin-top:4px}
 .rc .row{align-items:center;gap:10px}
 @media (max-width:900px){.pdfl{right:auto;left:0;width:min(300px,80vw)}}
+/* date range picker (flight-site style): .dp-f field button, .dp-pop calendar with two months (one on phones) */
+.dp{position:relative}
+.dp-f{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-bottom:1px solid #444;padding:7px 0;cursor:pointer;color:var(--ink);font:inherit}
+.dp-f:hover,.dp-f.on{border-color:var(--acc)}
+.dp-f .dp-ic{color:var(--acc);flex:none}
+.dp-f .dp-ph{color:#7C7C79}
+.dp-f .dp-x{margin-left:auto;color:var(--quiet);font-size:13px}
+.dp-pop{position:absolute;z-index:60;top:calc(100% + 8px);left:0;background:var(--s3);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:16px 18px 14px;width:max-content;max-width:min(640px,92vw)}
+.dp-hd{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.dp-box{flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:130px}
+.dp-box.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.dp-box small{display:block;font-size:11.5px;color:var(--quiet);text-transform:uppercase;letter-spacing:.05em}
+.dp-box b{font-weight:600;font-size:14.5px}
+.dp-ms{display:flex;gap:26px;position:relative}
+.dp-m{width:266px}
+.dp-mt{text-align:center;font-weight:600;margin:4px 0 8px;font-size:14.5px}
+.dp-pop .dp-nav{position:absolute;top:-4px;z-index:2;display:inline-flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:15px;line-height:1}
+.dp-pop .dp-nav:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.dp-pop .dp-nav:disabled{opacity:.3;cursor:default}
+.dp-pop .dp-pv{left:0}.dp-pop .dp-nx{right:0}
+.dp-g{display:grid;grid-template-columns:repeat(7,38px);row-gap:3px}
+.dp-w{font-size:11.5px;color:var(--quiet);text-align:center;padding:4px 0}
+.dp-d{height:38px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;position:relative;padding:0}
+.dp-d span{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;position:relative;z-index:1}
+.dp-d:hover:not(:disabled) span{box-shadow:0 0 0 1px var(--acc) inset}
+.dp-d:disabled{color:#555;cursor:default}
+.dp-d.td span{text-decoration:underline;text-underline-offset:3px}
+.dp-d.rg{background:var(--accbg)}
+.dp-d.s,.dp-d.e{background:linear-gradient(90deg,transparent 50%,var(--accbg) 50%)}
+.dp-d.e{background:linear-gradient(90deg,var(--accbg) 50%,transparent 50%)}
+.dp-d.s.e{background:transparent}
+.dp-d.s span,.dp-d.e span{background:var(--acc);color:var(--onacc);font-weight:600}
+.dp-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dp-q button{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.dp-q button:hover{border-color:var(--acc);color:var(--ink)}
+.dp-ft{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dp-ft .dp-n{color:var(--mute);font-size:13.5px;margin-right:auto}
+.dp-ft button{font:inherit;cursor:pointer;border-radius:99px;padding:7px 16px;font-size:14px}
+.dp-cl{background:transparent;border:0;color:var(--mute);text-decoration:underline}
+.dp-ok{background:var(--acc);color:var(--onacc);border:0;font-weight:600}
+.dp-ok:disabled{opacity:.45;cursor:default}
+.dp-ty{margin-top:8px;font-size:13px;color:var(--quiet)}
+.dp-ty .in{font-size:14px;padding:4px 0}
+@media(max-width:700px){.dp-pop{position:fixed;left:0;right:0;bottom:0;top:auto;max-width:none;width:auto;border-radius:16px 16px 0 0;max-height:88vh;overflow:auto;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+.dp-m+.dp-m{display:none}.dp-m{width:100%}.dp-g{grid-template-columns:repeat(7,1fr)}.dp-ms{justify-content:center}
+.dp-bk{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:59}}
+@media(min-width:701px){.dp-bk{display:none}}
 </style>
 </head>
 <body>
@@ -904,7 +951,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:""},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:""},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{}),mail:Object.assign(blank().mail,j.mail||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));if(!Array.isArray(S.soft))S.soft=[];return true;}
@@ -1989,9 +2036,41 @@ const TALKQ=[{s:"about",l:"About you",q:"Say your name, school and level, and yo
   {s:"experience",l:"Work experience",q:"Any jobs, internships, job shadowing or helping out?",h:"Part-time work, tutoring, a family business and job shadowing all count."},
   {s:"skills",l:"Skills",q:"What tools or apps can you use? And which languages do you speak?",h:'e.g. "Python, Canva and Excel. I speak English and Mandarin."'}];
 const TQN=TALKQ.length,tq=s=>TALKQ.findIndex(q=>q.s===s);
+/* Internship dates: a flight-site style range calendar. P().dates stays the text used in emails and the CV
+   ("7 to 24 December 2026"); P().dr = {a, b} (ISO days) remembers the picked range so the calendar reopens on it.
+   DP is page-only: open, a/b while picking, m = first month shown (a Date on the 1st). */
+const DP={open:0,a:"",b:"",m:null};
+const dpISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dpD=iso=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d);};
+const DPMON="January February March April May June July August September October November December".split(" ");
+const dpFmt=(a,b)=>{if(!a)return "";const x=dpD(a),y=dpD(b||a),M=d=>DPMON[d.getMonth()];
+  if(!b||a===b)return `${x.getDate()} ${M(x)} ${x.getFullYear()}`;
+  if(x.getFullYear()!==y.getFullYear())return `${x.getDate()} ${M(x)} ${x.getFullYear()} to ${y.getDate()} ${M(y)} ${y.getFullYear()}`;
+  if(x.getMonth()!==y.getMonth())return `${x.getDate()} ${M(x)} to ${y.getDate()} ${M(y)} ${y.getFullYear()}`;
+  return `${x.getDate()} to ${y.getDate()} ${M(y)} ${y.getFullYear()}`;};
+const dpShort=iso=>iso?dpD(iso).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"}):"";
+const dpToday=()=>dpISO(new Date());
+const dpSaved=()=>{const p=P(),r=p.dr;return r&&r.a&&dpFmt(r.a,r.b)===(p.dates||"").trim()?r:null;};
+const dpLen=(a,b)=>a&&b?Math.round((dpD(b)-dpD(a))/864e5)+1:0;
+const dpLenTxt=n=>!n?"":n%7===0?`${n/7} week${n>7?"s":""}`:`${n} day${n>1?"s":""}`;
+function dpMonth(m){const y=m.getFullYear(),mo=m.getMonth(),first=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),t=dpToday(),a=DP.a,b=DP.b;let h="";
+  for(let i=0;i<first;i++)h+="<span></span>";
+  for(let d=1;d<=n;d++){const iso=dpISO(new Date(y,mo,d)),past=iso<t,cl=[iso===t?"td":"",iso===a?"s":"",iso===(b||"")?"e":"",a&&b&&iso>a&&iso<b?"rg":""].filter(Boolean).join(" ");
+    h+=`<button type="button" class="dp-d ${cl}" data-act="dpDay" data-d="${iso}"${past?" disabled":""} aria-label="${dpShort(iso)}"><span>${d}</span></button>`;}
+  return `<div class="dp-m"><div class="dp-mt">${DPMON[mo]} ${y}</div><div class="dp-g">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(w=>`<span class="dp-w">${w}</span>`).join("")}${h}</div></div>`;}
+function dpField(){const p=P(),v=(p.dates||"").trim();
+  const pop=DP.open?(()=>{const m=DP.m,m2=new Date(m.getFullYear(),m.getMonth()+1,1),now=new Date(),atStart=m.getFullYear()===now.getFullYear()&&m.getMonth()===now.getMonth(),n=dpLen(DP.a,DP.b);
+    return `<div class="dp-bk" data-act="dpClose"></div><div class="dp-pop" role="dialog" aria-label="Choose your internship dates">
+<div class="dp-hd"><div class="dp-box${!DP.a||DP.b?" on":""}"><small>Start</small><b>${DP.a?dpShort(DP.a):"Choose a day"}</b></div><div class="dp-box${DP.a&&!DP.b?" on":""}"><small>End</small><b>${DP.b?dpShort(DP.b):DP.a?"Choose a day":"–"}</b></div></div>
+<div class="dp-ms"><button type="button" class="dp-nav dp-pv" data-act="dpMon" data-n="-1"${atStart?" disabled":""} aria-label="Previous month">‹</button><button type="button" class="dp-nav dp-nx" data-act="dpMon" data-n="1" aria-label="Next month">›</button>${dpMonth(m)}${dpMonth(m2)}</div>
+${DP.a&&!DP.b?`<div class="dp-q"><span class="lab" style="align-self:center;margin:0">Or how long:</span>${[[7,"1 week"],[14,"2 weeks"],[21,"3 weeks"],[28,"4 weeks"]].map(([k,l])=>`<button type="button" data-act="dpLen" data-n="${k}">${l}</button>`).join("")}</div>`:""}
+<div class="dp-ft"><span class="dp-n">${n?`${dpLenTxt(n)}: ${esc(dpFmt(DP.a,DP.b))}`:DP.a?"Now tap your last day":"Tap your first day"}</span><button type="button" class="dp-cl" data-act="dpClear">Clear</button><button type="button" class="dp-ok" data-act="dpDone"${DP.a?"":" disabled"}>Done</button></div>
+<div class="dp-ty">Dates not fixed yet? Type them instead:<input class="in" value="${esc(v)}" placeholder="e.g. the June holidays" data-bind="dates"></div></div>`;})():"";
+  return `<div class="field dp"><span class="lab">Internship dates</span><button type="button" class="dp-f${DP.open?" on":""}" data-act="dpOpen" aria-haspopup="dialog"><svg class="dp-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${v?`<span>${esc(v)}</span>`:`<span class="dp-ph">Choose your dates</span>`}${v&&dpSaved()?`<span class="dp-x">${dpLenTxt(dpLen(dpSaved().a,dpSaved().b))}</span>`:""}</button>${pop}</div>`;}
+const dpGo=iso=>{const d=iso?dpD(iso):new Date();DP.m=new Date(d.getFullYear(),d.getMonth(),1);};
 const pfIn=(l,k,ph,big)=>`<div class="field"><span class="lab">${l}</span><input class="in${big?" big":""}" value="${esc(P()[k])}" placeholder="${ph}" data-bind="${k}"></div>`;
 const linkIns=()=>{const p=P();return `<div class="field"><span class="lab">Links (optional)</span><p class="note" style="margin:2px 0 8px">Shown at the top of your CV and under your name in emails. Only add pages you are happy for an employer to see.</p>${LINKS.map(k=>{const bad=linkBad(k,p[k]);return `<input class="in" style="margin-top:6px" value="${esc(p[k])}" placeholder="${{linkedin:"LinkedIn, e.g. linkedin.com/in/your-name",github:"GitHub, e.g. github.com/your-username",site:"Portfolio, website or other link"}[k]}" data-bind="${k}" aria-label="${LINKL[k]}"><p class="hint" id="lh-${k}"${bad?"":" hidden"}>${esc(bad)}</p>`;}).join("")}</div>`;};
-const optIns=()=>`${pfIn("Phone","phone","Optional")}${linkIns()}${pfIn("Internship dates","dates","e.g. 7 to 24 December 2026")}${pfIn("School programme, if any","programme","Leave empty if none")}`;
+const optIns=()=>`${pfIn("Phone","phone","Optional")}${linkIns()}${dpField()}${pfIn("School programme, if any","programme","Leave empty if none")}`;
 /* Interest chips, folded by main category: one group open at a time */
 function intGroups(){const p=P(),og=S.ob.og,cnt=f=>FIELD[f].k.filter(k=>p.interests.includes(k)).length;
   const open=og&&FIELD[og]?`<div class="grpo" style="--fc:${FIELD[og].c}"><div class="hd"><b>${FIELD[og].l}</b><button class="link m" data-act="og" data-k="">${cnt(og)?cnt(og)+" picked · ":""}close</button></div><div class="chips">${FIELD[og].k.map(k=>`<button class="chip${p.interests.includes(k)?" on":""}" data-act="int" data-k="${k}">${IND[k]}</button>`).join("")}</div></div>`:"";
@@ -2863,6 +2942,9 @@ document.addEventListener("click",e=>{if(CF.menu&&!e.target.closest(".cf-menu"))
 document.addEventListener("click",e=>{if(CVUI.pdf&&!(e.target.closest&&e.target.closest('[data-act="pdfMenu"]'))){CVUI.pdf=0;if(!e.target.closest("[data-act]")||e.target.closest(".pdfl"))setTimeout(render,0);}},true);
 document.addEventListener("toggle",e=>{const x=e.target;if(x&&x.dataset&&x.dataset.rk)CVUI.open[x.dataset.rk]=x.open;},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CVUI.pdf){CVUI.pdf=0;render();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DP.open){DP.open=0;render();}});
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.bind==="dates"){DP.a=DP.b="";P().dr=null;}});
+document.addEventListener("click",e=>{if(DP.open&&e.target.closest&&!e.target.closest(".dp")){DP.open=0;if(!e.target.closest("[data-act]"))render();}},true);
 /* Press and drag down the tick boxes (rows or cards) to tick or untick many at once, on phones and with a mouse. One drag is one Undo step and doesn't teach the ranking. */
 const DR={on:0,ids:[],skip:0};
 document.addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest(".cf-ck[data-id]");if(!k||e.button)return;DR.on=1;DR.to=!S.list.includes(k.dataset.id);DR.ids=[k.dataset.id];DR.first=k;});
@@ -2892,6 +2974,13 @@ function cfKey(e){const t=e.target,typing=t.matches&&t.matches("input,textarea,s
   return false;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset,c=co(S.sel);
   switch(a){
+    case "dpOpen":if(DP.open){DP.open=0;break;}{const r=dpSaved();DP.a=r?r.a:"";DP.b=r?(r.b||r.a):"";dpGo(DP.a);DP.open=1;setTimeout(()=>{const x=$(".dp-pop");if(x&&innerWidth>700)x.scrollIntoView({block:"nearest",behavior:"smooth"});},0);}break;
+    case "dpClose":DP.open=0;break;
+    case "dpMon":{const now=new Date(),m=new Date(DP.m.getFullYear(),DP.m.getMonth()+ +d.n,1);if(m>=new Date(now.getFullYear(),now.getMonth(),1))DP.m=m;break;}
+    case "dpDay":{const x=d.d;if(!DP.a||DP.b||x<DP.a){DP.a=x;DP.b="";}else DP.b=x;break;}
+    case "dpLen":{const e=dpD(DP.a);e.setDate(e.getDate()+ +d.n-1);DP.b=dpISO(e);break;}
+    case "dpClear":DP.a=DP.b="";P().dates="";P().dr=null;break;
+    case "dpDone":if(DP.a){const b=DP.b||DP.a;P().dr={a:DP.a,b};P().dates=dpFmt(DP.a,b);}DP.open=0;break;
     case "bal":S.filt.bal=+d.v;S.filt.n=12;if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;trainModel();}else retrain();break;
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
