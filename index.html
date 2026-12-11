@@ -2686,8 +2686,11 @@ function subOpts(fld,cur){if(fld==="gov")return Object.keys(GK).map(k=>{const m=
   return FK.includes(fld)?FIELD[fld].k.map(o).join(""):FK.map(f=>{const x=FIELD[f].k.map(o).join("");return x?`<optgroup label="${FIELD[f].l}">${x}</optgroup>`:"";}).join("");}
 let LM={k:"",v:[]};/* listed() is called several times per render (menu, tray, views); reuse it while nothing it reads has changed */
 function listed(){const f=S.filt,k=JSON.stringify(f)+"|"+SGEN+"|"+Object.keys(S.fb).map(i=>i+S.fb[i]).join()+"|"+S.log.length+"|"+COS.length+"|"+P().interests.join();if(LM.k===k)return LM.v.slice();LM={k,v:listedRaw()};return LM.v.slice();}
+/* No address at all (nothing published, no named person; government forms and research groups excepted): never recommended,
+   kept at the bottom of the list so a student who scrolls or searches can still find them */
+const noCt=c=>!viaForm(c)&&!isRes(c)&&!fnd(c)&&!nmd(c).length;
 function listedRaw(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
-  return balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));}
+  const L=balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));return [...L.filter(c=>!noCt(c)),...L.filter(noCt)];}
 /* The balance as a share of the list: each organisation is there mainly for the student's interests or mainly for their CV
    (whichever signal is stronger); going down the ranking, take from whichever group is below its share (balW()), best first */
 function balMix(L){if(!(HAVE.i&&HAVE.c))return L;const w=balW(),A=[],B=[];L.forEach(c=>((INT[c.id]||0)>(CVF[c.id]||0)?A:B).push(c));if(!A.length||!B.length)return L;
@@ -2712,7 +2715,7 @@ function share(items,n){/* items: [{w, cap}] → integer shares summing to min(n
     const want=open.map(i=>({i,v:left*items[i].w/W}));want.forEach(o=>{const g=Math.min(Math.floor(o.v),items[o.i].cap-out[o.i]);out[o.i]+=g;given+=g;});
     if(!given){want.sort((a,b)=>(b.v%1)-(a.v%1)||items[b.i].w-items[a.i].w);for(const o of want){if(given>=left)break;if(out[o.i]<items[o.i].cap){out[o.i]++;given++;}}}left-=given;}return out;}
 function areaKey(c){return c.type==="G"?"g:"+gk(c):c.ind;}
-function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),rank=new Map(pool.map((x,i)=>[x.id,i])),w=balW();
+function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)&&!noCt(x)),rank=new Map(pool.map((x,i)=>[x.id,i])),w=balW();
   const groups=new Map();pool.forEach(c=>{const k=areaKey(c);if(!groups.has(k))groups.set(k,{k,f:fieldOf(c),a:[]});groups.get(k).a.push(c);});
   const mx=Math.max(...pool.slice(0,30).map(c=>SCORE[c.id]||0),1e-6),top3=(a,F)=>a.slice(0,3).reduce((t,c)=>t+F(c),0)/Math.min(3,a.length);
   const G=[...groups.values()].map(g=>({...g,r:.65*(w*top3(g.a,c=>INT[c.id]||0)+(1-w)*top3(g.a,c=>CVF[c.id]||0))+.35*top3(g.a,c=>SCORE[c.id]||0)/mx}));
@@ -2726,7 +2729,7 @@ function topMix(n){const pool=listed().filter(x=>!S.list.includes(x.id)),rank=ne
   return {pick,sm:c("sm"),lg:c("lg"),ot:c("ot"),areas:new Set(pick.map(areaKey)).size,fields:new Set(pick.map(fieldOf)).size};}
 /* Companies page (Dec 2026 redesign): one filter bar, a compact list with a details pane, tick boxes as the only way to select, a Select menu with costs and a floating selection bar with Undo. CF is page-only state, not saved. Only a hand tick teaches the ranking (S.fb); bulk selects never do, and Undo puts both back. */
 const CF={menu:0,flt:0,last:"",undo:[],foc:"",dirty:0,areas:8,pk:null};
-function fitOf(c){const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
+function fitOf(c){if(noCt(c))return 0;const a=AFF[c.ind]||0;if(P().interests.includes(c.ind)||(IAFF[c.ind]||0)>=.5||a>=.5||(LIKE[c.id]||0)>.6)return 2;if(fieldHit(c)||a>=.25||(SIM[c.id]||0)>=.4)return 1;return 0;}
 const FITL=["","Good fit","Strong fit"];
 /* Selection can't go past the sends a student has left (TOTAL_CAP in total, minus sent, minus already selected) */
 function selRoom(){return Math.max(0,TOTAL_CAP-S.log.length-S.list.filter(id=>co(id)&&!S.log.some(l=>l.id===id)).length);}
@@ -2764,7 +2767,7 @@ function cfArea(L){const G=cfGroups(L);if(!G.length)return "";
   return G.slice(0,CF.areas).map(([k,a])=>{const u=a.filter(c=>!S.list.includes(c.id)).length;return `<section class="cf-shelf"><div class="cf-shh"><h3>${esc(k.startsWith("g:")?GK[k.slice(2)]:IND[k])}</h3><span>${a.length}${u<a.length?` · ${a.length-u} selected`:""}</span>${u&&selRoom()?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="5">+ Top ${Math.min(5,u,selRoom())}</button>${u>5&&u<=selRoom()?`<button class="btn ghost small" data-act="cfGrp" data-k="${k}" data-n="0">+ All ${u}</button>`:""}`:""}${u<a.length?`<button class="link m" data-act="cfGrp" data-k="${k}" data-n="-1">Unselect ${u?a.length-u:"all"}</button>`:""}<button class="link m" data-act="sub" data-k="${k}">See all</button></div>
   <div class="cf-shrow">${a.slice(0,12).map(c=>cfCard(c)).join("")}${a.length>12?`<button class="cf-more" data-act="sub" data-k="${k}">See all ${a.length} →</button>`:""}</div></section>`;}).join("")+(G.length>CF.areas?`<p style="margin-top:6px"><button class="btn ghost" data-act="cfAreas">Show more areas (${G.length-CF.areas} left)</button></p>`:"");}
 /* Quick pick: a round is the next 20 unselected organisations not yet seen in this round's filters. Select teaches the ranking like a hand tick; Not for me hides it; Maybe later keeps it for the end of the round. */
-function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
+function pkRound(){const L=listed(),P_=CF.pk;P_.ids=L.filter(c=>!S.list.includes(c.id)&&!P_.seen.has(c.id)&&!noCt(c)).slice(0,20).map(c=>c.id);P_.i=0;P_.res={};}
 function cfPick(){const f=S.filt,key=[f.field,f.sub,f.type,f.q].join("|");if(!CF.pk||CF.pk.key!==key){CF.pk={key,seen:new Set()};pkRound();}
   const P_=CF.pk,n=P_.ids.length,r=Object.values(P_.res),cnt=v=>r.filter(x=>x===v).length,back=P_.i?`<button class="link m" data-act="pkBack">← Back</button>`:"";
   if(!n)return `<div class="cf-pk"><div class="cf-big"><h2>Nothing left to pick here.</h2><p class="ds" style="margin-top:8px">You've been through every organisation that fits these filters, or they're all selected. Try another field, or switch to the list.</p><div class="row" style="margin-top:16px"><button class="btn" data-act="cfView" data-k="list">Show the list</button><button class="link" data-act="clearF">Show everything</button></div></div></div>`;
@@ -2799,7 +2802,7 @@ function refill(n,only){n=Math.min(n,selRoom());if(n<=0)return [];const X=cix(),
   const cent=ids=>{const m=new Map();ids.forEach(id=>{const i=ix.get(id);if(i==null)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
   const kept=S.list.filter(id=>ix.has(id)),neg=[...MX.rm,...MX.out,...S.soft].filter(id=>ix.has(id)),off=[...MX.off];
   const bad=new Set([...S.list,...MX.rm,...MX.out,...MX.sug,...S.soft,...S.log.map(l=>l.id)]);
-  const cand=COS.filter(c=>!bad.has(c.id)&&S.fb[c.id]!==-1&&!off.some(k=>mxHas(c,k))&&(!only||mxHas(c,only)));if(!cand.length)return [];
+  const cand=COS.filter(c=>!bad.has(c.id)&&!noCt(c)&&S.fb[c.id]!==-1&&!off.some(k=>mxHas(c,k))&&(!only||mxHas(c,only)));if(!cand.length)return [];
   const pos=kept.length?simTo(cent(kept)):null,ng=neg.length?simTo(cent(neg)):null,ms=Math.max(...cand.map(c=>SCORE[c.id]||0),1e-6);
   const val=new Map(cand.map(c=>{const i=ix.get(c.id);return [c.id,(SCORE[c.id]||0)/ms+(pos&&pos.mx?.5*pos.acc[i]/pos.mx:0)-(ng&&ng.mx?.5*ng.acc[i]/ng.mx:0)];}));
   const byV=a=>a.sort((x,y)=>val.get(y.id)-val.get(x.id)||tieB(y)-tieB(x));
