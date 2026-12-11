@@ -911,6 +911,16 @@ details.rw .dd i{color:var(--ink)}
 .ms-tok{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ms-mk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 8px}
 .ms-ow{margin:0;padding-left:18px;color:var(--warn);font-size:14px;line-height:1.5}.ms-ow li{margin:4px 0}
+/* Page transitions: content fades and rises slightly when the route changes; the sidebar stays put */
+html.vt #app{view-transition-name:page}
+::view-transition-old(page){animation:pgOut .14s ease-in both}
+::view-transition-new(page){animation:pgIn .26s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+@keyframes pgOut{to{opacity:0;transform:translateY(-4px)}}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes pgFade{from{opacity:0}}
+#app.pgin{animation:pgFade .24s ease-out}
+@media (prefers-reduced-motion:reduce){#app.pgin{animation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -3524,7 +3534,9 @@ function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two differe
   if(gdOn()&&!gdLive()&&!GD.busy&&!gdMeta().e&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
 function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"&&route()!=="mix"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();if(r==="companies")trayFit();}
-window.addEventListener("hashchange",()=>{if(!["cv","email"].includes(route()))RET="";render();window.scrollTo(0,0);});
+/* Route changes animate: a View Transition where the browser has one, else a short fade on #app (pgGo). */
+const RM=matchMedia("(prefers-reduced-motion: reduce)");function pgGo(){const go=()=>{render();window.scrollTo(0,0);};if(document.startViewTransition&&!RM.matches&&!document.hidden){try{const H=document.documentElement;H.classList.add("vt");const t=document.startViewTransition(go);t.finished.finally(()=>H.classList.remove("vt"));return;}catch(e){document.documentElement.classList.remove("vt");}}go();const a=$("#app");if(a&&!RM.matches){a.classList.remove("pgin");void a.offsetWidth;a.classList.add("pgin");}}
+window.addEventListener("hashchange",()=>{if(!["cv","email"].includes(route()))RET="";pgGo();});
 
 /* ============ events ============ */
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("grow"))grow(t);
