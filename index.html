@@ -1712,7 +1712,8 @@ const jsPdfLib=async()=>{if(!window.jspdf)await loadScript("https://cdnjs.cloudf
 /* Save a file on the student's device: Claude's downloads inside Claude, a normal browser download elsewhere */
 async function saveBlob(blob,filename){if(downloads){await downloads.save({filename,data:blob});return;}
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
-const cvFile=c=>`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,mailFile=c=>`email-${slug(c.name)}.pdf`;
+/* every CV file, whatever its type, is named after the student (Aisha-Tan-CV.pdf): it is what an employer sees */
+const cvFile=()=>gmFn(),mailFile=c=>`email-${slug(c.name)}.pdf`;
 async function savePdf(make,c,file){try{await saveBlob(await make(c),file(c));toast("Saved to your device");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here. Use the copy button instead.");}}
 /* ---- School document (Dec 2026) ----
    A letter or form from the student's school for internship hosts. The file lives only in this browser's IndexedDB
@@ -3465,8 +3466,8 @@ async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-")
   if(r.status===401){GM.tok="";return {err:"Your Gmail connection ran out. Press Send again to reconnect."};}
   if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return {err:"Gmail didn't send it"+(m?": "+m:".")};}
   try{const j=await r.json();return {id:j.id||"",threadId:j.threadId||""};}catch(_){return {id:"",threadId:""};}}
-/* the CV file is named after its CV type, e.g. Aisha-Tan-Startup-CV-tech-software.pdf */
-const gmFn=c=>(((P().name||"My").trim()+(c?" "+cvLabel(c):" CV")).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf");
+/* the CV file is named after the student only (Aisha-Tan-CV.pdf), never the CV type: the employer sees this name */
+const gmFn=()=>(((P().name||"My").trim()+" CV").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf");
 /* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message.
    The tracker row keeps Gmail's message and conversation ids (gid, tid) and our Message-ID (mid) for follow-ups. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
@@ -3874,8 +3875,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cfFlt":CF.flt=!CF.flt;render();return;
     case "cfReset":S.filt.type="";S.filt.sub="";S.filt.q="";S.filt.n=12;break;
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
-    case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,x=>cvFile(x).replace(/\.pdf$/,"-plain.pdf"));return;}
-    case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,y=>cvFile(y).replace(/\.pdf$/,"-plain.pdf"));return;}
+    case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,cvFile);return;}
+    case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,cvFile);return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
     case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
