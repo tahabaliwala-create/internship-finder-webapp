@@ -1427,9 +1427,12 @@ Return only JSON: {"why":"","fit":""}, with an empty string for any part not req
 const EMAIL_SLOP=new RegExp(AI_SLOP.source.replace(/\)\\b$/,"|i hope this (?:email|message) finds you\\w*|reaching out|esteemed|thrilled|delighted|fascinat\\w*|inspir\\w*|resonat\\w*|align\\w* with|testament|commitment to excellence|innovative|renowned|industry[- ]leading|leading|impressive|amazing|incredible|truly|deeply|admire|dream)\\b"),"i");
 const slopIn=(t,src)=>(String(t).match(new RegExp(EMAIL_SLOP.source,"gi"))||[]).filter(m=>!String(src).toLowerCase().includes(m.toLowerCase()));
 const tlKey=t=>String(t||"").toLowerCase().split(/\s*[,(–—:-]\s*/)[0].split(/\s+/).slice(0,3).join(" ").trim();
+/* keep the input small: about = first two sentences (≤60 words), entry details ≤40 words; mlCheck still checks against the full texts */
+const capW=(t,n)=>{const w=String(t||"").trim().split(/\s+/).filter(Boolean);return w.length>n?w.slice(0,n).join(" ").replace(/[,;:]$/,"")+"…":w.join(" ");};
+const aboutShort=c=>capW((String(about(c)||"").replace(/\s+/g," ").trim().match(/[^.!?]+(?:(?<=\b(?:St|Pte|Co|Ltd|Dr|Mr|Mrs|No))\.[^.!?]*)*[.!?]?/g)||[]).slice(0,2).join(" ").replace(/\s+/g," ").trim(),60);
 function mlInputs(c){const p=P(),A=app(c.id),ent=topEnts(c,3);
-  return {company:{name:c.name,kind:TYPE[c.type],industry:IND[c.ind],about:String(about(c)||""),note:c.note||""},
-    student:{level:p.level,interests:p.interests.map(i=>IND[i]).join(", "),keen:p.keen.trim(),entries:ent.map(e=>({title:e.title.trim(),detail:(e.detail||"").trim()}))},
+  return {company:{name:c.name,kind:TYPE[c.type],industry:IND[c.ind],about:aboutShort(c),note:c.note||""},
+    student:{level:p.level,interests:p.interests.map(i=>IND[i]).join(", "),keen:p.keen.trim(),entries:ent.map(e=>({title:e.title.trim(),detail:capW(e.detail,40)}))},
     notes:A.why.trim(),slots:[...(A.why.trim()?[]:["why"]),...(ent.length?["fit"]:[])]};}
 function mlCheck(c,o,inp){const src=[JSON.stringify(inp.company),JSON.stringify(inp.student),inp.notes,profileText(),c.name,TYPE[c.type],IND[c.ind],WORK[c.ind]||"",KIND[c.ind]||""].join(" "),res={},why=[];
   for(const k of inp.slots){let t=String(o&&o[k]||"").trim().replace(/\s+/g," ").replace(/^["“]|["”]$/g,"");const w=words(t),n=(t.match(/[.!?](?=\s|$)/g)||[]).length;let bad="";

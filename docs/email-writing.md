@@ -65,7 +65,7 @@ Nothing is ever sent without the student pressing send, and an edited email is n
 ## Momen and cost
 
 - Task `write_email` runs on the existing agent `internship_helper`, **Claude Haiku 5.5**. No other model or agent.
-- About 1,100 tokens in and 120 out: about 150 AI points per email (0.09 per input token, 0.43 per output token), so about 15,000 points for a student's 100 emails. A $10 top-up (6,000,000 points) covers about 40,000 emails.
+- Measured on 11 Dec 2026: about 150 to 400 AI points per email (0.09 per input token, 0.43 per output token; the counter readings of about 420 and 913 a call included other traffic, so they are upper limits). That is about 15,000 to 40,000 points for a student's 100 emails, and each "Rewrite with AI" is one more call. A $10 top-up (6,000,000 points) covers about 15,000 to 40,000 emails. To keep it down, the page sends only the first two sentences of the about text (at most 60 words) and caps each entry's detail at 40 words; the checks still compare against the full texts.
 - To add it to the live backend, run `docs/momen-agent-upgrade-prompt.md` once in Claude Code on the owner's computer. Until then Momen answers `UNSUPPORTED`, the page remembers that for an hour (`NO_TASK`) and writes every part by rule.
 - The prompt lives in four places, kept word for word: `WRITE_EMAIL_PROMPT` in `index.html`, `SYSTEM` in `worker/ai-worker.js`, the System prompt block in `docs/momen-setup.md`, and the **Pick task instructions** table in Momen.
 
