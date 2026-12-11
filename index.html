@@ -3064,7 +3064,7 @@ async function gmLoad(){if(!gmOn())return;if(!window.google||!google.accounts||!
 function gmConnect(){return new Promise(async(ok,no)=>{await gmLoad();if(!gmTC)return no(new Error(GM.err||"Google sign-in is not available."));
   gmTC.callback=r=>{if(r.error)return no(new Error(r.error==="access_denied"?"You didn't allow sending.":"Google said: "+r.error));if(!google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/gmail.send"))return no(new Error("Tick the box that lets the app send email, or use Open in Gmail."));GM.tok=r.access_token;GM.exp=Date.now()+(+r.expires_in||3600)*1000-60000;ok();};
   gmTC.error_callback=e=>no(new Error(e&&e.type==="popup_closed"?"The Google window was closed.":"The Google window was blocked. Allow pop-ups for this page."));
-  gmTC.requestAccessToken({prompt:GM.tok?"":"consent"});});}
+  const hn=(GD&&GD.email)||gdMeta().e;gmTC.requestAccessToken(hn?{prompt:"",login_hint:hn}:{prompt:""});});}
 const b64u=s=>btoa(unescape(encodeURIComponent(s)));
 const wrap76=s=>s.replace(/.{1,76}/g,"$&\r\n").trim();
 const mHdr=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+b64u(s)+"?=";
@@ -3233,19 +3233,29 @@ async function gdWrite(){const at=new Date().toISOString(),body=JSON.stringify({
 const gdErr=e=>e.message==="expired"?"Your Google sign-in ran out.":/^drive:/.test(e.message)?"Couldn't save to Google Drive ("+e.message.slice(6)+").":/fetch|network/i.test(e.message)?"Couldn't reach Google Drive. Check your internet connection.":e.message;
 function gdQueue(){if(!gdLive()||GD.ask)return;clearTimeout(GD.t);GD.t=setTimeout(gdPush,3000);}
 async function gdPush(){if(!gdLive()||GD.ask)return;try{await gdWrite();GD.err="";}catch(e){GD.err=gdErr(e);}nav();}
+/* Google tokens last about an hour and live in memory only, so a reload or the hour running out drops the connection.
+   Someone who signed in on this browser before (if_gd) is reconnected on their next tap on a button or link: Google's
+   window opens and closes by itself (no account picker or consent again). Also refreshes in the last 5 minutes. */
+function gdAuto(e){if(!gdOn()||GD.busy||GD.ask||!gdMeta().e||!window.google||!gdTC)return;
+  const t=e.target.closest&&e.target.closest("[data-act],a,button");if(!t||t.closest('[data-act="gdOut"],[data-act="gdIn"],[data-act="startIn"],[data-act="wipe"],[data-act="wipeAsk"],[data-act="gdUse"],[data-act="gdKeep"]'))return;
+  if(Date.now()-(GD.tried||0)<10*60e3)return;
+  if(!gdLive()){GD.tried=Date.now();gdSignIn(1);}
+  else if(GD.exp-Date.now()<5*60e3){GD.tried=Date.now();gdConnect().then(gdQueue,()=>{});}}
+document.addEventListener("click",gdAuto,true);
+if(gdOn()&&gdMeta().e)gdLoad().catch(()=>{});
 const hasData=s=>{const p=s.profile||{};return !!(p.name||p.statement||["education","experience","projects","awards","leadership","community"].some(k=>(p[k]||[]).length)||(s.log||[]).length||Object.keys(s.cvs||{}).length||Object.keys(s.fb||{}).length);};
 /* Sign in, then: no Drive file → save this browser's; Drive unchanged since our last sync, or same → keep this browser's;
    this browser empty → load Drive's; otherwise ask which to keep. */
-async function gdSignIn(){if(GD.busy)return;GD.busy=true;GD.err="";nav();
+async function gdSignIn(quiet){if(GD.busy)return;GD.busy=true;GD.err="";nav();
   try{await gdConnect();
     try{GD.email=(await (await gdFetch("https://www.googleapis.com/oauth2/v3/userinfo")).json()).email||"";}catch(_){}
-    const m=gdMeta(),f=await gdFind();GD.fid=f?f.id:"";gdMeta(GD.email,m.at);
-    if(!f){await gdWrite();toast("Signed in. Your progress now saves to your Google Drive");}
+    const m=gdMeta();GD.email=GD.email||m.e||"";const f=await gdFind();GD.fid=f?f.id:"";gdMeta(GD.email,m.at);
+    if(!f){await gdWrite();if(!quiet)toast("Signed in. Your progress now saves to your Google Drive");}
     else{const j=await (await gdFetch(DRV+"/"+f.id+"?alt=media")).json(),st=j&&j.state;GD.at=j&&j.at||"";
-      if(!st||!hasData(st)||(m.at&&m.at===j.at&&m.e===GD.email)||JSON.stringify(st)===JSON.stringify(S)){await gdWrite();toast("Signed in. Saving to your Google Drive");}
+      if(!st||!hasData(st)||(m.at&&m.at===j.at&&m.e===GD.email)||JSON.stringify(st)===JSON.stringify(S)){await gdWrite();if(!quiet)toast("Signed in. Saving to your Google Drive");}
       else if(!hasData(S)){loadState(st);retrain();gdMeta(GD.email,GD.at);try{localStorage.setItem("if_state_v1",JSON.stringify(S));}catch(_){}toast("Loaded your saved progress");}
       else GD.ask={state:st,at:GD.at||f.modifiedTime};}
-  }catch(e){GD.err=gdErr(e);}
+  }catch(e){GD.err=quiet?"":gdErr(e);}
   GD.busy=false;render();}
 function gdOff(){try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok,()=>{});}catch(_){}clearTimeout(GD.t);Object.assign(GD,{tok:"",exp:0,email:"",fid:"",err:"",ask:null});try{localStorage.removeItem("if_gd");}catch(_){}}
 /* "Delete my data": removes the Drive file too when signed in, then signs out */
@@ -3265,7 +3275,7 @@ const gdStart=()=>GD_START?`<div class="gdmod" data-act="startX"><div class="car
   <div class="row" style="margin-top:22px;gap:14px;align-items:center"><button class="btn" data-act="startIn">${GD.busy?"Connecting…":"Sign in with Google"}</button><button class="link" data-act="startSkip">Skip for now</button></div>
   <p class="note" style="margin-top:14px">You can sign in later from the top-right corner.</p></div></div>`:"";
 function gdBanner(){if(GD.ask)return `<div class="gdbar"><b>You have two different copies of your progress.</b> Your Google Drive has one saved ${esc(gdWhen(GD.ask.at))}, and this browser has another. Which do you want to keep? The other one is replaced.<div class="row" style="margin-top:10px;gap:12px"><button class="btn small" data-act="gdUse">Use my Google Drive copy</button><button class="btn small ghost" data-act="gdKeep">Keep this browser's</button></div></div>`;
-  if(gdOn()&&!gdLive()&&!GD.busy&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
+  if(gdOn()&&!gdLive()&&!GD.busy&&!gdMeta().e&&(route()==="send"||route()==="batch"))return `<div class="gdbar"><b>Sign in with Google before you send.</b> Your sent emails and tracker are then saved to your own Google Drive, so you won't lose track of who you've written to if this browser is cleared.${GD.err?` <span style="color:var(--acc)">${esc(GD.err)}</span>`:""}<div style="margin-top:10px"><button class="btn small" data-act="gdIn">Sign in with Google</button></div></div>`;
   if(GD.err&&route()!=="home")return `<div class="gdbar">${esc(GD.err)} Your changes are still saved in this browser. <button class="link" data-act="gdIn">${gdLive()?"Try again":"Sign in again"}</button></div>`;return "";}
 function render(){const hs=hSave();if(TALK.on&&(route()!=="profile"||S.ob.path!=="talk"))talkStop();if(scoreDirty&&route()!=="profile"){scoreDirty=false;retrain();}if(CF.dirty&&route()!=="companies"&&route()!=="mix"){CF.dirty=0;retrain();}nav();const r=route();if(gmOn()&&(r==="send"||r==="batch"))gmLoad();$("#app").innerHTML=gdBanner()+(["cv","email","send"].includes(r)&&S.list.includes(S.sel)?`<p style="margin-bottom:14px"><a class="link" href="#batch">← Back to your selected organisations</a></p>`:"")+V[r]();growAll();hLoad(hs);if(r==="companies"&&CF.foc&&document.activeElement===document.body){const x=document.querySelector(`.cf-row[data-id="${CF.foc}"],.cf-card[data-id="${CF.foc}"]`);if(x)x.focus({preventScroll:true});}if(r==="home")lpFX();if(r==="companies")trayFit();}
 window.addEventListener("hashchange",()=>{if(!["cv","email"].includes(route()))RET="";render();window.scrollTo(0,0);});
@@ -3402,7 +3412,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gOff":{try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.exp=0;GM.rtok="";GM.rexp=0;toast("Gmail disconnected");break;}
     case "gdIn":await gdSignIn();return;
     case "lpHow":{e.preventDefault();const h=$("#lp-how");if(!h){location.hash="home";return;}h.scrollIntoView({behavior:LPRM()?"auto":"smooth"});return;}
-    case "startGo":e.preventDefault();if(!gdOn()||gdLive()){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
+    case "startGo":e.preventDefault();if(!gdOn()||gdLive()||gdMeta().e){location.hash="#profile";return;}GD_START=true;GD.err="";render();return;
     case "startIn":if(GD.busy)return;await gdSignIn();if(gdLive()){GD_START=false;location.hash="#profile";}else render();return;
     case "startSkip":GD_START=false;GD.err="";location.hash="#profile";return;
     case "startX":if(e.target!==b)return;GD_START=false;render();return;
