@@ -805,6 +805,7 @@ details.said{margin-top:22px;max-width:900px;color:var(--mute);font-size:15px}de
 .cvside .tabs2{margin-bottom:14px}
 .ch .ch-tg{margin-top:10px;width:100%}.ch-in{display:flex;gap:8px;margin-top:12px;align-items:center}.ch-in .in{flex:1;min-width:0}.ch-msg{margin-top:10px;font-size:14px;line-height:1.45}.ch-msg.bad{color:var(--warn)}
 .chm{margin-top:20px}.chm.card{padding:16px 18px}.chm h3{font:500 15px var(--sans);letter-spacing:0}.ch-ent{display:flex;align-items:center;gap:8px;margin-top:10px}.ch-ent .in{flex:1;min-width:0}
+.ch-scope{margin:10px 0 4px;display:grid;gap:8px}.ch-scope .tones{flex-wrap:wrap}.ch-inc{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}.ch-pk{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--s3)}.ch-pk label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}.ch-pk .lab{margin:8px 0 2px}.ch-pk small{color:var(--quiet)}.ch-fail{margin-top:8px;font-size:13px;color:var(--mute)}.ch-fail ul{margin:6px 0 0 18px}.ms-chg{margin:8px 0 0}
 .ch-pv{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}.ch-pv .ms-body{max-height:360px;overflow:auto;white-space:pre-wrap;margin-top:6px}.ch-pv .row{margin-top:10px;gap:12px;align-items:center}
 .rc{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin-bottom:12px}
 .rc h3{font:500 15px var(--sans);letter-spacing:0;display:flex;align-items:center;gap:8px}
@@ -921,6 +922,10 @@ html.vt #app{view-transition-name:page}
 @keyframes pgFade{from{opacity:0}}
 #app.pgin{animation:pgFade .24s ease-out}
 @media (prefers-reduced-motion:reduce){#app.pgin{animation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.sdoc-f{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;background:var(--s3,transparent)}
+.sdoc-f .ic{color:var(--acc);display:flex}.sdoc-f .sd-g{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}.sdoc-f .sd-g b{word-break:break-all}
+.sdoc-f.miss{border-color:var(--warn)}.sdoc-f.miss .note{color:var(--warn)}
+.sdoc .tap.sm button{font-size:13px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -1028,7 +1033,7 @@ const COS=[];
 const BASE_N=COS.length;
 
 /* ============ state ============ */
-const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",sq:null,apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:"",own:[]},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
+const blank=()=>({profile:{name:"",level:"",school:"",phone:"",email:"",linkedin:"",github:"",site:"",dates:"",dr:null,programme:"",sdoc:null,keen:"",interests:[],statement:"",objective:"",education:[],experience:[],awards:[],leadership:[],community:[],projects:[],skills:"",languages:"",soft:""},fb:{},custom:[],cvs:{},sel:"",sq:null,apps:{},log:[],list:[],soft:[],shared:"",mail:{tpl:"",own:[]},hush:{},stDraft:null,ob:{path:"",step:1,done:false,talk:["","","","","","","",""],ti:0,chk:{},kinds:{},og:""},look:{theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""},open:"",filt:{field:"you",sub:"",type:"",q:"",n:12,view:"list"}});
 let S=blank();
 /* Loads saved state (from this browser or the student's Google Drive), merged with blank() so old saves keep working */
 function loadState(j){if(!j||!j.profile)return false;COS.length=BASE_N;S=Object.assign(blank(),j,{profile:Object.assign(blank().profile,j.profile),filt:Object.assign(blank().filt,j.filt||{}),ob:Object.assign(blank().ob,j.ob||{}),look:Object.assign(blank().look,j.look||{}),mail:Object.assign(blank().mail,j.mail||{})});{const p=j.profile;if(!j.ob&&(p.name||p.statement||LISTS.some(k=>(p[k]||[]).length)))S.ob.done=true;if(!Array.isArray(S.ob.talk))S.ob.talk=[];if(S.ob.talk.length<8){const o=S.ob.talk;S.ob.talk=S.ob.talk.length===4?[o[0],"",o[1],"",o[2],"",o[3],""]:Object.assign(["","","","","","","",""],o);}if(S.ob.ti>7)S.ob.ti=0;}S.custom.forEach(c=>COS.push(c));if(!FIELD[S.filt.field]||S.filt.field==="other")S.filt.field="all";S.profile.interests=S.profile.interests.filter(k=>IND[k]);if(S.sel&&!COS.some(c=>c.id===S.sel))S.sel="";S.list=(S.list||[]).filter(id=>COS.some(c=>c.id===id)&&!S.log.some(l=>l.id===id));if(!Array.isArray(S.soft))S.soft=[];return true;}
@@ -1624,7 +1629,7 @@ function ownWarn(o){const all=o.subject+"\n"+o.body,w=[];
 /* which template an organisation gets: research → scientist (unless the long one was chosen for it), else its own pick, the shared pick, or "short" */
 const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"&&!ownOf(t)?"sci":tplGet(t)?t:"short";};
 function tplRec(){const p=P();if(p.programme.trim())return "school";const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level)||n<2)return "shadow";return "short";}
-function draft(c,t){const x=mctx(c),d=(tplGet(t||tplOf(c))||MT.short).make(c,x);return {subject:d.subject,body:d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n")};}
+function draft(c,t){const k=t||tplOf(c),x=mctx(c),d=(tplGet(k)||MT.short).make(c,x),b=d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n");return {subject:d.subject,body:ownOf(k)?b:attFix(b)};}
 /* ---- AI for the email slots (task write_email; same text as in worker/ai-worker.js and docs/momen-setup.md) ----
    The AI writes only "why" and "fit". mlCheck throws away any slot with a fact, number, name, claim or stock phrase that
    isn't in the input, or the wrong length, and the rule sentence is used instead. Results are kept per organisation
@@ -1696,7 +1701,7 @@ function strayNumbers(body,c){const p=P();const allow=(profileText()+" "+[p.name
 const FU_DAYS=[7,14];
 function followUp(l,n){const p=P(),sig=`\n\nYours sincerely,\n${p.name}${p.phone?"\n"+p.phone:""}`,to=`Dear ${l.toName||"Hiring Team"},\n\n`;n=n==null?fuNext(l)?fuNext(l).k:0:n;
   return n?`${to}I am writing once more about my email of ${fmtD(l.date)} on a short internship with ${l.name}. If someone else would be the right person to ask, I would be grateful if you could let me know.\n\nThank you for your time, and I hope to hear from you.${sig}`
-  :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV again in case it is useful.\n\nThank you for your time.${sig}`;}
+  :`${to}I am following up on my email of ${fmtD(l.date)} about a short internship with ${l.name}${p.dates?" from "+p.dates:""}. I understand you are busy, and I am still very keen. I have attached my CV${sdOn()?" and "+sdLab():""} again in case ${sdOn()?"they are":"it is"} useful.\n\nThank you for your time.${sig}`;}
 function fuNext(l){if(!l||l.status!=="Waiting"||l.bounce)return null;const f=l.fu||[],k=f.length;if(k>=FU_DAYS.length)return null;
   const at=Math.max(new Date(l.date).getTime()+FU_DAYS[k]*864e5,k?new Date(f[k-1].at).getTime()+3*864e5:0);return {k,at,due:Date.now()>=at};}
 const fuSubj=l=>{const s=l.subj||(S.apps[l.id]||{}).subject||"Internship enquiry";return /^re:/i.test(s)?s:"Re: "+s;};
@@ -1707,8 +1712,52 @@ const jsPdfLib=async()=>{if(!window.jspdf)await loadScript("https://cdnjs.cloudf
 /* Save a file on the student's device: Claude's downloads inside Claude, a normal browser download elsewhere */
 async function saveBlob(blob,filename){if(downloads){await downloads.save({filename,data:blob});return;}
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
-const cvFile=c=>`${slug(P().name||"cv")}-${slug(cvLabel(c))}.pdf`,mailFile=c=>`email-${slug(c.name)}.pdf`;
+/* every CV file, whatever its type, is named after the student (Aisha-Tan-CV.pdf): it is what an employer sees */
+const cvFile=()=>gmFn(),mailFile=c=>`email-${slug(c.name)}.pdf`;
 async function savePdf(make,c,file){try{await saveBlob(await make(c),file(c));toast("Saved to your device");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here. Use the copy button instead.");}}
+/* ---- School document (Dec 2026) ----
+   A letter or form from the student's school for internship hosts. The file lives only in this browser's IndexedDB
+   ("if_files", key "sdoc"), never in localStorage or Drive; P().sdoc = {name, size, at, label} holds its details. Images
+   become a one-page A4 PDF, so hosts always get a PDF. It goes with every email sent through Gmail (gmSend, the first
+   follow-up), next to the CV for that organisation's CV type; attFix() names it in the email's attachment sentence. */
+const SDOC_MAX=4*1024*1024,SDOC_L=["a letter from my school","my school's internship letter","my school's programme details"],SDOC_MISS="Your school document isn't on this device. Upload it again on your profile, or remove it there.";
+const FD={db:null,has:null,busy:false,msg:""};
+function fdDb(){return FD.db||(FD.db=new Promise((ok,no)=>{try{if(!window.indexedDB)return no(new Error("idb"));const r=indexedDB.open("if_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}}).catch(e=>{FD.db=null;throw e;}));}
+async function fdOp(mode,fn){const db=await fdDb();return new Promise((ok,no)=>{const tx=db.transaction("f",mode),r=fn(tx.objectStore("f"));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error);});}
+const fdPut=(k,b)=>fdOp("readwrite",o=>o.put(b,k)),fdGet=k=>fdOp("readonly",o=>o.get(k)).catch(()=>undefined),fdDel=k=>fdOp("readwrite",o=>o.delete(k)).catch(()=>{});
+async function fdWipe(){try{const db=FD.db&&await FD.db;if(db)db.close();}catch(_){}FD.db=null;FD.has=null;await new Promise(ok=>{try{const r=indexedDB.deleteDatabase("if_files");r.onsuccess=r.onerror=r.onblocked=()=>ok();}catch(_){ok();}});}
+const sdOn=()=>!!(P().sdoc&&P().sdoc.name),sdLab=()=>((P().sdoc||{}).label||"").trim()||SDOC_L[0];
+const sdFn=()=>{const n=((P().sdoc||{}).name||"school-document").replace(/\.[a-z0-9]+$/i,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");return (n||"school-document")+".pdf";};
+/* is the file here? (checked once per page load, then kept in FD.has) */
+function sdCheck(){if(!sdOn()){FD.has=false;return;}if(FD.has!==null||FD.busy)return;FD.busy=true;fdGet("sdoc").then(b=>{FD.has=!!b;FD.busy=false;if(route()==="profile"||route()==="send")render();});}
+/* the school document as base64 for an attachment: "" with none on file, null when it is on file but not on this device */
+async function sdB64(){if(!sdOn())return "";const b=await fdGet("sdoc");FD.has=!!b;return b?await blob64(b):null;}
+async function imgPdf(f){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
+  const cv=document.createElement("canvas"),k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+  const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),W=190,H=277,r=Math.min(W/cv.width,H/cv.height),w=cv.width*r,h=cv.height*r;d.addImage(cv.toDataURL("image/jpeg",0.88),"JPEG",10+(W-w)/2,10,w,h);return d.output("blob");}finally{URL.revokeObjectURL(u);}}
+async function sdAdd(f){if(!f)return;const nm=f.name||"school-document",ty=(f.type||"").toLowerCase(),pdf=ty==="application/pdf"||/\.pdf$/i.test(nm),img=/^image\/(png|jpe?g)$/.test(ty)||/\.(png|jpe?g)$/i.test(nm);
+  FD.msg="";if(!pdf&&!img){FD.msg="Use a PDF, JPG or PNG. For a Word file, save it as a PDF first.";render();return;}
+  if(f.size>SDOC_MAX){FD.msg=`That file is ${(f.size/1048576).toFixed(1)} MB. Use one under 4 MB so it fits in an email.`;render();return;}
+  FD.msg="Adding it…";render();let b;try{b=pdf?f:await imgPdf(f);}catch(e){FD.msg="That picture couldn't be read. Try a PDF or another photo.";render();return;}
+  if(b.size>SDOC_MAX){FD.msg="That picture is too big once turned into a PDF. Try a smaller one.";render();return;}
+  try{await fdPut("sdoc",b);}catch(e){FD.msg="This browser won't store files (private browsing can block it). Try a normal window.";render();return;}
+  const o=P().sdoc||{};P().sdoc={name:nm.replace(/\.(png|jpe?g)$/i,".pdf"),size:b.size,at:new Date().toISOString(),label:o.label||""};FD.has=true;FD.msg="";save();toast("School document added. It goes with every email.");render();}
+const kb=n=>n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB";
+function sdocBox(){const d=P().sdoc,on=sdOn();if(on)sdCheck();const miss=on&&FD.has===false,lab=sdLab();
+  return `<div class="sdoc"><p class="note" style="margin:0 0 12px">If your school gave you a letter or form for internship hosts, add it here. It goes with every email, next to the CV made for that kind of organisation.</p>
+  ${on?`<div class="sdoc-f${miss?" miss":""}"><span class="ic">${ICO.doc}</span><div class="sd-g"><b>${esc(d.name)}</b><span class="note">${miss?"Not on this device. Upload it again here.":kb(d.size||0)+" · kept in this browser only"}</span></div>
+    <div class="row" style="gap:12px">${miss?"":`<button class="link m" data-act="sdView">Preview</button>`}<label class="link m" style="cursor:pointer">${miss?"Upload again":"Replace"}<input type="file" id="sdocFile" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label><button class="link m" data-act="sdDel">Remove</button></div></div>
+    <div class="field" style="margin-top:14px"><span class="lab">Emails call it</span><div class="tap sm">${SDOC_L.map(x=>`<button class="${lab===x?"on":""}" data-act="sdLabel" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <input class="in" style="margin-top:8px" id="sdocLab" value="${esc((d.label||"").trim()&&!SDOC_L.includes(d.label.trim())?d.label:"")}" placeholder="Or in your words, e.g. my school's endorsement form"></div>
+    <p class="note" style="margin-top:8px">So emails say: “My CV and ${esc(lab)} are attached.”</p>`
+  :`<label class="btn ghost small" style="cursor:pointer">${ICO.plus} Add my school document<input type="file" id="sdocFile" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label><span class="note" style="margin-left:12px">PDF, JPG or PNG, up to 4 MB. Optional.</span>`}
+  ${FD.msg?`<p class="note" style="margin-top:10px;color:var(--warn)">${esc(FD.msg)}</p>`:""}</div>`;}
+/* names the school document in the email's attachment sentence (rule templates only; edited emails are left alone) */
+function attFix(body){if(!sdOn()||/school'?s? (document|internship document|letter)|school document/i.test(body))return body;const L=sdLab();
+  return body.replace(/\bMy (CV|resume) is attached\b/,`My $1 and ${L} are attached`).replace(/\bI have attached my (CV|resume)(?! and)\b/,`I have attached my $1 and ${L}`);}
+/* saves this organisation's CV and the school document, for sending from Gmail by hand */
+async function dlAtt(c){try{await saveBlob(await cvPDF(c),cvFile(c));if(sdOn()){const b=await fdGet("sdoc");if(b){await new Promise(r=>setTimeout(r,400));await saveBlob(b,sdFn());}else{toast(SDOC_MISS);return;}}toast(sdOn()?"CV and school document saved. Attach both in Gmail.":"CV saved. Attach it in Gmail.");}catch(err){if(!(err&&err.code==="declined"))toast("Could not make the PDF here.");}}
+const attNote=c=>`${esc(cvLabel(c))}${sdOn()?" + school document":""}`;
 /* The email as a PDF, for the student's own records: To, subject and body as they are now */
 async function mailPDF(c){const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"}),A=ensureDraft(c),L=20,W=170,BOT=280;let y=24,F="times";const R=lkR(lkOf(c));/* same font and colour as the student's CV */
   try{await fontLoad(R.f);F=await pdfFont(d,R.f);}catch(e){F="times";}
@@ -2289,19 +2338,20 @@ function nextBest(){const p=P(),E=RANKED.reduce((a,k)=>a+entN(k),0),T=RANKED.fil
     [!entN("experience"),"add any work experience. Job shadowing and helping out count.","experience",1],[!entN("awards"),"add an achievement or programme. Taking part counts.","awards",1],
     [T.length,`check the tip${T.reduce((a,k)=>a+tipN(k),0)>1?"s":""} under your ${SECL[T[0]]?SECL[T[0]].toLowerCase():"entries"}.`,T[0]]];
   const x=L.find(r=>r[0]);return x?{t:x[1],s:x[2],add:!!x[3]}:null;}
-const GSEC=[["about","About you"],["interests","Interests"],["education","Education"],["experience","Experience"],["projects","Projects"],["awards","Achievements"],["leadership","Leadership & CCA"],["community","Community service"],["skills","Skills & languages"],["statement","Personal statement"]];
+const GSEC=[["about","About you"],["interests","Interests"],["education","Education"],["experience","Experience"],["projects","Projects"],["awards","Achievements"],["leadership","Leadership & CCA"],["community","Community service"],["skills","Skills & languages"],["statement","Personal statement"],["sdoc","School document"]];
 function secSum(s){const p=P();if(s==="about")return [p.name,p.level,p.school].filter(x=>x.trim()).join(" · ");
   if(s==="interests"){const a=p.interests.map(k=>IND[k]);return a.length?a.slice(0,3).join(", ")+(a.length>3?` +${a.length-3} more`:""):p.keen.trim();}
   if(s==="skills")return [p.skills,p.languages].filter(x=>x.trim()).join(" · ");
   if(s==="statement")return p.statement.trim()?`Written · ${words(p.statement)} words`:S.stDraft?"A draft is waiting for you":"";
+  if(s==="sdoc")return sdOn()?p.sdoc.name+" · goes with every email":"";
   const L=p[s].filter(e=>e.title.trim()||e.detail.trim());if(!L.length)return "";if(s==="education"){const e=L[0];return [e.title,(e.subjects||"").trim()].filter(Boolean).join(" · ")+(L.length>1?` +${L.length-1} more`:"");}
   return L.slice(0,2).map(e=>e.title||e.detail).join("; ")+(L.length>2?` +${L.length-2} more`:"");}
-const NONE={experience:"Nothing yet. Job shadowing counts.",awards:"Nothing yet. Taking part counts.",leadership:"Nothing yet. CCA members count.",community:"Nothing yet",projects:"Nothing yet. School projects count.",education:"Nothing yet",about:"Add your name and school",interests:"Nothing picked yet",skills:"Nothing yet",statement:"Not written yet"};
+const NONE={experience:"Nothing yet. Job shadowing counts.",awards:"Nothing yet. Taking part counts.",leadership:"Nothing yet. CCA members count.",community:"Nothing yet",projects:"Nothing yet. School projects count.",education:"Nothing yet",about:"Add your name and school",interests:"Nothing picked yet",skills:"Nothing yet",statement:"Not written yet",sdoc:"Optional: a letter from your school for hosts"};
 function secTips(s){const p=P();if(LISTS.includes(s))return tipN(s);if(s==="about")return LINKS.filter(k=>linkBad(k,p[k])).length;if(s==="statement")return p.statement.trim()&&stHint(p.statement)?1:0;if(s==="skills")return (p.skills.trim()&&skHint(p.skills)?1:0)+(sfHint(p.soft)?1:0);return 0;}
 function secEdit(s){const p=P();
   if(s==="about")return `${pfIn("Full name","name","As it should appear on your CV")}${pfIn("Level","level","e.g. Secondary 4, JC1")}${pfIn("School","school","Your school")}${pfIn("Email","email","you@example.com")}${optIns()}`;
   if(s==="interests")return `${pfIn("Field you are keen on, in your words","keen","e.g. the tech industry")}<div class="field"><span class="lab">Areas you'd like to try (pick any)</span>${intGroups()}</div>`;
-  if(s==="skills")return skillsBox();if(s==="statement")return stmtBox();
+  if(s==="skills")return skillsBox();if(s==="statement")return stmtBox();if(s==="sdoc")return sdocBox();
   return entRows(s,PH[s][0],PH[s][1]);}
 
 /* Front door */
@@ -2335,7 +2385,7 @@ function pfStep(){const n=S.ob.step||1,p=P();let body="";
     ${RANKED.filter(s=>p[s].length).map(s=>`<div class="ecw"><div class="k">${SECL[s]}</div>${entRows(s,PH[s][0],PH[s][1])}</div>`).join("")||`<p class="note" style="margin-top:22px">Nothing yet? That's fine. Tap the closest one above, even if it was small or for school.</p>`}
     ${ai()&&RANKED.some(s=>p[s].some(e=>e.title.trim()))?`<p style="margin-top:16px"><button class="link" data-act="check">Get AI tips on these</button> <span class="note" id="aiCheck"></span></p>`:""}`;}
   else if(n===5)body=`<div class="fx">${skillsBox()}</div>`;
-  else{if(!p.statement.trim()&&!S.stDraft&&!S.ob.sdMsg&&!SD_BUSY)setTimeout(sdAuto,0);body=stmtBox();}
+  else{if(!p.statement.trim()&&!S.stDraft&&!S.ob.sdMsg&&!SD_BUSY)setTimeout(sdAuto,0);body=stmtBox()+`<div class="ecw" style="margin-top:28px"><div class="k">School document <span class="note">(optional)</span></div>${sdocBox()}</div>`;}
   return `<div class="wz"><div class="wzm"><div class="wzh"><div class="dots"><span>Step ${n} of 6</span>${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>${lvlHTML(pfScore())}</div>
   <h1 class="q">${STEPS[n-1]}</h1><p class="qs">${STEPSUB[n-1]}</p>${body}
   <div class="navb"><span>${n>1?`<button class="link m" data-act="obBack">← Back</button>`:backDoor.replace(/<\/?p[^>]*>/g,"")}</span><div class="r">${n<6?`<button class="link m" data-act="obNext">Skip for now</button><button class="btn" data-act="obNext">Next →</button>`:`<button class="btn" data-act="obDone">Finish ✓</button>`}</div></div>
@@ -2369,6 +2419,7 @@ function pfReview(){const ck=S.ob.chk||{},talk=S.ob.from==="talk"&&(S.ob.talk||[
   <div class="rv">${rows.map(s=>{const v=secSum(s),l=(GSEC.find(x=>x[0]===s)||[,""])[1];return `<div class="r"><button class="ck${ck[s]?" on":""}" data-act="rvChk" data-s="${s}" aria-pressed="${!!ck[s]}" aria-label="${ck[s]?"Checked":"Mark as checked"}: ${l}">${ck[s]?ICO.chk:""}</button><b>${l}${isNew(s)?'<span class="newt">New</span>':""}</b><span class="v${v?"":" none"}">${esc(v||(s==="statement"?"Not written yet":"Nothing found"))}</span><span class="acts">${talk?say(s):voBtn(s)}${
     v?`<button class="link${ck[s]?" m":""}" data-act="rvOpen" data-s="${s}">${ck[s]?"Edit":"Check →"}</button>`:s==="statement"?`<button class="link acc" data-act="rvOpen" data-s="statement" data-draft="1">Draft it for me</button>`:`${talk?"":`<button class="link" data-act="rvOpen" data-s="${s}" data-add="${LISTS.includes(s)?1:""}">+ Add</button>`}${LISTS.includes(s)?`<button class="link m" data-act="rvChk" data-s="${s}">I have none yet</button>`:""}`}</span></div>`;}).join("")}</div>
   ${talk?`<details class="said"><summary>What you said</summary>${TALKQ.map((q,i)=>(S.ob.talk[i]||"").trim()?`<p><b>${esc(q.l)}: ${esc(q.q)}</b><br>${esc(S.ob.talk[i])}</p>`:"").join("")}</details>`:""}
+  <details class="said"><summary>School document (optional)${sdOn()?" · added":""}</summary>${sdocBox()}</details>
   <div class="row" style="margin-top:30px;gap:20px"><button class="btn" data-act="rvDone">Looks good, show my profile</button><span class="note">${n} of ${rows.length} checked</span></div>
   ${talk?`<p class="peek"><button class="link" data-act="peek">${S.ob.peek?"Hide my CV":"Peek at my CV"}</button></p></div>
   <div class="pv${S.ob.peek?" show":""}"><div class="lab pvh"><span>Your CV, so far</span><span style="color:var(--acc)">From what you said</span></div><div class="cv" id="pvCv">${pvHTML()}</div></div>`:"</div>"}</div>`;}
@@ -2823,12 +2874,12 @@ function needSel(what){const n=S.list.length;return n?`<h1>Open one of your ${n}
    every other AI text (newFacts, slopNew, strayNumbers, stock phrases, length), and offered as old/new to Use or Skip.
    A request that needs a new fact ("add that I won gold") is never put on the CV: the student is sent to their profile.
    CH is page-only: nothing here is saved except the changes the student keeps. */
-const CH={tg:"",txt:"",msg:"",ok:0,busy:0,undo:[],mtxt:"",mmsg:"",mok:0,mbusy:0,mprev:null,mlast:null,mall:""};
-const REWORD_PROMPT=`TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text). Rewrite each item as the request asks.
+const CH={tg:"",txt:"",msg:"",ok:0,busy:0,undo:[],mtxt:"",mmsg:"",mok:0,mbusy:0,mprev:null,mlast:null,mall:"",scope:"one",pick:[],incOk:false,mpick:null,mask:null,mfail:[],mstop:0};
+const REWORD_PROMPT=`TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text); for "email" also "profile_entries" (the student's own CV entries, title and detail). Rewrite each item as the request asks.
 You may only change wording, tone, length and the order of what is already there. Keep every fact, name, number, tool, date and result exactly as written, and never make the student's part sound bigger (helped stays helped, member stays member). Never add a fact, number, name, tool, skill, result, claim or compliment, and never praise an organisation.
 For "cv" items: one or two short CV lines, starting with a plain verb where the student did something, no first person (a personal statement stays in the first person).
-For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions.
-If the request needs something that is not in the text (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
+For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions. The facts in profile_entries are the student's own: when the request asks the email to talk about one of them, you may use it, worded as in the entry.
+If the request needs something that is not in the text or in profile_entries (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
 British spelling. No clichés (passionate, eager, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy, thrilled, delighted, journey), no dashes, no exclamation marks.
 Return only JSON: {"<id>":"new text"} for the items you changed. Return the JSON with no code fences.`;
 const PLAN_PROMPT=`TEXT is JSON: "request" (what a Singapore secondary or JC student asked to change on their CV, in their own words), "sections" (key and name, in the order on the CV) and "entries" (id, section, title). Turn the request into actions from this list only:
@@ -2849,12 +2900,36 @@ const SECRE={soft:/\bsoft skills?\b/i,skills:/\bskills?\b/i,languages:/\blanguag
 const chEnts=()=>{const p=P();return LISTS.flatMap(k=>p[k].filter(e=>e.title.trim()).map(e=>({id:e.id,k,title:e.title,detail:e.detail||""})));};
 const chSecOf=id=>LISTS.find(k=>P()[k].some(e=>e.id===id));
 const chTitle=id=>{const e=chEnts().find(x=>x.id===id);return e?e.title:SECL[id]||id;};
-/* the entry a piece of text names: most title words in it (two, or half the title) */
-function chFind(text){const tw=new Set(toks(text));let best=null,bs=0;for(const e of chEnts()){const w=[...new Set(toks(e.title))];if(!w.length)continue;const h=w.filter(x=>tw.has(x)).length,s=h+h/w.length;if(h&&(h>=2||h/w.length>=.5)&&s>bs){bs=s;best=e;}}return best;}
+/* Which of the student's entries a request names (Dec 2026). Lenient on purpose: "DeepLearning AI course" finds
+   "Machine Learning Specialisation, DeepLearning.AI". camelCase and dots are split, words joined or apart match
+   ("deep learning" = "deeplearning"), short known words count (AI, ML, UX), the start of a long word matches ("robot" →
+   "robotics"), and a word found in few entries counts more. Titles count fully, details half. Returns {one} when one entry
+   clearly wins, else {cands} (up to 3 close ones) for "Which one did you mean?", else {}. */
+const CH_SHORT=new Set(["ai","ml","ux","ui","3d","vr","ar","it","iot","pr","hr","cs"]);
+const CH_FILL=new Set("talk talking talks about mention mentioning focus focusing use using replace replacing swap switch change instead rather email emails letter part bit sentence line paragraph want would like please make write say based thing stuff one entry entries project projects experience work my me the that this those them it its can could should not".split(" ").concat(Object.keys(SECRE)));
+const chNorm=t=>String(t||"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1 $2").replace(/[._/\\()\[\]:;,–—-]/g," ").toLowerCase();
+const chW=t=>(chNorm(t).match(/[a-z0-9+#]+/g)||[]).filter(w=>(w.length>2||CH_SHORT.has(w))&&!STOP.has(w)).map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w);
+const chJoin=w=>{const o=[...w];for(let i=0;i+1<w.length;i++)o.push(w[i]+w[i+1]);return o;};
+function chMatch(text,not){const q=[...new Set(chJoin(chW(text)))].filter(w=>!CH_FILL.has(w));const E=chEnts();if(!q.length||!E.length)return {};
+  const W=E.map(e=>({e,t:new Set(chJoin(chW(e.title))),d:new Set(chJoin(chW(e.detail)))})),df=w=>W.filter(x=>x.t.has(w)||x.d.has(w)).length||1,N=E.length;
+  const hit=(set,w)=>{if(set.has(w))return 1;if(w.length>=4)for(const x of set)if(x.length>=4&&(x.startsWith(w)||w.startsWith(x)))return .7;return 0;};
+  const sc=W.filter(x=>x.e.id!==not).map(x=>{let s=0;for(const w of q){const h=Math.max(hit(x.t,w),hit(x.d,w)*.5);if(h)s+=h*(1+Math.log(N/df(w)));}return {e:x.e,s};}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  if(!sc.length)return {};const [a,b]=sc;if(a.s>=1&&(!b||a.s>=1.4*b.s))return {one:a.e};if(a.s>=.6)return {cands:sc.filter(x=>x.s>=.5*a.s).slice(0,3).map(x=>x.e)};return {};}
+function chFind(text){return chMatch(text).one||null;}
+/* "replace A with B", "talk about B instead of A", "instead of A, talk about B", "use B not A": B is the entry wanted, A the one to drop */
+function chSplit(text){const t=String(text);let m;
+  if(m=t.match(/^(.*?)\binstead of\b(.*?),(.*)$/i))return {to:m[3],from:m[2]};
+  if(m=t.match(/^(.*?)\b(?:instead of|rather than|not)\b(.*)$/i))return {to:m[1],from:m[2]};
+  if(m=t.match(/\b(?:replace|swap|switch|change)\b(.*?)\b(?:with|for|to|so (?:it|that it))\b(.*)$/i))return {to:m[2],from:m[1]};
+  return {to:t,from:""};}
+const CH_ENTW=/\b(mention|talk(?:ing)? about|focus(?:ing)? on|use|using|replace|swap|switch|instead|rather|about)\b/i;
+/* an email request that names an entry: {k:"ent",arg} for a clear one, {pick:[...]} for close ones */
+function chEntReq(text){if(!CH_ENTW.test(text))return null;const sp=chSplit(text),old=sp.from?chMatch(sp.from).one:null,m=chMatch(sp.to,old&&old.id);
+  if(m.one)return {k:"ent",arg:m.one.id};if(m.cands)return {pick:m.cands.map(e=>e.id)};return null;}
 const chSec=text=>{const sk=Object.keys(SECRE).find(k=>SECRE[k].test(text));return sk||"";};
 const chSkill=text=>{const lc=text.toLowerCase();return (P().skills||"").split(/\s*,\s*/).filter(Boolean).filter(s=>new RegExp("(^|[^a-z0-9+#])"+reEsc(s.toLowerCase())+"($|[^a-z0-9+#])").test(lc));};
 /* a request that would add a fact: "add / mention / say" with a number or a claim word that isn't in the profile */
-function chNewFact(text){if(!/\b(add|mention|say|include|put in|write|claim|state)\b/i.test(text))return "";const pt=profileText(),dates=String(P().dates||"");
+function chNewFact(text){if(!/\b(add|mention|say|include|put in|write|claim|state)\b/i.test(text))return "";const p0=P(),pt=profileText()+" "+[p0.linkedin,p0.github,p0.site,p0.email].join(" ").toLowerCase(),dates=String(P().dates||"");
   const nums=(text.match(/\d[\d,.]*/g)||[]).filter(n=>!pt.includes(n)&&!dates.includes(n)),cl=(text.match(CLAIM)||[]).filter(w=>!pt.includes(w.toLowerCase()));
   return nums.length||cl.length?"That would add something that isn't in your profile yet ("+[...nums,...cl].join(", ")+"). Add it to the right entry in your profile first, only if it's true, and it will show on every CV.":"";}
 /* ---- CV ---- */
@@ -2943,11 +3018,11 @@ function chCvBox(c){if(CH.for!==cvKey(c)){CH.for=cvKey(c);CH.tg="";CH.msg="";CH.
   ${CH.msg?`<p class="ch-msg${CH.ok?"":" bad"}">${esc(CH.msg)}${/profile/.test(CH.msg)&&!CH.ok?` <a href="#profile">Open my profile</a>`:""}</p>`:""}${last?`<p class="ch-msg"><button class="link" data-act="chUndo">Undo “${esc(CH.undo[CH.undo.length-1].msg.slice(0,40))}”</button></p>`:""}
   <p class="note" style="margin-top:8px">Order and names apply to this CV only. To change a fact, change it in <a href="#profile">your profile</a>.</p></div>`;}
 /* ---- Email ---- */
-function chMSnap(ids,msg){CH.undo.push({mail:1,items:ids.map(id=>{const A=app(id);return {id,s:JSON.stringify({body:A.body,subject:A.subject,edited:A.edited,tpl:A.tpl,tone:A.tone,mailOk:A.mailOk,toName:A.toName,fitId:A.fitId||"",subj:A.subj||""})};}),msg});if(CH.undo.length>20)CH.undo.shift();}
-function chUndo(){const u=CH.undo.pop();if(!u)return;if(u.mail){u.items.forEach(x=>Object.assign(app(x.id),JSON.parse(x.s)));CH.mmsg="Undone.";CH.mok=1;CH.mprev=null;return;}
+function chMSnap(ids,msg){CH.undo.push({mail:1,items:ids.map(id=>{const A=app(id);return {id,s:JSON.stringify({body:A.body,subject:A.subject,edited:A.edited,tpl:A.tpl,tone:A.tone,mailOk:A.mailOk,toName:A.toName,fitId:A.fitId||"",subj:A.subj||"",chg:A.chg||null})};}),msg});if(CH.undo.length>20)CH.undo.shift();}
+function chUndo(){const u=CH.undo.pop();if(!u)return;if(u.mail){u.items.forEach(x=>{const A=app(x.id);Object.assign(A,JSON.parse(x.s));if(!A.chg)delete A.chg;});CH.mmsg="Undone.";CH.mok=1;CH.mprev=null;return;}
   const K=S.cvs[u.cv];if(!K)return;const s=JSON.parse(u.s);K.ord=s.ord;K.drop=s.drop;K.keep=s.keep;if(s.look)K.look=s.look;else delete K.look;S.look=s.glook;K.approved=false;CH.msg="Undone.";CH.ok=1;}
 /* a sentence placed before the "My CV is attached" paragraph (or the thanks line) */
-function chInsert(body,s){const P2=body.split(/\n\s*\n/),i=P2.findIndex(x=>/\b(cv|resume) is attached|attached my (cv|resume)|my cv is attached/i.test(x)),j=i>=0?i:P2.findIndex(x=>/^(thank|thanks)/i.test(x.trim()));if(j<0)return body+"\n\n"+s;P2.splice(j,0,s);return P2.join("\n\n");}
+function chInsert(body,s){const P2=body.split(/\n\s*\n/),i=P2.findIndex(x=>/\b(cv|resume) is attached|attached my (cv|resume)|my cv is attached|(cv|resume) and [^.]* are attached/i.test(x)),j=i>=0?i:P2.findIndex(x=>/^(thank|thanks)/i.test(x.trim()));if(j<0)return body+"\n\n"+s;P2.splice(j,0,s);return P2.join("\n\n");}
 const SUBJ_V=[(c,x)=>"",(c,x)=>`Internship enquiry from a ${x.lv} student at ${x.sch}`,(c,x)=>`${x.lv} student at ${x.sch}: short internship${x.dt?" ("+x.dt+")":""}`,(c,x)=>`Could I learn from your team at ${x.co}?`];
 /* one rule action on one email; returns a message, or "" when it needs AI */
 function chMail1(c,k,arg){const A=ensureDraft(c),p=P(),ed=A.edited,res=isRes(c);
@@ -2959,14 +3034,14 @@ function chMail1(c,k,arg){const A=ensureDraft(c),p=P(),ed=A.edited,res=isRes(c);
   if(k==="dates"){const d=(p.dates||"").trim().replace(/\.$/,"");if(!d)return "Add your internship dates in your profile first (About you), and they go into every email.";if(A.body.includes(d))return "Your dates are already in it.";A.body=chInsert(A.body,`I am available ${/^(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(d)?"from":"during"} ${d}.`);A.edited=true;A.mailOk=false;return "Added your dates.";}
   if(k==="links"){const l=(p.site||p.github||p.linkedin||"").trim();if(!l)return "Add your LinkedIn, GitHub or website in your profile first.";if(A.body.includes(shortUrl(l))&&A.body.split(shortUrl(l)).length>2)return "Your link is already in it.";A.body=chInsert(A.body,`${p.site||p.github?"You can see examples of my work at":"My LinkedIn profile is at"} ${shortUrl(l)}.`);A.edited=true;A.mailOk=false;return "Added a line with your link.";}
   if(k==="subj"){const x=mctx(c),n=((A.subjN||0)+1)%SUBJ_V.length;A.subjN=n;A.subj=SUBJ_V[n](c,x);if(A.subj)A.subject=A.subj;else{A.subject=draft(c).subject;}A.mailOk=false;return "Subject: “"+A.subject+"”";}
-  if(k==="ent"){const e=chEnts().find(x=>x.id===arg);if(!e)return "";A.fitId=e.id;if(ed){A.edited=false;}A.mailOk=false;return `It now talks about ${e.title}`+(ed?". Your hand edits were replaced (Undo brings them back).":".");}
+  if(k==="ent"){const e=chEnts().find(x=>x.id===arg);if(!e)return "";if(res)return "Research organisations always get the scientist email, which doesn't name an entry.";if(!tplSlots(c).fit)return "This template has no line about one of your entries, so there's nothing to swap. Switch template, or say how to change it.";if(A.fitId===e.id&&!ed)return "It already talks about "+e.title+".";A.fitId=e.id;if(ed){A.edited=false;}A.mailOk=false;return `It now talks about ${e.title}`+(ed?". Your hand edits were replaced (Undo brings them back).":".");}
   if(k==="to"){A.toName=arg;A.mailOk=false;if(ed)A.body=A.body.replace(/^[^\n]*/,`${A.tone==="friendly"?"Hi":"Dear"} ${arg},`);return `It now starts “${A.tone==="friendly"?"Hi":"Dear"} ${arg},”.`;}
   return "";}
 /* AI rewording of one whole email, checked: same greeting and signature, no new facts, numbers or stock phrases */
 async function chMailAI(c,how){const A=ensureDraft(c),p=P(),req=HOW[how]||how.slice(0,160),from=A.body;
-  const j=pJSON(await aiRun("reword",REWORD_PROMPT,{doc:"email",request:req,kind_of_organisation:TYPE[c.type],industry:indL(c.ind),items:[{id:"email",text:from}]}));
+  const j=pJSON(await aiRun("reword",REWORD_PROMPT,{doc:"email",request:req,kind_of_organisation:TYPE[c.type],industry:indL(c.ind),items:[{id:"email",text:from}],profile_entries:chEnts().map(e=>({title:e.title,detail:e.detail.slice(0,300)}))}));
   if(!j||typeof j!=="object")return {err:NO_TASK.reword?"AI rewording isn't set up yet. The buttons that switch templates still work.":"AI couldn't do that right now. Try again in a minute."};
-  if(typeof j.needs_fact==="string")return {err:j.needs_fact+" Add it in your profile, only if it's true."};
+  if(typeof j.needs_fact==="string")return {fact:j.needs_fact,err:j.needs_fact+" Add it in your profile, only if it's true."};
   let to=typeof j.email==="string"?j.email.replace(/\r/g,"").replace(/[ \t]+$/gm,"").trim():"";if(!to||to===from)return {err:"AI didn't change anything. Try saying it another way."};
   const g=s=>s.split("\n")[0].replace(/^(dear|hi|hello)\s+/i,"").trim(),src=from+" "+profileText()+" "+(about(c)||"")+" "+c.name+" "+[p.name,p.school,p.level,p.dates,p.email,p.phone].join(" ")+" Dear Hi Hello Yours Sincerely Best Kind Warm Regards Thank Thanks Many Cheers",bad=[];
   if(!/^(dear|hi|hello)\b/i.test(to)||g(to).toLowerCase()!==g(from).toLowerCase())bad.push("it changed the greeting");
@@ -2983,40 +3058,73 @@ async function chMailAI(c,how){const A=ensureDraft(c),p=P(),req=HOW[how]||how.sl
   return {to};}
 /* typed request for an email → rule action, or an AI rewording */
 function chMParse(text){const t=" "+text.toLowerCase()+" ";const nf=chNewFact(text);if(nf)return {fact:nf};
+  const er=chEntReq(text);if(er)return er;
   const to=text.match(/\b(?:address(?:ed)?(?: it)? to|send(?: it)? to|write to|start with|dear)\s+((?:mr|mrs|ms|miss|mdm|dr|prof)\.?\s+[a-z][a-z'-]+(?:\s+[a-z][a-z'-]+)?)/i);if(to)return {k:"to",arg:to[1].replace(/\b\w/g,m=>m.toUpperCase()).replace(/^(Mr|Mrs|Ms|Miss|Mdm|Dr|Prof)\./,"$1")};
   if(/\b(chat|call|coffee|15 minutes|fifteen minutes)\b/.test(t))return {k:"chat"};if(/\b(shadow\w*)\b/.test(t))return {k:"shadow"};if(/\b(detailed|longer|more detail|list my projects)\b/.test(t))return {k:"long"};
   if(/\b(dates?|when i('m| am)? (free|available)|availability)\b/.test(t))return {k:"dates"};if(/\b(links?|github|linkedin|portfolio|website)\b/.test(t))return {k:"links"};if(/\bsubject\b/.test(t))return {k:"subj"};
-  const e=chFind(text);if(e&&/\b(mention|talk about|use|about|instead|focus)\b/.test(t))return {k:"ent",arg:e.id};
   if(/\b(lead with|start with|open with) (my )?(project|experience|what i (did|built))\b/.test(t))return {k:"proj"};
   const h=chHow(text);if(h&&h!=="clear")return {k:h};return {ai:text.slice(0,160)};}
-async function chMailGo(c,k,arg,label){if(CH.mbusy)return;const A=ensureDraft(c);CH.mprev=null;
-  let r=k?{k,arg}:chMParse(String(arg||"").trim());if(r.fact){CH.mmsg=r.fact;CH.mok=0;render();return;}
-  if(r.k){chMSnap([c.id],label);const m=chMail1(c,r.k,r.arg);if(m){if(/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(m))CH.mlast=r.k==="to"?null:{k:r.k,arg:r.arg,label};else{CH.undo.pop();CH.mlast=null;}CH.mmsg=m;CH.mok=!/first|already|always/.test(m);CH.mtxt="";save();render();return;}CH.undo.pop();}
+/* which emails a change goes to: this one, all selected, or the ones ticked ("Apply to"); approved ones only when asked */
+function chTargets(c){if(!CH.scope||CH.scope==="one"||S.list.length<2)return [c];const ids=CH.scope==="all"?S.list:S.list.filter(id=>CH.pick.includes(id));
+  return ids.map(co).filter(x=>x&&(CH.incOk||!app(x.id).mailOk));}
+const chOkMsg=m=>/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(m);
+async function chMailGo(c,k,arg,label){if(CH.mbusy)return;const A=ensureDraft(c);CH.mprev=null;CH.mpick=null;CH.mfail=[];
+  const text=String(arg||"").trim();let r=k?{k,arg}:chMParse(text);if(r.fact){CH.mmsg=r.fact;CH.mok=0;render();return;}
+  if(r.pick){CH.mpick={ids:r.pick};CH.mmsg="Which one did you mean?";CH.mok=1;render();return;}
+  const T=chTargets(c);if(!T.length){CH.mmsg="Nothing to change: tick some emails, or include approved ones.";CH.mok=0;render();return;}
+  if(T.length>1&&r.k!=="to")return chMailMany(c,T,r,label);
+  const x=T[0];if(r.k){chMSnap([x.id],label);const m=chMail1(x,r.k,r.arg);if(m){if(chOkMsg(m))CH.mlast=r.k==="to"?null:{k:r.k,arg:r.arg,label};else{CH.undo.pop();CH.mlast=null;}CH.mmsg=m+(T.length>1?" The name only goes on this email.":"");CH.mok=chOkMsg(m);CH.mtxt="";save();render();return;}CH.undo.pop();}
   const how=r.k||r.ai;if(!ai()){CH.mmsg="Rewording needs AI, which isn't available right now. The other buttons still work.";CH.mok=0;render();return;}
-  CH.mbusy=1;CH.mmsg="";render();const o=await chMailAI(c,how);CH.mbusy=0;
-  if(o.err){CH.mmsg=o.err;CH.mok=0;}else{CH.mprev={id:c.id,from:A.body,to:o.to,how,label};CH.mmsg="";CH.mtxt="";}render();}
+  CH.mbusy=1;CH.mmsg="";render();const o=await chMailAI(x,how);CH.mbusy=0;
+  if(o.fact){/* AI couldn't see it, but it may be in the profile: check before asking the student to add it */const er=chEntReq("talk about "+(text||how))||chEntReq("talk about "+o.fact);
+    if(er&&er.k){CH.mbusy=0;return chMailGo(c,"ent",er.arg,label);}if(er&&er.pick){CH.mpick={ids:er.pick};CH.mmsg="Is it one of these? Pick it and the email will talk about it.";CH.mok=1;render();return;}}
+  if(o.err){CH.mmsg=o.err;CH.mok=0;}else{CH.mprev={id:x.id,from:app(x.id).body,to:o.to,how,label};CH.mmsg="";CH.mtxt="";}render();}
+/* one change on many emails: rules at once, AI rewording one email at a time (with Stop); each AI change is marked "Changed,
+   check it" with its own undo (A.chg), and the whole run is one Undo step */
+async function chMailMany(c,T,r,label,go){const ids=T.map(x=>x.id);
+  const aiL=[],skip={};let ok=0;
+  if(r.k&&r.k!=="ai"){chMSnap(ids,label+" ("+T.length+")");for(const x of T){const m=chMail1(x,r.k,r.arg);if(m&&chOkMsg(m))ok++;else if(!m)aiL.push(x);else skip[m]=(skip[m]||0)+1;}}
+  else aiL.push(...T);
+  const how=r.k&&r.k!=="ai"?r.k:r.ai||r.how;
+  if(aiL.length&&!ai()){CH.mmsg=(ok?`Changed ${ok}. `:"")+`${aiL.length} need AI rewording, which isn't available right now.`;CH.mok=!!ok;save();render();return;}
+  if(aiL.length>10&&!go){if(!(r.k&&r.k!=="ai"))CH.mask={id:c.id,ids:aiL.map(x=>x.id),r,label};else CH.mask={id:c.id,ids:aiL.map(x=>x.id),r:{ai:how},label,ok};CH.mmsg="";render();return;}
+  if(!(r.k&&r.k!=="ai"))chMSnap(ids,label+" ("+T.length+")");
+  let n=0;const bad=[];CH.mbusy=1;CH.mstop=0;
+  for(const x of aiL){if(CH.mstop)break;n++;CH.mall=`Changing ${n} of ${aiL.length}…`;render();const A=ensureDraft(x),from=A.body,ed=A.edited,o=await chMailAI(x,how);
+    if(o.to){A.chg={how:HOWL[how]||label,from,ed,ok:A.mailOk};A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad.push({id:x.id,why:o.fact?"AI said: "+o.fact:o.err.replace(/^We threw away AI's version because /,"").replace(/\. Your email is unchanged\.$/,"")});}
+  const left=CH.mstop?aiL.length-n:0;CH.mbusy=0;CH.mall="";CH.mstop=0;CH.mfail=bad;
+  const sk=Object.entries(skip).map(([m,k])=>`${k} not changed: ${m}`).join(" ");
+  CH.mmsg=`Changed ${ok} email${ok===1?"":"s"}.`+(bad.length?` ${bad.length} kept as they were (see why below).`:"")+(left?` Stopped, ${left} not tried.`:"")+(sk?" "+sk:"")+(ok?" Read each one before you approve it.":"");CH.mok=ok>0;
+  CH.mtxt="";save();render();}
 /* words in the new version that weren't in the old one, highlighted */
 function chDiff(from,to){const have=new Map();for(const w of from.toLowerCase().match(/[\w']+/g)||[])have.set(w,(have.get(w)||0)+1);
   return esc(to).replace(/[\w']+/g,w=>{const l=w.toLowerCase(),n=have.get(l)||0;if(n){have.set(l,n-1);return w;}return `<mark class="ms-hl">${w}</mark>`;});}
-async function chMailAll(c){const L=S.list.filter(id=>id!==c.id).map(co).filter(x=>x&&!app(x.id).mailOk),m=CH.mlast;if(!m||!L.length)return;chMSnap(L.map(x=>x.id),m.label+" (all)");let ok=0,bad=0,n=0;
-  CH.mbusy=1;for(const x of L){n++;CH.mall=`Changing ${n} of ${L.length}…`;render();
-    if(m.k&&m.k!=="ai"){const s=chMail1(x,m.k,m.arg);if(s&&/^(Switched|It now|Added|Formal|Friendlier|Subject)/.test(s))ok++;else if(!s){const o=await chMailAI(x,m.k);if(o.to){const A=app(x.id);A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad++;}}
-    else{const o=await chMailAI(x,m.how);if(o.to){const A=app(x.id);A.body=o.to;A.edited=true;A.mailOk=false;ok++;}else bad++;}}
-  CH.mbusy=0;CH.mall="";CH.mmsg=`Changed ${ok} more email${ok===1?"":"s"}`+(bad?`; ${bad} kept as they were because AI's version didn't pass our checks`:"")+". Read each one before you approve it.";CH.mok=1;CH.mlast=null;save();render();}
+async function chMailAll(c){const L=S.list.filter(id=>id!==c.id).map(co).filter(x=>x&&!app(x.id).mailOk),m=CH.mlast;if(!m||!L.length)return;
+  await chMailMany(c,L,m.k==="ai"?{ai:m.how}:{k:m.k,arg:m.arg},m.label);CH.mlast=null;render();}
 function chMailBox(c,studio){const A=ensureDraft(c),can=ai(),ed=A.edited,res=isRes(c),p=P(),n=S.list.filter(id=>id!==c.id&&co(id)&&!app(id).mailOk).length;
-  if(CH.mfor!==c.id){CH.mfor=c.id;CH.mmsg="";CH.mprev=null;}const I=` data-id="${esc(c.id)}"`,B=(k,l)=>`<button class="chip" data-act="chM" data-k="${k}"${I}${CH.mbusy?" disabled":""}>${l}</button>`;
+  if(CH.mfor!==c.id){CH.mfor=c.id;CH.mmsg="";CH.mprev=null;CH.mpick=null;CH.mask=null;CH.mfail=[];}const T=chTargets(c),many=T.length>1,I=` data-id="${esc(c.id)}"`,B=(k,l)=>`<button class="chip" data-act="chM" data-k="${k}"${I}${CH.mbusy?" disabled":""}>${l}</button>`;
   const chips=[(!ed&&!res&&tplOf(c)!=="short")||can?B("short","Shorter"):"",(!ed||can)?B("formal","More formal"):"",(!ed||can)?B("friendly","Friendlier"):"",can?B("simple","Simpler words"):"",can?B("grammar","Fix grammar"):"",!res&&(!ed||can)?B("proj","Lead with my project"):"",
     B("dates","Add my dates"),p.site||p.github||p.linkedin?B("links","Add my link"):"",!res?B("chat","Ask for a quick chat instead"):"",!res?B("shadow","Ask to shadow instead"):"",B("subj","Another subject line")].filter(Boolean);
   const ents=chEnts().filter(e=>RANKED.includes(e.k)),fe=A.fitId&&ents.some(e=>e.id===A.fitId)?A.fitId:"";
   const pv=CH.mprev&&CH.mprev.id===c.id?CH.mprev:null;
   const last=CH.undo.length&&CH.undo[CH.undo.length-1].mail&&CH.undo[CH.undo.length-1].items.some(x=>x.id===c.id);
-  return `<div class="ch chm${studio?" card":""}"><h3>Change this email</h3><p class="note">Tap what you want, or type it. Nothing new is added: AI only rewords, and every version is checked.</p>
-  <div class="chips">${chips.join("")}</div>
+  const L=S.list.map(co).filter(Boolean),sc=CH.scope||"one",SB=(k,l)=>`<button class="${sc===k?"on":""}" data-act="chScope" data-k="${k}" aria-pressed="${sc===k}">${l}</button>`;
+  const grpd={};L.forEach(x=>(grpd[cvLabel(x)]=grpd[cvLabel(x)]||[]).push(x));
+  const scope=studio&&L.length>1?`<div class="ch-scope"><span class="note">Apply to</span><div class="tones">${SB("one","This email")}${SB("all",`All ${L.length} selected`)}${SB("pick","Choose…")}</div>
+   ${sc!=="one"?`<label class="ch-inc"><input type="checkbox" id="chIncOk"${CH.incOk?" checked":""}> Include approved ones (they'll need approving again)</label>`:""}
+   ${sc==="pick"?`<div class="ch-pk"><p class="row"><button class="link" data-act="chPkAll" data-k="1">All</button><button class="link" data-act="chPkAll" data-k="0">None</button><span class="note">${CH.pick.length} ticked</span></p>${Object.entries(grpd).map(([g,xs])=>`<p class="lab">${esc(g)}</p>${xs.map(x=>`<label><input type="checkbox" data-chpk="${esc(x.id)}"${CH.pick.includes(x.id)?" checked":""}> ${esc(x.name)}${app(x.id).mailOk?` <small>approved</small>`:""}</label>`).join("")}`).join("")}</div>`:""}
+   ${sc!=="one"?`<p class="note">${T.length?`Changes go to ${T.length} email${T.length>1?"s":""}. Rule changes are instant; AI rewords them one at a time. A contact name only goes on the email you're on.`:"No emails to change yet."}</p>`:""}</div>`:"";
+  const ask=CH.mask&&CH.mask.id===c.id?CH.mask:null,fails=(CH.mfail||[]).filter(f=>co(f.id));
+  return `<div class="ch chm${studio?" card":""}"><h3>Change ${many?`${T.length} emails`:"this email"}</h3><p class="note">Tap what you want, or type it. Nothing new is added: AI only rewords, and every version is checked.</p>
+  ${scope}<div class="chips">${chips.join("")}</div>
   ${ents.length>1&&!res?`<label class="ch-ent"><span class="note">Talk about</span><select class="in" id="chEnt" data-id="${esc(c.id)}" aria-label="Which entry the email talks about"><option value="">The best fit (our pick)</option>${ents.map(e=>`<option value="${esc(e.id)}"${fe===e.id?" selected":""}>${esc(e.title)}</option>`).join("")}</select></label>`:""}
-  <div class="ch-in"><input class="in" id="chMIn" value="${esc(CH.mtxt)}" placeholder="e.g. make it less stiff, address it to Ms Lee, mention my robotics project" aria-label="What should change?"${CH.mbusy?" disabled":""}><button class="btn small" data-act="chMGo"${I}${CH.mbusy?" disabled":""}>${CH.mbusy?CH.mall||"Working…":"Do it"}</button></div>
+  <div class="ch-in"><input class="in" id="chMIn" value="${esc(CH.mtxt)}" placeholder="e.g. make it less stiff, address it to Ms Lee, mention my robotics project" aria-label="What should change?"${CH.mbusy?" disabled":""}><button class="btn small" data-act="chMGo"${I}${CH.mbusy?" disabled":""}>${CH.mbusy?CH.mall||"Working…":many?`Do it to ${T.length}`:"Do it"}</button>${CH.mbusy&&CH.mall?`<button class="link m" data-act="chMStop">Stop</button>`:""}</div>
   ${CH.mmsg?`<p class="ch-msg${CH.mok?"":" bad"}">${esc(CH.mmsg)}${/profile/.test(CH.mmsg)&&!CH.mok?` <a href="#profile">Open my profile</a>`:""}</p>`:""}
+  ${CH.mpick?`<div class="chips">${CH.mpick.ids.map(id=>ents.find(e=>e.id===id)||chEnts().find(e=>e.id===id)).filter(Boolean).map(e=>`<button class="chip" data-act="chMPick" data-e="${esc(e.id)}"${I}>${esc(e.title)}</button>`).join("")}<button class="link m" data-act="chMPickNo">None of these</button></div>`:""}
+  ${ask?`<div class="ch-pv"><p>This asks AI to rewrite ${ask.ids.length} emails, one at a time (about a minute for every ten). You can stop it part-way.</p><div class="row"><button class="btn small" data-act="chMYes"${I}>Go ahead</button><button class="link m" data-act="chMAsk0">Cancel</button></div></div>`:""}
+  ${fails.length?`<details class="ch-fail"><summary>${fails.length} kept as they were</summary><ul>${fails.map(f=>`<li><b>${esc(co(f.id).name)}</b>: ${esc(f.why)}</li>`).join("")}</ul></details>`:""}
   ${pv?`<div class="ch-pv"><p class="lab">New version (${esc(HOWL[pv.how]||"your request")}). New words are highlighted.</p><div class="ms-body">${chDiff(pv.from,pv.to)}</div><div class="row"><button class="btn small" data-act="chMUse"${I}>Use this</button><button class="link m" data-act="chMRe"${I}>Try again</button><button class="link m" data-act="chMNo"${I}>Keep mine</button></div></div>`:""}
-  ${last||CH.mlast&&n&&studio?`<p class="ch-msg">${last?`<button class="link" data-act="chUndo">Undo</button>`:""}${CH.mlast&&n&&studio?`${last?" · ":""}<button class="link" data-act="chMAll"${I}${CH.mbusy?" disabled":""}>Do “${esc(CH.mlast.label)}” to the other ${n} email${n>1?"s":""} not yet approved</button>`:""}</p>`:""}</div>`;}
+  ${last||CH.mlast&&n&&studio&&!many?`<p class="ch-msg">${last?`<button class="link" data-act="chUndo">Undo</button>`:""}${CH.mlast&&n&&studio&&!many?`${last?" · ":""}<button class="link" data-act="chMAll"${I}${CH.mbusy?" disabled":""}>Do “${esc(CH.mlast.label)}” to the other ${n} email${n>1?"s":""} not yet approved</button>`:""}</p>`:""}</div>`;}
 /* CV page (Dec 2026 redesign): header with status pills, a sticky action bar (view switch, design chip, Approve, PDF menu, copy),
    then a large A4 preview beside a sidebar with Review | Themes and fonts. "Side by side" shows the master and tailored CVs as
    same-size pages at full width. Page-only state lives in CVUI (view, pg, zoom, open rows, pdf menu); none of it is saved. */
@@ -3085,9 +3193,10 @@ function msChecks(c){const A=ensureDraft(c),t=tplOf(c),[lo,hi]=tplGet(t).w,w=wor
   return `<p class="${w>hi+25?"bad":""}">${w} words${w>hi+25?`. Long for this template: aim for ${lo} to ${hi}. Short emails get more replies.`:`, in the ${lo} to ${hi} this template aims for.`}</p>
   <p class="${bad.length?"bad":""}">${bad.length?`These numbers are not in your profile: ${bad.map(esc).join(", ")}. Remove them or add the fact to your profile.`:"Every number is from your profile."}</p>
   <p class="${ph?"bad":""}">${ph?"Some [brackets] still need your words.":"No blanks left."}</p>
-  <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>`;}
-const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":mailProblems(c).length||isRes(c)&&!A.to.trim()?"need":"ready";};
-const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no address on file");const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(isRes(c)&&!A.to.trim())return "Paste the scientist's email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
+  <p class="${sl.length?"bad":""}">${sl.length?`Sounds like a template: ${esc([...new Set(sl.map(x=>x.toLowerCase()))].join(", "))}. Say it in plain words.`:"No stock phrases."}</p>
+  ${sdOn()?`<p>${/school/i.test(A.body)?`Your school document goes with it, with your ${esc(cvLabel(c))}.`:`Your school document goes with it, but the email doesn't mention it. You could add “and ${esc(sdLab())}” where it says your CV is attached.`}</p>`:""}`;}
+const msSt=c=>{const A=ensureDraft(c);return A.mailOk?"ok":A.chg?"need":mailProblems(c).length||isRes(c)&&!A.to.trim()?"need":"ready";};
+const msWhy=c=>{const A=app(c.id),st=msSt(c);if(st==="ok")return "Approved"+(viaForm(c)||A.to.trim()?"":", no address on file");if(A.chg)return "Changed by your request, check it";const pr=mailProblems(c);if(pr.length)return pr[0][0].toUpperCase()+pr[0].slice(1);if(isRes(c)&&!A.to.trim())return "Paste the scientist's email";return tplName(tplOf(c))+(aiOf(c)?", AI checked":"")+(A.edited?", edited by you":"");};
 /* own template editor: paste or a file → ownFrom → edit with token chips and live preview → save to S.mail.own */
 const ownPc=()=>{const L=S.list.map(co).filter(Boolean);return L.find(c=>!isRes(c))||L[0]||co(MLUI.ownFor)||co(S.sel)||COS.find(c=>!isRes(c));};
 const ownPv=()=>{const o=MLUI.own,c=ownPc();if(!c)return "";const d=ownMake(o)(c,mctx(c)),b=d.body.map(x=>String(x||"").trim()).filter(Boolean).join("\n\n");return `<p class="ms-sj">${esc(d.subject)}</p>${esc(b)}`;};
@@ -3138,6 +3247,7 @@ function msView(){const L=S.list.map(co).filter(Boolean),c=co(S.list.includes(S.
     <label><span>To</span>${f?`<a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">Official application form</a>`:`<input class="in" placeholder="${isRes(c)?"Paste the scientist's email":"Optional: add a different address"}" value="${esc(A.to)}" data-bapp="${c.id}.to" data-rerender="1">`}</label>${f||isRes(c)?"":toNote(c,1)}
     <label><span>Name</span><input class="in" placeholder="${isRes(c)?"e.g. Dr Tan, the scientist whose work you read":"Leave empty for Hiring Team"}" value="${esc(A.toName)}" data-bapp="${c.id}.toName" data-rerender="1"></label>
     <label><span>Subject</span><input class="in" value="${esc(A.subject)}" data-bapp="${c.id}.subject"></label></div>
+    ${A.chg&&!A.mailOk?`<p class="ch-msg ms-chg">Changed by your request (${esc(A.chg.how)}). Read it through, then approve. <button class="link" data-act="chgUndo" data-id="${c.id}">Undo on this one</button></p>`:""}
     ${ed?`<textarea class="ms-ta grow" data-bbody="${c.id}" spellcheck="true">${esc(A.body)}</textarea>`:`<div class="ms-body">${msMarked(c)}</div>`}
     ${A.edited?`<p class="note ms-src">Edited by you.</p>`:own?`<p class="note ms-src">The part about ${esc(c.name)} is in your own words.</p>`:isRes(c)?"":`<p class="note ms-src"><mark class="ms-hl">Highlighted</mark> ${a?"written by AI":"written by rule"} for ${esc(c.name)} from ${coWhat(c)||a?esc((aboutSrc(c)||"its public listing").replace(/^About text from /,"").replace(/\.$/,"")):"its industry"} and your profile${a?", then checked":""}. Check it is true.</p>`}</div>
    <div class="row" style="margin-top:16px">${A.mailOk?(G.ok.length===L.length?`<a class="btn" href="#send">Go to Send →</a>`:`<button class="btn" data-act="msNext">Next email</button>`):`<button class="btn" data-act="msOk" data-id="${c.id}" ${pr.length?"disabled":""}>Approve and next</button>`}<button class="btn ghost small" data-act="msEdit" data-id="${c.id}">${ed?"Done editing":"Edit the text"}</button>${mlCan()&&!isRes(c)&&!A.edited&&!own?`<button class="link m" data-act="msRe" data-id="${c.id}" ${ML.cur===c.id||ML.q.includes(c.id)?"disabled":""}>${ML.cur===c.id?"Rewriting…":"Rewrite with AI"}</button>`:""}${A.edited?`<button class="link m" data-act="msReset" data-id="${c.id}">Start again from the template</button>`:""}</div>
@@ -3167,7 +3277,7 @@ const g=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(A.to
 const ready=K.approved&&A.mailOk&&(viaForm(c)||!isRes(c)||A.to.trim());
 return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(c)?"Government agencies take applications through their own page.":gmOn()?"Send it straight from your Gmail with your CV attached, or open it in Gmail and attach the CV yourself.":"This opens your own Gmail with everything filled in."}</p>
 <div class="mail"><div class="card">
-  <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"No address on file. Gmail opens with To empty.")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)} ${K.approved?"":"(not approved yet)"}</p></div>
+  <div class="hdr"><p><b>To</b> ${viaForm(c)?esc(c.name)+" application page":esc(A.to||"No address on file. Gmail opens with To empty.")}</p><p style="margin-top:6px"><b>Subject</b> ${esc(A.subject)}</p><p style="margin-top:6px"><b>Attached</b> Your ${esc(t.label)}${sdOn()?" and "+esc(sdLab()):""} ${K.approved?"":"(not approved yet)"}</p></div>
   <p style="white-space:pre-wrap;font-size:16px">${esc(A.body)}</p></div>
 <aside>
   <div class="checks" style="margin-top:0">
@@ -3177,9 +3287,9 @@ return `<h1>One last look.</h1><p class="sub">You press send, not us. ${viaForm(
     <p class="${cap?"bad":""}">${capLine()}.${cap?" "+capMsg():""}</p>
   </div>
   ${ready&&!cap&&gmOn()&&!viaForm(c)?`<p style="margin-top:26px"><button class="btn" data-act="gSend" data-id="${c.id}">Send now from my Gmail</button></p>${gmBox()}<p class="note" style="margin-top:14px">Or do it yourself:</p>`:""}
-  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px"><button class="btn ghost" data-act="pdf">Save CV as PDF</button> <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
+  ${ready&&!cap?`<p class="lab" style="margin-top:26px">Step 1</p><p style="margin-top:6px">${sdOn()?`<button class="btn ghost" data-act="dlAtt" data-id="${c.id}">Save CV + school document</button>`:`<button class="btn ghost" data-act="pdf">Save CV as PDF</button>`} <button class="btn ghost" data-act="mailPdf">Save email as PDF</button>${downloads?"":` <button class="link m" data-act="copyCv">Copy CV text</button>`}</p>
   <p class="lab" style="margin-top:20px">Step 2</p><p style="margin-top:6px">${viaForm(c)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:`<a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Gmail</a>`} <button class="link" data-act="copyMail" style="margin-left:10px">Copy email</button></p>
-  <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
+  <p class="note" style="margin-top:8px">${viaForm(c)?"Paste your note where the form asks for one and upload the PDF.":sdOn()?"Attach both PDFs in Gmail, then press send there. Gmail can't take an attachment from a link.":"Attach the PDF in Gmail, then press send there. Gmail can't take an attachment from a link."}</p>
   <p class="lab" style="margin-top:20px">Step 3</p><p style="margin-top:6px"><button class="btn" data-act="logSend">I've sent it. Track it</button></p>`:`<p class="note" style="margin-top:22px">The send steps appear once everything above is ticked.</p>`}
 </aside></div>`;}
 /* ============ Send tab (Dec 2026) ============
@@ -3238,6 +3348,7 @@ async function sqTick(){const q=S.sq;sqPill();
   else if(!gmLive()||/ran out/.test(err)){delete q.done[id];q.st="auth";}
   else if(/Couldn't reach Gmail/.test(err)){delete q.done[id];q.st="offline";}
   else if(capMsg()&&err===capMsg()){delete q.done[id];q.st="cap";}
+  else if(err===SDOC_MISS){delete q.done[id];q.st="pause";toast(err);}
   else if(/^Gmail didn't send it/.test(err)&&!/invalid|address|recipient/i.test(err)&&((q.rt=q.rt||{})[id]||0)<2){q.rt[id]=(q.rt[id]||0)+1;delete q.done[id];q.at=Date.now()+SQ_GAP;}
   else{q.done[id]={s:"fail",m:err,at:Date.now()};q.at=sqNextAt(q);}
   if(q.st==="run"&&!sqPend().length){q.st="done";q.end=Date.now();}
@@ -3252,7 +3363,7 @@ function sqPill(){let p=$("#sqPill");const on=sqOn()&&route()!=="send";
 /* ---- views ---- */
 const sdMono=c=>`<span class="sd-mono" style="color:${(FIELD[fieldOf(c)]||{}).c||"var(--ink)"}">${esc(mono(c.name))}</span>`;
 function sdPreview(){if(!SUI.pv)return "";const ids=SUI.pv==="all"?sdReady().filter(c=>!SUI.off[c.id]).map(c=>c.id):[SUI.pv];
-  const one=id=>{const c=co(id);if(!c)return "";const A=ensureDraft(c);return `<div class="sd-pvm"><div class="sd-pvh"><b>${esc(c.name)}</b><span class="note">To ${esc(A.to||"no address on file")} · ${esc(cvLabel(c))} attached</span></div><p class="sd-pvs"><b>Subject</b> ${esc(A.subject)}</p><div class="sd-pvb">${esc(A.body)}</div></div>`;};
+  const one=id=>{const c=co(id);if(!c)return "";const A=ensureDraft(c);return `<div class="sd-pvm"><div class="sd-pvh"><b>${esc(c.name)}</b><span class="note">To ${esc(A.to||"no address on file")} · Attached: ${attNote(c)}</span></div><p class="sd-pvs"><b>Subject</b> ${esc(A.subject)}</p><div class="sd-pvb">${esc(A.body)}</div></div>`;};
   return `<div class="sd-dim"><div class="sd-modal sd-wide" role="dialog" aria-label="Preview"><div style="display:flex;justify-content:space-between;align-items:center;gap:14px"><h2>${SUI.pv==="all"?`All ${ids.length} emails`:"Preview"}</h2><button class="btn ghost small" data-act="sdPvX">Close</button></div><div class="sd-pvl">${ids.map(one).join("")}</div></div></div>`;}
 function sdConfirm(n){if(!SUI.ask)return "";const all=SUI.tk.every(Boolean),T=["I've read the emails.","Every contact is one I found myself, on their website or a real listing.",`I'll keep this tab open until it's done. <span class="note">You can pause or stop at any time.</span>`];
   return `<div class="sd-dim"><div class="sd-modal" role="dialog" aria-label="Last check"><p class="lab">Last check</p><h2>Send ${n} email${n>1?"s":""} from ${(GD&&GD.email)||gdMeta().e?esc((GD&&GD.email)||gdMeta().e):"your Gmail"}?</h2>
@@ -3261,7 +3372,7 @@ function sdConfirm(n){if(!SUI.ask)return "";const all=SUI.tk.every(Boolean),T=["
 <div class="row" style="margin-top:18px;gap:12px"><button class="btn" style="flex:1" data-act="sdGo"${all?"":" disabled"}>Start sending</button><button class="btn ghost" data-act="sdNo">Not yet</button></div>
 <p class="note" style="margin-top:12px">${all?"":"Tick all three to start. "}Sent emails can't be taken back, but each one waits until its minute comes and you can skip it until then.</p></div></div>`;}
 function sdNeed(rows){if(!rows.length)return "";const sh=SUI.more?rows:rows.slice(0,6);
-  const act=([c,s])=>s.k==="to"?`<input class="in sd-in" placeholder="${isRes(c)?"Paste the scientist's email":"Add an address (optional)"}" value="${esc(app(c.id).to)}" data-bapp="${c.id}.to" data-rerender="1" aria-label="Email for ${esc(c.name)}">${!isRes(c)&&cvSt(c).approved&&app(c.id).mailOk?`<a class="btn ghost small" href="${esc(gmailURL(app(c.id)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:""}${inf(c)[1]?`<a class="link m" href="${esc(inf(c)[1])}" target="_blank" rel="noopener">Find on their site ↗</a>`:""}`
+  const act=([c,s])=>s.k==="to"?`<input class="in sd-in" placeholder="${isRes(c)?"Paste the scientist's email":"Add an address (optional)"}" value="${esc(app(c.id).to)}" data-bapp="${c.id}.to" data-rerender="1" aria-label="Email for ${esc(c.name)}">${!isRes(c)&&cvSt(c).approved&&app(c.id).mailOk?`<button class="link m" data-act="dlAtt" data-id="${c.id}">Save attachments</button><a class="btn ghost small" href="${esc(gmailURL(app(c.id)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:""}${inf(c)[1]?`<a class="link m" href="${esc(inf(c)[1])}" target="_blank" rel="noopener">Find on their site ↗</a>`:""}`
     :s.k==="cv"?`<button class="btn ghost small" data-act="bCv" data-ret="send" data-id="${c.id}">Review CV</button>`
     :s.k==="mail"?`<button class="btn ghost small" data-act="bEdit" data-ret="send" data-id="${c.id}">${/·/.test(s.m)?"Fix email":"Read and approve"}</button>`
     :`<a class="btn ghost small" href="${esc(c.link)}" target="_blank" rel="noopener">Open their page</a><button class="link m" data-act="bSent" data-id="${c.id}">I've applied</button>`;
@@ -3274,10 +3385,10 @@ function sdHub(){const L=S.list.map(co).filter(Boolean);
   const on=ok.filter(c=>!SUI.off[c.id]),left=sendLeft(),n=Math.min(on.length,left),cvA=L.filter(c=>cvSt(c).approved).length,mA=L.filter(c=>cvSt(c).approved&&app(c.id).mailOk&&!mailProblems(c).length).length;
   const pc=v=>Math.round(100*v/L.length),g=gmOn(),one=!g||SUI.tab==="one";
   const fun=`<div class="sd-fun">${[[L.length,"selected"],[cvA,"CV approved"],[mA,"email approved"],[ok.length,"ready to send"]].map(([v,t],i)=>`<div class="${i===3&&ok.length<L.length?"w":""}"><b>${v}</b><span>${t}</span><i style="width:${pc(v)}%"></i></div>`).join("")}</div>`;
-  const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${esc(cvLabel(c))}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
+  const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${attNote(c)}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<button class="link m" data-act="dlAtt" data-id="${c.id}" title="Save the files to attach in Gmail">Save attachments</button><a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
   const plan=`<div class="sd-panel"><div class="sd-card"><p class="lab">Your send plan</p><p class="sd-who"><i class="sd-dot ok"></i>${sdWho()}</p>
 <div class="sd-pace"><b>One email a minute</b><p>${n?`${n} email${n>1?"s":""} in about ${n} minute${n>1?"s":""}.`:""} Spacing them out looks like a person writing, so fewer land in spam.</p></div>
-<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
+<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size)+(sdOn()?" + school document":""):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
 <button class="btn sd-big" data-act="sdAsk"${n?"":" disabled"}>${n?"Review and start sending":!left?"No sends left today":ok.length?"Nothing ticked to send":"Nothing ready yet"}</button><p class="note" style="text-align:center;margin-top:10px">${on.length>left&&left?`Only ${left} can go today. The rest wait for tomorrow.`:"Nothing goes out until you confirm."}</p></div>
 <div class="sd-card"><div style="display:flex;justify-content:space-between"><span class="lab">Today's limit</span><span class="note">${sentToday()+n} of ${DAY_CAP}</span></div><div class="sd-meter"><i style="width:${Math.min(100,100*(sentToday()+n)/DAY_CAP)}%"></i></div><p class="note" style="margin-top:8px">Up to ${DAY_CAP} a day and ${TOTAL_CAP} in total, so your emails stay personal and out of spam. ${Math.max(0,TOTAL_CAP-S.log.length-n)} left in total after these.</p></div></div>`;
   return `<div class="sd-top"><div><h1>${L.length} selected. ${ok.length?`${ok.length} ready to go.`:"None ready yet."}</h1><p class="sub">${one?(g?"Send each one on its own: press Send now, or open it in Gmail, attach the CV and send it there, then tick it off.":"Send each one yourself: open it in Gmail, attach the CV and press send there, then tick it off here."):need.length?`Check the list, fix the ${need.length===1?"one":numw(need.length).toLowerCase()} that need${need.length===1?"s":""} you, then send them all in one go.`:"Check the list, then send them all in one go."} Each email still goes to one organisation, from your own Gmail, with the right CV attached.</p></div>
@@ -3347,7 +3458,7 @@ const gmMid=()=>`<if.${Date.now().toString(36)}.${uid()}${uid()}@${(location.hos
 function gmRaw(o){const bd="if"+uid()+uid(),h=[`To: ${o.to}`,`Subject: ${mHdr(o.subject.replace(/[\r\n]+/g," "))}`,`Message-ID: ${o.msgId}`];
   if(o.reply)h.push(`In-Reply-To: ${o.reply}`,`References: ${o.reply}`);
   const parts=[`--${bd}`,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",wrap76(b64u(o.body))];
-  if(o.pdf)parts.push(`--${bd}`,`Content-Type: application/pdf; name="${o.fn}"`,`Content-Disposition: attachment; filename="${o.fn}"`,"Content-Transfer-Encoding: base64","",wrap76(o.pdf));
+  (o.att||(o.pdf?[{pdf:o.pdf,fn:o.fn}]:[])).filter(a=>a&&a.pdf).forEach(a=>parts.push(`--${bd}`,`Content-Type: application/pdf; name="${a.fn}"`,`Content-Disposition: attachment; filename="${a.fn}"`,"Content-Transfer-Encoding: base64","",wrap76(a.pdf)));
   return [...h,"MIME-Version: 1.0",`Content-Type: multipart/mixed; boundary="${bd}"`,"",...parts,`--${bd}--`,""].join("\r\n");}
 /* Posts it (into threadId when given). Returns {id, threadId} or {err}. */
 async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};if(threadId)body.threadId=threadId;
@@ -3355,15 +3466,18 @@ async function gmPost(raw,threadId){const body={raw:btoa(raw).replace(/\+/g,"-")
   if(r.status===401){GM.tok="";return {err:"Your Gmail connection ran out. Press Send again to reconnect."};}
   if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(_){}return {err:"Gmail didn't send it"+(m?": "+m:".")};}
   try{const j=await r.json();return {id:j.id||"",threadId:j.threadId||""};}catch(_){return {id:"",threadId:""};}}
-const gmFn=()=>((P().name||"My").trim().replace(/[^A-Za-z0-9]+/g,"-")+"-CV.pdf").replace(/^-/,"");
+/* the CV file is named after the student only (Aisha-Tan-CV.pdf), never the CV type: the employer sees this name */
+const gmFn=()=>(((P().name||"My").trim()+" CV").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".pdf");
 /* Sends one approved email from the student's Gmail with the saved CV as a PDF. Returns "" or an error message.
    The tracker row keeps Gmail's message and conversation ids (gid, tid) and our Message-ID (mid) for follow-ups. */
 async function gmSend(c){const A=ensureDraft(c),to=A.to.trim().replace(/[\r\n]/g,"");
-  if(!cvSt(c).approved)return "Approve the CV first.";if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
+  if(!cvSt(c).approved)return `Approve the ${cvLabel(c)} first.`;if(!A.mailOk)return "Approve the email first.";if(mailProblems(c).length)return "Fix the email first: "+mailProblems(c).join("; ")+".";
   if(!okAddr(to))return "That contact doesn't look like an email address.";if(capMsg())return capMsg();
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
+  /* the CV is cvPDF(c): the saved CV for this organisation's own CV type (cvKey), so each email carries the CV made for it */
   let pdf;try{pdf=await blob64(await cvPDF(c));}catch(e){return "The CV PDF could not be made here.";}
-  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:A.subject,body:A.body,pdf,fn:gmFn(),msgId:mid}));if(r.err)return r.err;
+  const sd=await sdB64();if(sd===null)return SDOC_MISS;
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:A.subject,body:A.body,att:[{pdf,fn:gmFn(c)},sd&&{pdf:sd,fn:sdFn()}],msgId:mid}));if(r.err)return r.err;
   S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:cvLabel(c),status:"Waiting",to,toName:A.toName,via:"gmail",subj:A.subject,gid:r.id,tid:r.threadId,mid});S.list=S.list.filter(i=>i!==c.id);if(S.sel===c.id)S.sel="";save();return "";}
 /* Sends follow-up number fuNext(l).k as a reply in the same Gmail conversation. The first one re-attaches the saved CV
    when the organisation is still listed. With the reply check on, it looks at the conversation first and stops if they
@@ -3372,9 +3486,9 @@ async function gmFollow(l){const nx=fuNext(l);if(!nx)return "No follow-up is due
   if(!okAddr(to))return "This row has no email address to follow up with.";
   if(gmRLive()){await gmCheckOne(l);if(!fuNext(l))return l.bounce?"That email didn't arrive, so no follow-up was sent. Check the address.":"They've replied, so no follow-up was sent. Have a look in Gmail.";}
   if(!gmLive()){try{await gmConnect();}catch(e){return e.message;}}
-  let pdf="";const c=co(l.id);if(!nx.k&&c){try{pdf=await blob64(await cvPDF(c));}catch(_){pdf="";}}
-  const body=!nx.k&&!pdf?followUp(l,0).replace(" I have attached my CV again in case it is useful.",""):followUp(l,nx.k);
-  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:fuSubj(l),body,pdf,fn:gmFn(),msgId:mid,reply:l.mid}),l.tid);if(r.err)return r.err;
+  let pdf="",sd="";const c=co(l.id);if(!nx.k&&c){try{pdf=await blob64(await cvPDF(c));}catch(_){pdf="";}if(pdf){sd=await sdB64();if(sd===null)return SDOC_MISS;}}
+  const body=!nx.k&&!pdf?followUp(l,0).replace(/ I have attached my CV[^.]* again in case [^.]*\./,""):followUp(l,nx.k);
+  const mid=gmMid(),r=await gmPost(gmRaw({to,subject:fuSubj(l),body,att:[pdf&&{pdf,fn:gmFn(c)},sd&&{pdf:sd,fn:sdFn()}],msgId:mid,reply:l.mid}),l.tid);if(r.err)return r.err;
   (l.fu=l.fu||[]).push({at:new Date().toISOString(),via:"gmail",gid:r.id,mid});if(r.threadId&&!l.tid)l.tid=r.threadId;save();return "";}
 /* ---- Optional reply check (GMAIL_READ). Off by default: gmail.metadata is a restricted Google scope, so turn it on only
    once the Google project is verified for it, or for listed test users. It asks separately, only when the student presses
@@ -3425,7 +3539,7 @@ const ready=L.filter(c=>{const A=ensureDraft(c);return cvSt(c).approved&&A.mailO
 const okN=L.filter(c=>app(c.id).mailOk).length;
 const names=a=>a.slice(0,4).map(c=>esc(c.name)).join(", ")+(a.length>4?` and ${a.length-4} more`:"");
 const grp=k=>{const a=G[k],c=a[0],ok=(S.cvs[k]||{}).approved;if(!cvSt(c).obj)genObj(c);return `<div class="bgrp"><div class="hd" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><b>${esc(cvLabel(c))}</b><span class="${ok?"chipok":"chipbad"}">${ok?"Approved ✓":"Not approved yet"}</span></div><p class="note" style="margin-top:4px">Used for ${a.length}: ${names(a)}.</p><div class="row" style="margin-top:10px"><button class="btn${ok?" ghost":""} small" data-act="bCv" data-id="${c.id}">${ok?"Look again":"Review and approve"}</button><button class="btn ghost small" data-act="bPdf" data-id="${c.id}">Save as PDF</button>${downloads?"":`<button class="link m" data-act="bCopy" data-id="${c.id}">Copy CV text</button>`}</div></div>`;};
-const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${esc(cvLabel(c))}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
+const send=c=>{const A=app(c.id);return `<div class="brow" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(c.name)}</b><p class="note">${viaForm(c)?"Official application page":esc(A.to)} · attach your ${attNote(c)}</p></div><div class="row">${viaForm(c)?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Open the application page</a>`:gmOn()?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button><a class="link m" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`:`<a class="btn small" href="${esc(gmailURL(A))}" target="_blank" rel="noopener">Open in Gmail</a>`}${viaForm(c)?"":`<button class="link m" data-act="dlAtt" data-id="${c.id}">Save attachments</button>`}<button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button></div></div>`;};
 return `<p style="margin-bottom:14px"><a class="link" href="#mix">← Change my selection</a></p><h1>Your ${L.length} selected organisation${L.length>1?"s":""}</h1><p class="sub">${keys.length} CV${keys.length>1?"s":""} cover${keys.length>1?"":"s"} all of them${keys.length-cvOk&&cvOk?`, and ${cvOk} ${cvOk>1?"are":"is"} already saved`:""}. Each CV is approved once, saved under <a href="#cvs">My CVs</a> and reused for every organisation of the same kind and industry. Each email is still written to one organisation, and you press send in your own Gmail.</p>
 <h2 style="margin-top:30px">1. Approve your CVs <span class="note">(${cvOk} of ${keys.length} done)</span></h2>${keys.map(grp).join("")}
 <h2 style="margin-top:34px">2. Finish your emails <span class="note">(${okN} of ${L.length} approved)</span></h2>
@@ -3571,6 +3685,8 @@ document.addEventListener("keydown",e=>{if(route()==="companies"&&cfKey(e))retur
 document.addEventListener("input",e=>{const t=e.target;if(t.type==="color"&&t.dataset&&t.dataset.lk){const c=co(S.sel);if(!c||route()!=="cv")return;lkT(c)[t.dataset.lk]=t.value;cvRepaint(c);}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.sdtk!=null){SUI.tk[+t.dataset.sdtk]=t.checked?1:0;render();return;}if(t.dataset&&t.dataset.sdsel){if(t.checked)delete SUI.off[t.dataset.sdsel];else SUI.off[t.dataset.sdsel]=1;render();return;}if(t.dataset&&t.dataset.lk){const c=co(S.sel);if(c){lkT(c)[t.dataset.lk]=t.value;save();render();}return;}
   if(t.id==="cvFile"){importFile(t.files[0]);t.value="";}
+  if(t.id==="sdocFile"){const f=t.files[0];t.value="";sdAdd(f);return;}
+  if(t.id==="sdocLab"&&P().sdoc){P().sdoc.label=t.value.trim();save();render();return;}
   else if(t.id==="ownFile"){const f=t.files[0];t.value="";if(f&&MLUI.own)fileText(f).then(x=>{MLUI.own.paste=String(x||"").trim();render();if(!MLUI.own.paste)toast("No text found in that file.");}).catch(()=>toast("Couldn't read that file. Try pasting the text."));}
   else if(t.id==="typeSel"){S.filt.type=t.value;S.filt.n=12;save();render();}
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
@@ -3586,7 +3702,7 @@ document.addEventListener("toggle",e=>{const x=e.target;if(x&&x.dataset&&x.datas
 /* "Change this CV / email" boxes: keep typed text across re-renders, Enter runs it, the pickers apply at once */
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="chIn")CH.txt=t.value;else if(t.id==="chMIn")CH.mtxt=t.value;});
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&(t.id==="chIn"||t.id==="chMIn")){e.preventDefault();e.stopPropagation();const b=document.querySelector(t.id==="chIn"?'[data-act="chGo"]':'[data-act="chMGo"]');if(b)b.click();}},true);
-document.addEventListener("change",async e=>{const t=e.target;if(t.id==="chTg"){CH.tg=t.value;CH.msg="";render();}else if(t.id==="chEnt"){const x=co(t.dataset.id);if(!x)return;if(!t.value){chMSnap([x.id],"Talk about");app(x.id).fitId="";CH.mmsg="Back to our pick.";CH.mok=1;save();render();}else await chMailGo(x,"ent",t.value,"Talk about "+t.options[t.selectedIndex].text.slice(0,30));}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="chIncOk"){CH.incOk=t.checked;render();return;}if(t.dataset&&t.dataset.chpk){const id=t.dataset.chpk;CH.pick=t.checked?[...new Set([...CH.pick,id])]:CH.pick.filter(x=>x!==id);render();return;}if(t.id==="chTg"){CH.tg=t.value;CH.msg="";render();}else if(t.id==="chEnt"){const x=co(t.dataset.id);if(!x)return;if(!t.value){chMSnap([x.id],"Talk about");app(x.id).fitId="";CH.mmsg="Back to our pick.";CH.mok=1;save();render();}else await chMailGo(x,"ent",t.value,"Talk about "+t.options[t.selectedIndex].text.slice(0,30));}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CVUI.pdf){CVUI.pdf=0;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DP.open){DP.open=0;render();}});
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.bind==="dates"){DP.a=DP.b="";P().dr=null;}});
@@ -3660,6 +3776,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "rvChk":S.ob.chk=S.ob.chk||{};S.ob.chk[d.s]=!S.ob.chk[d.s];break;
     case "rvDone":S.ob.done=true;S.ob.path="";S.open="";save();render();window.scrollTo(0,0);return;
     case "rvOpen":S.ob.done=true;S.ob.path="";S.open=d.s;if(d.add&&LISTS.includes(d.s))P()[d.s].push({id:uid(),title:"",detail:""});save();render();window.scrollTo(0,0);if(d.draft&&!S.stDraft)sdAuto();secFocus(d.add);return;
+    case "sdView":{const w=window.open("","_blank");const b2=await fdGet("sdoc");if(!b2){if(w)w.close();FD.has=false;render();return;}const u=URL.createObjectURL(b2);if(w)w.location.href=u;else saveBlob(b2,sdFn());setTimeout(()=>URL.revokeObjectURL(u),120000);return;}
+    case "sdDel":{await fdDel("sdoc");P().sdoc=null;FD.has=false;FD.msg="";save();toast("School document removed");render();return;}
+    case "sdLabel":{if(P().sdoc){P().sdoc.label=d.v===SDOC_L[0]?"":d.v;}break;}
+    case "dlAtt":{const x=co(d.id);if(x)await dlAtt(x);return;}
     case "secOpen":{const same=S.open===d.s;S.open=same&&!d.add?"":d.s;if(d.add&&LISTS.includes(d.s)&&!P()[d.s].some(e=>!e.title.trim()&&!e.detail.trim()))P()[d.s].push({id:uid(),title:"",detail:""});save();render();if(!same||d.add){const r=document.querySelector(".gr .r.o");if(r&&r.getBoundingClientRect().top<0)r.scrollIntoView({block:"start"});secFocus(d.add);}return;}
     case "delEnt":P()[d.k]=P()[d.k].filter(x=>x.id!==d.id);retrain();break;
     case "wipeAsk":$("#wipe").innerHTML=` This removes your profile, drafts and tracker from this browser${gdLive()?" and from your Google Drive":""}.${!gdLive()&&gdMeta().e?` Your Google Drive copy stays unless you <button class="link" data-act="gdIn">sign in</button> first.`:""} <button class="link" data-act="wipe" style="color:var(--acc)">Yes, delete everything</button>`;return;
@@ -3696,7 +3816,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
-    case "wipe":await gdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");localStorage.removeItem("if_sq");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
+    case "wipe":await gdWipe();await fdWipe();try{localStorage.removeItem("if_notask");localStorage.removeItem("if_gd");localStorage.removeItem("if_sq");}catch(_){}try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";try{localStorage.removeItem("if_state_v1");}catch(_){}COS.length=BASE_N;S=blank();retrain();toast("Deleted");break;
     case "field":S.filt.field=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.sub="";S.filt.n=12;S.sel="";break;
     case "sub":S.filt.sub=d.k;if(CF.dirty){CF.dirty=0;retrain();}S.filt.n=12;S.sel="";break;
     case "goField":S.filt.field=d.k;S.filt.sub="";S.filt.n=12;S.filt.q="";S.filt.type="";save();location.hash="companies";return;
@@ -3755,8 +3875,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "cfFlt":CF.flt=!CF.flt;render();return;
     case "cfReset":S.filt.type="";S.filt.sub="";S.filt.q="";S.filt.n=12;break;
     case "pdf":{await savePdf(cvPDF,c,cvFile);return;}
-    case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,x=>cvFile(x).replace(/\.pdf$/,"-plain.pdf"));return;}
-    case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,y=>cvFile(y).replace(/\.pdf$/,"-plain.pdf"));return;}
+    case "pdfPlain":{await savePdf(x=>cvPDF(x,true),c,cvFile);return;}
+    case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,cvFile);return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
     case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
@@ -3785,7 +3905,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "msAll":S.sel=S.list[0];break;
     case "msGo":S.sel=d.id;MLUI.edit="";break;
     case "msNext":{const n=msNextId(S.sel);if(n){S.sel=n;MLUI.edit="";}else toast("Every email is approved.");break;}
-    case "msOk":{const x=co(d.id);if(!x||mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;MLUI.edit="";if(RET==="send"){RET="";save();toast("Approved.");location.hash="send";return;}const n=msNextId(d.id);if(n)S.sel=n;else if(S.list.every(id=>app(id).mailOk)){save();toast("Every email is approved. Here is your send list.");location.hash="send";return;}else toast("Every email is approved.");break;}
+    case "msOk":{const x=co(d.id);if(!x||mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;delete app(d.id).chg;MLUI.edit="";if(RET==="send"){RET="";save();toast("Approved.");location.hash="send";return;}const n=msNextId(d.id);if(n)S.sel=n;else if(S.list.every(id=>app(id).mailOk)){save();toast("Every email is approved. Here is your send list.");location.hash="send";return;}else toast("Every email is approved.");break;}
     case "msEdit":MLUI.edit=MLUI.edit===d.id?"":d.id;render();if(MLUI.edit){const x=document.querySelector(".ms-ta");if(x)x.focus();}return;
     case "msReset":{const A=app(d.id);A.edited=false;A.mailOk=false;MLUI.edit="";break;}
     case "msRe":{const A=app(d.id);A.aiN=(A.aiN||0)+1;mlRun([d.id],true);toast("Rewriting the part about this organisation…");return;}
@@ -3793,7 +3913,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "mlStop":ML.stop=1;ML.q=[];MLUI.phase="";render();return;
     case "msPh":MLUI.phase=d.k;render();window.scrollTo(0,0);return;
     case "msSend":location.hash="send";return;
-    case "approveMail":{const A=app(S.sel);A.mailOk=true;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
+    case "approveMail":{const A=app(S.sel);A.mailOk=true;delete A.chg;if(!S.list.includes(S.sel)&&!viaForm(c)&&S.list.length+S.log.length<TOTAL_CAP)S.list.push(S.sel);save();const r=RET;RET="";toast(r==="batch"?"Approved.":"Approved and added to your Send list.");location.hash=r==="batch"?"batch":"send";return;}
     case "copyMail":{const A=app(S.sel);copy("Subject: "+A.subject+"\n\n"+A.body);return;}
     case "slist":{if(S.list.includes(d.id))slOp([],[d.id]);else{slOp([d.id],[],true);toast("Selected");}break;}
     case "slTop":{const r=topMix(+(d.n||10));slOp(r.pick.map(x=>x.id),[]);toast(r.pick.length?`Selected ${r.pick.length}: `+[[r.sm,"SME or startup","SMEs and startups"],[r.lg,"larger company","larger companies"],[r.ot,"other organisation","other organisations"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]>1?x[2]:x[1])).join(", "):"They're already selected");break;}
@@ -3803,7 +3923,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
     case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
-    case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;k++;}});toast(`Approved ${k}`);break;}
+    case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;delete A.chg;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
     case "logSend":{if(capMsg()){toast(capMsg());return;}const A=app(S.sel),t=tailor(c);S.log.unshift({id:c.id,name:c.name,date:new Date().toISOString(),cv:t.label,status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==c.id);S.sel="";retrain();save();location.hash="tracker";return;}
     case "chCv":{if(!c)return;const k=d.k,tg=CH.tg,lab=b.textContent.trim();
@@ -3819,6 +3939,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "chMRe":{const x=co(d.id),pv=CH.mprev;if(!x||!pv)return;CH.mbusy=1;render();const o=await chMailAI(x,pv.how);CH.mbusy=0;if(o.err){CH.mmsg=o.err;CH.mok=0;}else CH.mprev={...pv,to:o.to};render();return;}
     case "chMNo":CH.mprev=null;CH.mmsg="Kept yours.";CH.mok=1;render();return;
     case "chMAll":{const x=co(d.id);if(x)await chMailAll(x);return;}
+    case "chScope":CH.scope=d.k;if(d.k==="pick"&&!CH.pick.length)CH.pick=S.list.filter(id=>!app(id).mailOk);CH.mmsg="";CH.mask=null;render();return;
+    case "chPkAll":CH.pick=d.k==="1"?[...S.list]:[];render();return;
+    case "chMPick":{const x=co(d.id);if(!x)return;CH.mpick=null;const e=chEnts().find(y=>y.id===d.e);await chMailGo(x,"ent",d.e,"Talk about "+(e?e.title.slice(0,30):"it"));return;}
+    case "chMPickNo":CH.mpick=null;CH.mmsg="Then it may not be in your profile yet. Add it there first, only if it's true.";CH.mok=0;render();return;
+    case "chMYes":{const x=co(d.id),q=CH.mask;if(!x||!q)return;CH.mask=null;await chMailMany(x,q.ids.map(co).filter(Boolean),q.r,q.label,1);return;}
+    case "chMAsk0":CH.mask=null;CH.mmsg="Cancelled. Nothing changed.";CH.mok=1;render();return;
+    case "chMStop":CH.mstop=1;CH.mall="Stopping after this one…";render();return;
+    case "chgUndo":{const A=app(d.id);if(!A.chg)return;A.body=A.chg.from;A.edited=A.chg.ed;A.mailOk=false;delete A.chg;toast("Put back as it was.");break;}
     case "sgAll":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(!g)break;const e=LISTS.flatMap(s2=>P()[s2]).find(y=>y.id===g.id);if(e&&e.detail===g.from){e.detail=g.to;scoreDirty=true;toast("Changed in your profile, so every CV uses it.");}K.sugg.splice(+d.i,1);if(K.edit)delete K.edit[g.id];K.approved=false;break;}
     case "polish":{const x=co(d.id);if(!x)return;b.disabled=true;b.textContent="Reading your CV…";const m=await aiPolish(x);if(m){render();const pm=$("#polMsg");if(pm)pm.textContent=m;return;}render();return;}
     case "sgUse":{const x=co(d.id),K=cvSt(x),g=(K.sugg||[])[+d.i];if(g){K.edit=K.edit||{};K.edit[g.id]={from:g.from,to:g.to};K.sugg.splice(+d.i,1);K.approved=false;}break;}
