@@ -1303,7 +1303,7 @@ function semRel(text,ind){const V=indVec(ind),X=cix(),tf=new Map();for(const w o
 const MONS="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),DATE_RE=/\b(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?((?:19|20)\d\d)\b/gi;
 const PROOF=/\d|\b(users?|downloads?|awards?|prizes?|won|winners?|finalists?|medals?|champions?|gold|silver|bronze|distinction|published|featured|launched|deployed|selected|shortlisted|certified|certificate|raised|grew|increased|reduced|saved)\b/i;
 const proofOf=e=>PROOF.test((e.title+" "+e.detail).replace(DATE_RE," ").replace(/\b(19|20)\d\d\s*(to|-|–)\s*/gi," "));
-const thinOf=e=>(e.detail||"").trim().split(/\s+/).filter(Boolean).length<4;
+const thinOf=e=>((["awards","leadership"].some(k=>(P()[k]||[]).some(x=>x.id===e.id))?(e.title||"")+" ":"")+(e.detail||"")).trim().split(/\s+/).filter(Boolean).length<4;/* for awards and roles the title carries the meaning */
 /* 7. Dates in titles or details ("(Dec 2025)", "2023 to 2025", "to present"): the latest one, as months */
 function whenOf(e){const t=e.title+" "+e.detail;let best=0;for(const m of t.matchAll(DATE_RE)){const v=+m[2]*12+(m[1]?MONS.indexOf(m[1].slice(0,3).toLowerCase())+1:6);if(v>best)best=v;}
   if(best&&/\b(present|now|current|ongoing)\b/i.test(t))best=99999;return best;}
@@ -1392,7 +1392,7 @@ function tailor(c){
   const mid=k=>core(k)&&k!=="education"&&!TAILS.includes(k),def=a.order.filter(k=>auto.includes(k)&&mid(k)),am=auto.filter(mid);am.filter(k=>k!==first).forEach(k=>{if(am.indexOf(k)<def.indexOf(k)&&bestOf(k)&&(lift===k||so.st[k]&&so.st[k].best>=1.5))notes.push({t:"Section moved up.",d:SECL[k]+" moved up"+(lift===k?" so your strongest entry, "+bestOf(k)+", is on page 1.":": "+bestOf(k)+" is one of your strongest entries for "+lab+".")});});
   if(userSec||O.ents&&Object.values(O.ents).some(v=>v&&v.length))notes.unshift({t:"Your order.",d:"You arranged parts of this CV yourself. Your order is kept until you reset it.",user:1});
   const renamed=final.filter(x=>x.l!==SECL[x.k]);if(renamed.length)notes.push({t:"Section names.",d:renamed.map(x=>SECL[x.k]+" is called "+x.l).join(", ")+" on this CV."});
-  return {a,secs:final,removed,notes,marks,label:cvLabel(c),pages,SC};
+  return {a,secs:final,removed,notes,marks,label:cvLabel(c),pages:lkFit(final,lk).n,SC};/* the count the preview and PDF show, after fitting */
 }
 /* 4. What this kind of organisation looks for: each point names the student's own entry, or says what to add. Rules only, never new facts */
 const LOOKS={
@@ -1883,9 +1883,9 @@ function wrapL(text,first,rest,b,pt,fam){const ws=String(text||"").split(/\s+/).
 const NODD={text(){},line(){},rect(){},page(){},mark(){}};
 function cvLay(secs,R,dd,o){o=o||{};const p=P(),M=R.M,L=M,W=210-2*M,BOT=297-Math.max(13,M-6),fs=R.size,lh=fs*PT*R.sp,F={b:cssFam(R.f),h:cssFam(R.h)};
   const ink=R.plain?"#000000":INK,acc=R.plain?"#000000":R.acc,grey=R.plain?"#000000":GREYT;
-  let y=0,pg=1,done=true;
+  let y=0,pg=1,done=true,hEnd=0;
   const T=(s,x,yy,r,b,pt,col,cs)=>dd.text(s,x,yy+pt*PT*.8,{r,b,pt,col,cs});
-  const room=h=>{if(y+h<=BOT)return true;if(o.max&&pg>=o.max){done=false;return false;}dd.page();pg++;y=M;return true;};
+  const room=h=>{if(y+h<=BOT)return true;if(o.max&&pg>=o.max){done=false;return false;}dd.page();pg++;y=M;hEnd=0;return true;};/* a side heading's end only counts on its own page */
   /* name and contact */
   const nm0=p.name||"Your name",caps=R.hd==="caps",name=caps?nm0.toUpperCase():nm0,nSz=fs*(caps?1.75:1.95),nm=nSz*PT,ncs=caps?nm*.09:0,ctr=R.hd==="centre"||R.hd==="caps",band=R.hd==="block";
   const cSz=fs*.9,cm=cSz*PT,cls=wrapL(pdfHead(),W,W,0,cSz,F.b);
@@ -1899,7 +1899,7 @@ function cvLay(secs,R,dd,o){o=o||{};const p=P(),M=R.M,L=M,W=210-2*M,BOT=297-Math
   out:for(const s of secs){
     const hs=R.plain?"plain":R.hs,title=o.std?SECL[s.k]:(s.l||SECL[s.k]),cap=hs!=="title",hSz=hs==="title"?fs*1.18:fs*.9,hm=hSz*PT,hcs=cap?hm*.05:0,ht=cap?title.toUpperCase():title;
     if(!room(hm*2.2+lh*2))break;
-    const x0=SIDE?L+SW+2:L,cw=SIDE?W-SW-2:W;let hEnd=y;
+    const x0=SIDE?L+SW+2:L,cw=SIDE?W-SW-2:W;hEnd=y;
     if(hs==="line"){T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.2,RULE);y+=lh*.45;}
     else if(hs==="bold"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.55,acc);y+=lh*.45;}
     else if(hs==="plain"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15+lh*.3;}
@@ -1927,7 +1927,7 @@ function cvLay(secs,R,dd,o){o=o||{};const p=P(),M=R.M,L=M,W=210-2*M,BOT=297-Math
     }
     y=Math.max(y,hEnd)+lh*.55;
   }
-  return {pages:pg,done};}
+  return {pages:pg,done,last:y-M,lh};}
 const layN=(secs,R,std)=>cvLay(secs,R,NODD,{std}).pages;
 /* Pages at a design, for tailor(): measured, not guessed */
 function cvPages(secs,lk){return layN(secs,lkR(lk||LK0));}
@@ -1937,6 +1937,9 @@ function lkFit(secs,lk,std){let R=lkR(lk),n=layN(secs,R,std);const R0=R;
   if(n>2&&R.M>15){R={...R,M:15};n=layN(secs,R,std);}
   if(n>2&&R.sp>1.22){R={...R,sp:1.22};n=layN(secs,R,std);}
   if(n>2&&R.M>12.7){R={...R,M:12.7};n=layN(secs,R,std);}/* half an inch: the narrowest margin CV guides accept */
+  /* only a few lines spill onto a new page: tighten a little to save it (never when the student picked a bigger size) */
+  if(n<=2&&n>1&&!(+lk.size>LK0.size)){const L0=cvLay(secs,R,NODD,{std});if(L0.last<=9*L0.lh){let T=R;const dn=x=>({...x,size:Math.max(10,x.size-.5)}),tries=[dn,x=>({...x,sp:Math.min(x.sp,1.22)}),x=>({...x,M:Math.min(x.M,15)}),dn];
+    for(const f of tries){T=f(T);if(layN(secs,T,std)<n){R=T;n=n-1;break;}}}}
   return {R,n,shr:R!==R0,R0};}/* nothing is ever cut: past two pages, it runs on and the CV page says so */
 function svgDD(){const pages=[[]],cur=()=>pages[pages.length-1],f=v=>(+v).toFixed(2);let R0=null;
   return {pages,set R(v){R0=v;},
@@ -2057,6 +2060,9 @@ function parseCV(txt){
 const MON="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?",DT=`(?:${MON}\\s+)?(?:19|20)\\d{2}`,
   DRANGE=new RegExp(`^\\(?(${DT}(?:\\s*(?:-|–|—|to)\\s*(?:${DT}|present|now|current|ongoing))?|${MON}\\s*(?:-|–|—|to)\\s*${MON}\\s+(?:19|20)\\d{2})\\)?\\s*[.,;:]?\\s*`,"i");
 function tidyText(t){return String(t||"").split(/\r?\n|\s+[•●▪◦‣]\s+/).map(x=>x.replace(BUL,"").replace(/\s+/g," ").trim()).filter(Boolean).map((x,i,a)=>i<a.length-1&&!/[.!?:;,]$/.test(x)?x+".":x).join(" ");}
+/* "Tookitaki" + "Intern, AI research…": the role belongs in the title */
+const ROLE_D=/^((?:[\w-]+ ){0,2}(?:intern|volunteer|assistant|trainee|apprentice|attachment|shadow(?:ing)?|part-timer?|part-time [\w-]+))\s*,\s*(.+)$/i;
+const roleOut=e=>{const m=(e.detail||"").trim().match(ROLE_D);return m&&e.title&&!/,/.test(e.title)&&!new RegExp("\\b"+m[1].split(" ").pop()+"\\b","i").test(e.title)?{r:m[1][0].toUpperCase()+m[1].slice(1),rest:m[2]}:null;};
 function tidyImport(j){if(!j||typeof j!=="object")return j;
   ["statement","objective"].forEach(k=>{if(typeof j[k]==="string")j[k]=tidyText(j[k]);});
   ["skills","languages","soft"].forEach(k=>{if(Array.isArray(j[k]))j[k]=j[k].join(", ");if(typeof j[k]==="string")j[k]=j[k].split(/\r?\n|[•●▪;]|,/).map(x=>x.replace(BUL,"").trim()).filter(Boolean).join(", ");});
@@ -2065,6 +2071,7 @@ function tidyImport(j){if(!j||typeof j!=="object")return j;
       if(k!=="education"){const m=x.detail.match(DRANGE);if(m&&m[1]&&!/(19|20)\d{2}/.test(x.title)){x.title+=` (${m[1].trim()})`;x.detail=x.detail.slice(m[0].length).trim();}
         const lead=x.detail.match(/^([A-Z][\w-]*(?: [\w-]+){0,2})\.\s+(?=[A-Z])/);if(["awards","leadership","community"].includes(k)&&lead&&!HV.test(lead[1].split(" ")[0])){x.title+=", "+lead[1];x.detail=x.detail.slice(lead[0].length);}/* "Sergeant. Trained…" */
         const d=x.detail;if(["awards","leadership","community"].includes(k)&&d&&(words(d)<=2||words(d)<=4&&!HV.test(d.split(" ")[0]))&&!HU.test(d)&&!/[.!?]$/.test(d.replace(/\.$/,"")+"")){x.title+=", "+d.replace(/\.$/,"");x.detail="";}
+        if(k==="experience"){const ro=roleOut(x);if(ro){x.title=ro.r+", "+x.title;x.detail=ro.rest;}}
         const prev=out[out.length-1];if(k==="experience"&&prev&&!x.detail&&!HV.test(prev.title.split(" ")[0])&&HV.test(x.title.split(" ")[0])&&words(x.title)>=4&&/^[A-Z]/.test(x.title)&&prev.title){prev.detail=(prev.detail?prev.detail+(/[.!?]$/.test(prev.detail)?" ":". "):"")+x.title+(/[.!?]$/.test(x.title)?"":".");continue;}}
       {const sn=x.detail.split(/(?<=[.!?])\s+/),keep=[];for(const q of sn){const m=q.match(/^(?:tools?|results?|impact|outcome|role|skills? used)\s*:\s*(.+?)\.?$/i);const rest=(x.title+" "+keep.join(" ")).toLowerCase();if(m&&m[1].toLowerCase().split(/\s*[,;]\s*|\s+and\s+/).every(w=>rest.includes(w.trim())))continue;keep.push(q);}x.detail=keep.join(" ");}
       if(x.detail&&!HU.test(x.detail.split(" ")[0]))x.detail=x.detail[0].toUpperCase()+x.detail.slice(1);out.push(x);}
@@ -2188,6 +2195,7 @@ const DATE_OPT='Optional: add when, e.g. "(Dec 2025)" or "(2024 to 2025)" at the
 function entHint(k,e){const t=e.title.trim(),d=e.detail.trim(),all=t+" "+d;if(!t&&!d)return "";const th=themeOf(e),ex=exFor(k,e),hasYr=/\b(19|20)\d\d\b/.test(all),nw=words(d);
   const dl=d.replace(/https?:\/\/\S+|www\.\S+/g,"").trim();
   if(!t&&d)return 'Add a short title, e.g. the role and place, or the name of the project.';
+  if(k==="experience"){const ro=roleOut(e);if(ro)return `Put your role in the title, e.g. "${ro.r}, ${t}", and start the line below with what you did.`;}
   if(k==="projects"||k==="experience"){
     const tools=dl&&!actOf(dl)&&dl.split(/,|\+|&|\/|\band\b|\bwith\b/i).every(x=>words(x)<=3);
     if(!d)return k==="projects"?`Add one line on what you made and what it does, e.g. "${ex}"`:`Add one line on what you did there, e.g. "${ex}"`;
