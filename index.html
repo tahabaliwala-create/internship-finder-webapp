@@ -1170,7 +1170,7 @@ async function trainModel(){
   }catch(e){MODEL_STATE="rules";if(CF.rr){CF.rr=0;rulesScore();if(route()==="companies")render();}}
   training=false;if(trainAgain){trainAgain=false;trainModel();}
 }
-(function loadTF(){const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";s.async=true;s.onload=()=>trainModel();document.head.appendChild(s);})();
+(function loadTF(){const s=document.createElement("script");s.integrity="sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre";s.crossOrigin="anonymous";s.src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";s.async=true;s.onload=()=>trainModel();document.head.appendChild(s);})();
 rulesScore();
 
 /* ============ tailoring ============ */
@@ -1709,7 +1709,9 @@ function fuNext(l){if(!l||l.status!=="Waiting"||l.bounce)return null;const f=l.f
 const fuSubj=l=>{const s=l.subj||(S.apps[l.id]||{}).subject||"Internship enquiry";return /^re:/i.test(s)?s:"Re: "+s;};
 
 /* ============ pdf ============ */
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+/* Subresource Integrity for the pinned CDN libraries: a changed file is refused instead of run. Update the hash with the version. */
+const SRI={"https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js":"sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js":"sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js":"sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js":"sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz"};
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");if(SRI[src]){s.integrity=SRI[src];s.crossOrigin="anonymous";}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 const jsPdfLib=async()=>{if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");return window.jspdf.jsPDF;};
 /* Save a file on the student's device: Claude's downloads inside Claude, a normal browser download elsewhere */
 async function saveBlob(blob,filename){if(downloads){await downloads.save({filename,data:blob});return;}
@@ -2431,7 +2433,7 @@ function pfGlance(){const p=P(),nb=nextBest(),op=S.open;return `<div class="gl">
   <div class="gr">${GSEC.map(([s,l])=>{const v=secSum(s),t=secTips(s),o=op===s;return `<button class="r${o?" o":""}" data-act="secOpen" data-s="${s}" aria-expanded="${o}"><span class="ch">${o?"▾":"▸"}</span><b>${l}${t?`<span class="tipn">${t} tip${t>1?"s":""}</span>`:""}</b><span class="v${v?"":" none"}">${v?'<span class="dot2"></span>'+esc(v):esc(NONE[s])}</span><span class="a${!v&&!o?" acc":""}">${o?"Close":v?"Edit":"+ Add"}</span></button>${o?`<div class="open">${secEdit(s)}</div>`:""}`;}).join("")}</div>
   <div class="foot"><a class="btn" href="#companies">Find my companies →</a>${ai()?`<button class="btn ghost" data-act="check">Check my CV with AI</button>`:""}<button class="link m" data-act="obGo" data-p="cv">Import a CV</button></div>
   <div id="aiCheck" class="note" style="margin-top:14px;white-space:pre-wrap"></div>
-  <p class="sm">${gdLive()?"Saved in this browser and in your Google Drive.":"Saved in this browser only."}${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="obReset">Start again another way</button> · <button class="link m" data-act="wipeAsk">Delete my data</button><span id="wipe"></span></p>
+  <p class="sm">${gdLive()?"Saved in this browser and in your Google Drive.":"Saved in this browser only."}${ai()?` The AI buttons send only the text they work on to ${sample?"Claude":AI_NAME()}, and only when you press them.`:""} <button class="link m" data-act="obReset">Start again another way</button> · <button class="link m" data-act="wipeAsk">Delete my data</button>${gdLive()?` · <button class="link m" data-act="gdOutClr">Sign out and clear this computer</button>`:""}<span id="wipe"></span></p>${gdOn()&&!gdLive()&&hasData(S)?`<p class="sm">On a school or shared computer? Sign in with Google to keep your work, then use “Sign out and clear this computer” before you leave. Otherwise the next person can see your CV and emails.</p>`:""}
   <p class="sm" style="margin-top:6px">The work experience objective at the top of each CV is written for you, to suit the kind of organisation and industry it goes to. You'll see it on the CV page.</p></div>`;}
 V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk"&&!VO.s)talkStop();
   const v=o.path==="cv"?pfImport():o.path==="steps"?pfStep():o.path==="talk"?pfTalk():o.path==="review"?pfReview():o.done?pfGlance():pfDoor();
@@ -3627,7 +3629,7 @@ async function gdPush(){if(!gdLive()||GD.ask)return;try{await gdWrite();GD.err="
    Someone who signed in on this browser before (if_gd) is reconnected on their next tap on a button or link: Google's
    window opens and closes by itself (no account picker or consent again). Also refreshes in the last 5 minutes. */
 function gdAuto(e){if(!gdOn()||GD.busy||GD.ask||!gdMeta().e||!window.google||!gdTC)return;
-  const t=e.target.closest&&e.target.closest("[data-act],a,button");if(!t||t.closest('[data-act="gdOut"],[data-act="gdIn"],[data-act="startIn"],[data-act="wipe"],[data-act="wipeAsk"],[data-act="gdUse"],[data-act="gdKeep"]'))return;
+  const t=e.target.closest&&e.target.closest("[data-act],a,button");if(!t||t.closest('[data-act="gdOut"],[data-act="gdOutClr"],[data-act="gdIn"],[data-act="startIn"],[data-act="wipe"],[data-act="wipeAsk"],[data-act="gdUse"],[data-act="gdKeep"]'))return;
   if(Date.now()-(GD.tried||0)<10*60e3)return;
   if(!gdLive()){GD.tried=Date.now();gdSignIn(1);}
   else if(GD.exp-Date.now()<5*60e3){GD.tried=Date.now();gdConnect().then(gdQueue,()=>{});}}
@@ -3654,7 +3656,7 @@ const gdWhen=t=>{const d=new Date(t);return isNaN(d)?"earlier":d.toLocaleString(
 function gdAcct(sh){if(!gdOn()||(route()==="home"&&!gdLive()&&!GD.busy))return "";if(GD.busy)return `<span class="who">Connecting to Google…</span>`;
   if(gdLive())return GD.err?`<span class="who" title="${esc(GD.err)}">Not saved to Drive</span><button class="link" data-act="gdIn">Try again</button>`:`<span class="who" title="Saving to the Google Drive of ${esc(GD.email)}">✓ ${sh?"Saved":"Saved to Google Drive"}</span><button class="link" data-act="gdOut">Sign out</button>`;
   return `<button class="btn small ghost" data-act="gdIn">${gdMeta().e?(sh?"Reconnect":"Reconnect Google Drive"):(sh?"Sign in":"Sign in with Google")}</button>`;}
-function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button>`
+function gdHome(){if(!gdOn())return "";return `<p class="note" style="margin-top:22px;max-width:620px">${gdLive()?`Signed in as <b>${esc(GD.email||"your Google account")}</b>. Your progress saves to your own Google Drive, so you can carry on from any device. <button class="link" data-act="gdOut">Sign out</button> · <button class="link" data-act="gdOutClr">Sign out and clear this computer</button> (for a school or shared computer)`
   :`<button class="btn small ghost" data-act="gdIn" style="margin-right:12px">Sign in with Google</button>Save your progress to your own Google Drive and carry on from any device. Only this app's file is saved there, and we never see it.`}</p>${GD.err&&!gdLive()?`<p class="note" style="color:var(--acc)">${esc(GD.err)}</p>`:""}`;}
 /* Sign-in step after "Start" on the home page (every time while not signed in). Afterwards the top-right corner
    keeps a "Sign in with Google" button, and the Send and Selected pages prompt for it. */
@@ -3819,6 +3821,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "startSkip":GD_START=false;GD.err="";location.hash="#profile";return;
     case "startX":if(e.target!==b)return;GD_START=false;render();return;
     case "noop":return;
+    case "gdOutClr":{if(!gdLive()){toast("Sign in with Google first, so your work is kept in your Drive.");return;}
+      clearTimeout(GD.t);toast("Saving to your Google Drive…");try{await gdWrite();}catch(e){toast(gdErr(e)+" Nothing was cleared.");return;}
+      gdOff();await fdWipe();try{if(GM.tok&&window.google)google.accounts.oauth2.revoke(GM.tok,()=>{});if(GM.rtok&&window.google)google.accounts.oauth2.revoke(GM.rtok,()=>{});}catch(_){}GM.tok="";GM.rtok="";
+      try{["if_state_v1","if_notask","if_sq"].forEach(k=>localStorage.removeItem(k));}catch(_){}COS.length=BASE_N;S=blank();retrain();
+      toast("Signed out. Your work is in your Google Drive and has been removed from this computer.");if(location.hash&&location.hash!=="#home")location.hash="#home";else render();window.scrollTo(0,0);return;}
     case "gdOut":gdOff();toast("Signed out. Your progress stays in this browser and in your Google Drive.");render();return;
     case "gdUse":{const st=GD.ask&&GD.ask.state;GD.ask=null;if(st){loadState(st);retrain();gdMeta(gdMeta().e,GD.at);toast("Loaded your Google Drive copy");}save();render();return;}
     case "gdKeep":GD.ask=null;save();toast("Kept this browser's. Saving it to your Google Drive");render();return;
