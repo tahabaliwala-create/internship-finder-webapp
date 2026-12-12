@@ -1046,7 +1046,7 @@ const app=id=>S.apps[id]||(S.apps[id]={to:"",toName:"",why:"",tone:"formal",body
 const cvKey=c=>archOf(c)+":"+c.ind;
 const cvSt=c=>{const k=cvKey(c);return S.cvs[k]||(S.cvs[k]={keep:{},drop:{},approved:false});};
 /* An approved CV is saved as it was (K.snap) and reused as is, even after later profile edits, until the student updates it. */
-const cvSig=secs=>JSON.stringify(secs.map(s=>[s.k,s.items.map(e=>[e.title,e.detail])]));
+const cvSig=secs=>JSON.stringify(secs.map(s=>[s.k,s.items.map(e=>[cap1(e.title),cap1(e.detail)])]));
 const cvSnap=c=>{const K=cvSt(c),t=tailor(c);K.snap={secs:t.secs,pages:t.pages,at:new Date().toISOString(),ex:c.id};};
 const cvSecs=c=>{const K=cvSt(c);return K.approved&&K.snap?K.snap.secs:tailor(c).secs;};
 const cvChanged=c=>{const K=cvSt(c);return !!(K.approved&&K.snap&&cvSig(K.snap.secs)!==cvSig(tailor(c).secs));};
@@ -1176,7 +1176,13 @@ rulesScore();
 /* ============ tailoring ============ */
 function archOf(c){if(isRes(c))return "research";if(c.type==="G")return "gov";if(c.type==="N")return "nonprofit";if(c.type==="S"||c.type==="M")return "startup";return "large";}
 function eduLine(e){return [e.detail.trim(),(e.subjects||"").trim()?"Subjects: "+e.subjects.trim():"",(e.grades||"").trim()?"Grades: "+e.grades.trim():""].filter(Boolean).join(". ");}
-function secItems(k){const p=P();if(TEXTS.includes(k))return p[k].trim()?[{id:k,title:"",detail:p[k].trim()}]:[];return p[k].filter(e=>e.title.trim()).map(e=>k==="education"?{id:e.id,title:e.title,detail:eduLine(e)}:e);}
+/* cap1: capitalise the first letter for the CV only (the profile keeps the student's text); skips words like "iPhone", "eBay" or "github.com". */
+function cap1(x){x=String(x||"");const m=x.match(/^(\s*)(\S+)/);if(!m)return x;const w=m[2];if(!/^[a-z]/.test(w)||/[A-Z.@\/]/.test(w.slice(1)))return x;return m[1]+w.charAt(0).toUpperCase()+x.slice(m[1].length+1);}
+/* An education entry with subjects, grades or a description but no title is kept, titled with the school from About you (else "Education"), so the section is never silently dropped. */
+const eduHas=e=>!!((e.detail||"").trim()||(e.subjects||"").trim()||(e.grades||"").trim());
+function secItems(k){const p=P();if(TEXTS.includes(k))return p[k].trim()?[{id:k,title:"",detail:k==="statement"?cap1(p[k].trim()):p[k].trim()}]:[];
+  if(k==="education")return p.education.filter(e=>e.title.trim()||eduHas(e)).map(e=>({id:e.id,title:e.title.trim()||p.school.trim()||"Education",detail:cap1(eduLine(e))}));
+  return p[k].filter(e=>e.title.trim()).map(e=>({...e,title:cap1(e.title),detail:cap1(e.detail)}));}
 /* ---- Work experience objective: written for each CV (kind of organisation + industry), never asked of the student ----
    AI writes it when available (Claude inside Claude, Momen task write_objective outside), and objClean() rejects clichés,
    numbers that aren't in the input, dashes, exclamation marks and the wrong length; otherwise ruleObj() writes it.
@@ -1357,7 +1363,7 @@ function tailor(c){
   for(const k of ["objective","statement",...order]){
     let items=k==="objective"?[{id:"objective",title:"",detail:withAvail(objFor(c))}]:secItems(k);
     if(k==="statement"&&K.stmt&&K.stmt.use&&K.stmt.from===(p.statement||"").trim()){items=[{id:"statement",title:"",detail:K.stmt.t}];marks.statement="rw";}
-    if(K.edit&&LISTS.includes(k))items=items.map(e=>{if(K.edit[e.id]&&K.edit[e.id].from===e.detail){marks[e.id]="rw";return {...e,detail:K.edit[e.id].to};}return e;});/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
+    if(K.edit&&LISTS.includes(k))items=items.map(e=>{if(K.edit[e.id]&&cap1(K.edit[e.id].from)===e.detail){marks[e.id]="rw";return {...e,detail:cap1(K.edit[e.id].to)};}return e;});/* AI rewording the student accepted, for this CV only; dropped if they change the entry */
     if(k==="education"){const moved=[];items=items.map(e=>{const raw=p.education.find(x=>x.id===e.id);if(!raw||!(raw.subjects||"").trim())return e;const ns=subjFor(raw.subjects.trim(),c);if(ns===raw.subjects.trim())return e;moved.push(e.title);marks[e.id]="ord";return {...e,detail:eduLine({...raw,subjects:ns})};});
       if(moved.length)notes.push({t:"Subjects reordered.",d:"The subjects closest to "+indL(c.ind)+" now come first in your subject combination."});}
     if(k==="skills"&&items.length){const parts=items[0].detail.split(/\s*,\s*/).filter(Boolean),hit=parts.filter(x=>kwHits(x.toLowerCase(),c.ind)),gen=parts.filter(x=>!hit.includes(x)&&GENERIC.test(x.trim()));let sorted=[...hit,...parts.filter(x=>!hit.includes(x)&&!gen.includes(x)),...gen];
@@ -1628,7 +1634,10 @@ function ownWarn(o){const all=o.subject+"\n"+o.body,w=[];
   return w;}
 /* which template an organisation gets: research → scientist (unless the long one was chosen for it), else its own pick, the shared pick, or "short" */
 const tplOf=c=>{const A=app(c.id),t=A.tpl||S.mail.tpl||"short";return isRes(c)&&t!=="long"&&!ownOf(t)?"sci":tplGet(t)?t:"short";};
-function tplRec(){const p=P();if(p.programme.trim())return "school";const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level)||n<2)return "shadow";return "short";}
+/* Suggested template: school programme → School attachment; Sec 1 to 3 → Learn and shadow; a clear project or job → Project first; nothing described yet → Learn and shadow; else Short and direct. */
+function tplRec(){const p=P();if(p.programme.trim())return "school";if(/\b(sec(ondary)?|s)\s*[123]\b/i.test(p.level))return "shadow";
+  if(["projects","experience"].some(k=>(p[k]||[]).some(e=>e.title.trim()&&words(e.detail)>=5&&actOf(e.detail))))return "proj";
+  const n=RANKED.reduce((a,k)=>a+(p[k]||[]).filter(e=>e.detail&&e.detail.trim()).length,0);return n?"short":"shadow";}
 function draft(c,t){const k=t||tplOf(c),x=mctx(c),d=(tplGet(k)||MT.short).make(c,x),b=d.body.map(x=>String(x||"").replace(/[ \t]+$/gm,"").trim()).filter(Boolean).join("\n\n");return {subject:d.subject,body:ownOf(k)?b:attFix(b)};}
 /* ---- AI for the email slots (task write_email; same text as in worker/ai-worker.js and docs/momen-setup.md) ----
    The AI writes only "why" and "fit". mlCheck throws away any slot with a fact, number, name, claim or stock phrase that
@@ -2194,7 +2203,7 @@ const ROLE=e=>/\b(member|player|participant|cca\b|^cca|played|sang|performed|tra
 const EXL={member:'Members count too. Add one thing you did or took part in, e.g. "Performed at SYF 2025" or "Played in the zonal league."',duty:'Add one thing you did in this role, e.g. "Took attendance and passed on updates from teachers to the class."',lead:'Add one thing you did in this role, e.g. "Planned weekly training for 30 members."'};
 const FIRSTP=d=>{const w=d.replace(/^(i|we)\s+/i,"").split(/\s+/).slice(0,4).join(" ");return `Optional: CV lines usually start with the action, e.g. "${w.charAt(0).toUpperCase()+w.slice(1)}…" rather than "${d.split(/\s+/).slice(0,2).join(" ")}…".`;};
 const DATE_OPT='Optional: add when, e.g. "(Dec 2025)" or "(2024 to 2025)" at the end of the title. Your newest entries then come first.';
-function entHint(k,e){const t=e.title.trim(),d=e.detail.trim(),all=t+" "+d;if(!t&&!d)return "";const th=themeOf(e),ex=exFor(k,e),hasYr=/\b(19|20)\d\d\b/.test(all),nw=words(d);
+function entHint(k,e){const t=e.title.trim(),d=e.detail.trim(),all=t+" "+d;if(k==="education"&&!t&&eduHas(e))return "Add your school's name as the title, so it shows on your CV.";if(!t&&!d)return "";const th=themeOf(e),ex=exFor(k,e),hasYr=/\b(19|20)\d\d\b/.test(all),nw=words(d);
   const dl=d.replace(/https?:\/\/\S+|www\.\S+/g,"").trim();
   if(!t&&d)return 'Add a short title, e.g. the role and place, or the name of the project.';
   if(k==="experience"){const ro=roleOut(e);if(ro)return `Put your role in the title, e.g. "${ro.r}, ${t}", and start the line below with what you did.`;}
@@ -2239,16 +2248,19 @@ function ruleStmt(){const p=P(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1),first
   const who=p.level||p.school?`I am a${p.level?" "+p.level:""} student${p.school?" at "+p.school:""}${subs.length?", taking "+andJ(subs):""}.`:"";
   const ints=(p.keen||"").trim()||p.interests.slice(0,2).map(indL).join(" and ");
   const ents=["projects","experience","leadership","community","awards"].flatMap(k=>p[k].filter(e=>e.title.trim()&&words(e.detail)>=5&&actOf(e.detail)&&!/^(i |we )?helped( with| out)?\b/i.test(e.detail.trim())).map(e=>({k,e,r:(proofOf(e)?1:0)+words(e.detail)/40+(k==="projects"||k==="experience"?.5:0)}))).sort((a,b)=>b.r-a.r);
-  const did=ents.filter(x=>!/\b(it|this|that|them|they|there)\b/i.test(first(x.e.detail).split(/\s+/).slice(0,5).join(" "))).slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
+  const did=ents.filter(x=>!/^(it|this|that|these|those|them|they|there)\b/i.test(first(x.e.detail).replace(/^(i|we)\s+/i,""))).slice(0,2).map(x=>{const f=first(x.e.detail).replace(/^(i|we)\s+/i,"");return "I "+lc(f);});
   const tools=(p.skills||"").split(/\s*,\s*/).map(x=>x.trim()).filter(x=>x&&!GENERIC.test(x)&&!x.match(SOFT)).slice(0,3);
-  const goal=`I am looking for a short internship where I can see how ${ints?"work in "+ints:"this kind of work"} is done day to day, and help where I can.`;
+  const goal=`I am looking for a short internship where I can see how this kind of work is done day to day, and help where I can.`;
   const build=(n,t)=>[who,ints?`I am especially interested in ${ints}.`:"",did[0]?did[0]+".":"",n>1&&did[1]?"I also "+lc(did[1].slice(2))+".":"",t&&tools.length?`I am comfortable using ${andJ(tools)}.`:"",did[0]||ints?goal:""].filter(Boolean).join(" ");
   let out=build(2,1);if(words(out)>120)out=build(2,0);if(words(out)>120)out=build(1,0);
   return words(out)>=12&&(did[0]||ints)?out:"";}
+/* True when the rule draft names one of the student's entries ("I built an Arduino robot…") and the AI version has lost its main words. */
+function stDropped(t,base){const T=String(t).toLowerCase(),ws=x=>x.split(/[^a-z0-9]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/^(also|student|interested|especially|looking|comfortable|using|internship)$/.test(w));
+  return (String(base).toLowerCase().match(/\bi (?:also )?(?!am\b)[a-z]+ [^.]+/g)||[]).some(x=>{const w=ws(x).slice(0,6);return w.length>=2&&w.filter(v=>T.includes(v)).length<Math.ceil(w.length/2);});}
 async function aiStmtDraft(){const base=ruleStmt();if(!base)return {msg:"Fill in your level, school and at least one entry with what you did, then try again."};
-  const p=P(),inp={kind_of_organisation:"any organisation (this is the student's main CV)",industry:(p.keen||"")||p.interests.slice(0,2).map(indL).join(", "),statement:base,interests:p.interests.map(i=>IND[i]).join(", ")};
+  const p=P(),inp={kind_of_organisation:"any organisation (this is the student's main CV)",industry:(p.keen||"")||p.interests.slice(0,2).map(indL).join(", "),statement:base,interests:(p.keen||"").trim()?"":p.interests.map(i=>IND[i]).join(", ")};
   let t=null;if(ai()){const r=await aiRun("tailor_statement",STMT_PROMPT,inp);if(typeof r==="string"){t=r.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," ");const src=JSON.stringify(inp)+" "+profileText();
-    if(newFacts(t,src).length||slopNew(t,base)||/[—–!]|\s-\s/.test(t)||words(t)>words(base)*1.6+10||words(t)<10)t=null;}}
+    if(newFacts(t,src).length||slopNew(t,base)||stDropped(t,base)||/[—–!]|\s-\s/.test(t)||words(t)>words(base)*1.6+10||words(t)<10)t=null;}}
   S.stDraft={t:t||base,by:t?"ai":"rules"};save();return {};}
 /* A rule tip that would repeat under 3 or more entries is shown once above them instead. AI coach tips (S.coach) replace rule tips while the entry is unchanged. */
 const tipHTML=(id,h)=>h?`<b>Tip:</b> ${esc(h)}${/^Optional:/.test(h)?` <button class="link m" data-act="hush" data-id="${id}" style="margin-left:6px">Got it</button>`:""}`:"";
@@ -2445,7 +2457,8 @@ V.profile=()=>{const o=S.ob;if(TALK.on&&o.path!=="talk"&&!VO.s)talkStop();
   const v=o.path==="cv"?pfImport():o.path==="steps"?pfStep():o.path==="talk"?pfTalk():o.path==="review"?pfReview():o.done?pfGlance():pfDoor();
   return v+(VO.s?voPanel():"");};
 /* Entering a step: the school step starts with one empty school to fill in */
-function obEnter(n){const p=P();if(n===3&&!p.education.length)p.education.push({id:uid(),title:"",detail:"",subjects:"",grades:""});}
+function eduSeed(){const p=P(),sc=p.school.trim();if(!sc)return;const e=p.education[0];if(e&&!e.title.trim())e.title=sc;}
+function obEnter(n){const p=P();if(n===3&&!p.education.length)p.education.push({id:uid(),title:p.school.trim(),detail:"",subjects:"",grades:""});if(n>=2)eduSeed();}
 /* After opening a section, put the cursor in its first empty box (or the newly added entry) */
 function secFocus(add){if(!add)return;setTimeout(()=>{const o=$(".gr .open");if(!o)return;const L=[...o.querySelectorAll("textarea.in[data-ent$='.title']")].filter(i=>!i.value);const x=L[L.length-1];if(x)x.focus();},30);}
 const pvSoon=(()=>{let t;return ()=>{clearTimeout(t);t=setTimeout(()=>{const el=$("#pvCv");if(el)el.innerHTML=pvHTML();},250);};})();
@@ -3165,7 +3178,7 @@ const lks=looksFor(c),hit=lks.filter(x=>x.by).length,stP=(p.statement||"").trim(
 const edits=Object.keys(K.edit||{}).filter(id=>LISTS.some(s2=>p[s2].some(e=>e.id===id&&e.detail===K.edit[id].from)));
 const whys=[...new Set(t.removed.map(r=>r.why))];
 const nChg=t.notes.length+edits.length+t.removed.length+(K.stmt&&K.stmt.use&&K.stmt.from===stP?1:0);
-const review=`${chCvBox(c)}${sh.n>2?`<div class="alert"><span class="ic">!</span><div><b>This CV runs to ${sh.n} pages</b><p>Nothing is cut, so everything you wrote is here. Most guides say two pages at most: try shortening long descriptions in <a href="#profile">your profile</a>, or a smaller design in Themes and fonts.</p></div></div>`:""}${chg?`<div class="alert"><span class="ic">!</span><div><b>This CV would come out differently now</b><p>Your profile, or a design that changes how much fits on a page, has changed since you saved it. The saved version is still the one used, so nothing you've approved changes behind your back.</p><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button></div></div>`:""}
+const review=`${chCvBox(c)}${!secItems("education").length?`<div class="alert"><span class="ic">!</span><div><b>Your CV has no Education section</b><p>Add your school and subjects under Education in <a href="#profile">your profile</a>. Most organisations look for it first.</p></div></div>`:""}${sh.n>2?`<div class="alert"><span class="ic">!</span><div><b>This CV runs to ${sh.n} pages</b><p>Nothing is cut, so everything you wrote is here. Most guides say two pages at most: try shortening long descriptions in <a href="#profile">your profile</a>, or a smaller design in Themes and fonts.</p></div></div>`:""}${chg?`<div class="alert"><span class="ic">!</span><div><b>This CV would come out differently now</b><p>Your profile, or a design that changes how much fits on a page, has changed since you saved it. The saved version is still the one used, so nothing you've approved changes behind your back.</p><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button></div></div>`:""}
 ${K.stmt&&K.stmt.from===stP&&K.stmt.use===null?`<div class="rc"><h3>✦ Personal statement for ${esc(lab)}</h3><p class="obj">${esc(K.stmt.t)}</p><p class="note" style="margin-top:6px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
 <div class="rc"><div class="fit"><span class="ring" style="--p:${lks.length?hit/lks.length:0}"><span>${hit}/${lks.length}</span></span><div><b>What ${esc(lab)} look for</b><p>${hit===lks.length?"Your CV shows every one.":(lks.length-hit)+" more you could add, if true."}</p></div></div>
 ${lks.map((x,i)=>cvRow("lk"+i,x.by?"✓":"○",esc(x.l),x.by?`Shown by <i>${esc(x.by)}</i>`:esc(x.tip),!x.by,x.by?"ok":"no")).join("")}<p class="note" style="margin-top:10px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>
@@ -3401,7 +3414,7 @@ function sdHub(){const L=S.list.map(co).filter(Boolean);
   const rRow=c=>{const A=app(c.id),off=!!SUI.off[c.id];return `<div class="sd-row${off&&!one?" off":""}">${one?"":`<label class="sd-tk"><input type="checkbox" data-sdsel="${c.id}"${off?"":" checked"} aria-label="Send to ${esc(c.name)}"><span class="sd-ck${off?"":" on"}"></span></label>`}${sdMono(c)}<div class="sd-g"><div class="sd-nm">${esc(c.name)}</div><div class="note">${esc(A.to)} · ${attNote(c)}</div></div><div class="sd-r">${one?`${g?`<button class="btn small" data-act="gSend" data-id="${c.id}">Send now</button>`:""}<button class="link m" data-act="dlAtt" data-id="${c.id}" title="Save the files to attach in Gmail">Save attachments</button><a class="${g?"link m":"btn small"}" href="${esc(gmailURL(ensureDraft(c)))}" target="_blank" rel="noopener">Open in Gmail</a><button class="link m" data-act="bSent" data-id="${c.id}">I've sent it</button>`:`<span class="sd-chip ok">Ready</span><button class="link m" data-act="sdPv" data-id="${c.id}">Preview</button>`}</div></div>`;};
   const plan=`<div class="sd-panel"><div class="sd-card"><p class="lab">Your send plan</p><p class="sd-who"><i class="sd-dot ok"></i>${sdWho()}</p>
 <div class="sd-pace"><b>One email a minute</b><p>${n?`${n} email${n>1?"s":""} in about ${n} minute${n>1?"s":""}.`:""} Spacing them out looks like a person writing, so fewer land in spam.</p></div>
-<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size)+(sdOn()?" + school document":""):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString())}</b></div>
+<div class="sd-kv"><span>Emails</span><b>${n}</b></div><div class="sd-kv"><span>CVs attached</span><b>${n?(k=>k+(k===1?" kind":" kinds")+", all approved")(new Set(on.slice(0,n).map(cvKey)).size)+(sdOn()?" + school document":""):"–"}</b></div><div class="sd-kv"><span>Finishes around</span><b>${n?hm(Date.now()+SQ_SKIP+(n-1)*SQ_GAP):"–"}</b></div><div class="sd-kv"><span>Follow-ups due</span><b>${n?fmtD(new Date(Date.now()+FU_DAYS[0]*864e5).toISOString()):"–"}</b></div>
 <button class="btn sd-big" data-act="sdAsk"${n?"":" disabled"}>${n?"Review and start sending":!left?"No sends left today":ok.length?"Nothing ticked to send":"Nothing ready yet"}</button><p class="note" style="text-align:center;margin-top:10px">${on.length>left&&left?`Only ${left} can go today. The rest wait for tomorrow.`:"Nothing goes out until you confirm."}</p></div>
 <div class="sd-card"><div style="display:flex;justify-content:space-between"><span class="lab">Today's limit</span><span class="note">${sentToday()+n} of ${DAY_CAP}</span></div><div class="sd-meter"><i style="width:${Math.min(100,100*(sentToday()+n)/DAY_CAP)}%"></i></div><p class="note" style="margin-top:8px">Up to ${DAY_CAP} a day and ${TOTAL_CAP} in total, so your emails stay personal and out of spam. ${Math.max(0,TOTAL_CAP-S.log.length-n)} left in total after these.</p></div></div>`;
   return `<div class="sd-top"><div><h1>${L.length} selected. ${ok.length?`${ok.length} ready to go.`:"None ready yet."}</h1><p class="sub">${one?(g?"Send each one on its own: press Send now, or open it in Gmail, attach the CV and send it there, then tick it off.":"Send each one yourself: open it in Gmail, attach the CV and press send there, then tick it off here."):need.length?`Check the list, fix the ${need.length===1?"one":numw(need.length).toLowerCase()} that need${need.length===1?"s":""} you, then send them all in one go.`:"Check the list, then send them all in one go."} Each email still goes to one organisation, from your own Gmail, with the right CV attached.</p></div>
