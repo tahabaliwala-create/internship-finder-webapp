@@ -22,7 +22,7 @@ Momen's free plan has a one-off allowance of AI points, so the public site's AI 
 
 1. **Workers & Pages → Create → Create Worker**, name it `internship-finder-ai`, **Deploy**, then **Edit code**, replace everything with `worker/ai-worker.js`, **Deploy**.
 2. **Settings → Bindings → Add → Workers AI**, variable name `AI`.
-3. **Settings → Variables and Secrets:** `ORIGINS` (text) = your site's address, e.g. `https://example.github.io,http://localhost:8000`; `GROQ_API_KEY` (secret) = your Groq key.
+3. **Settings → Variables and Secrets:** `ORIGINS` (text) = your site's address, e.g. `https://intern-net.xyz,https://www.intern-net.xyz,http://localhost:8000`; `GROQ_API_KEY` (secret) = your Groq key.
 4. Copy the Worker's address (`https://internship-finder-ai.<you>.workers.dev`) into `AI_URL` in `index.html`.
 
 ## Optional settings
