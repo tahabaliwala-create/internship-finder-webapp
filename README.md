@@ -2,46 +2,47 @@
 
 **Helping secondary school and JC students in Singapore find and land internships, without the stress.**
 
-Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which companies to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place: write your profile once, pick companies, get a CV of up to two pages tailored to each kind of organisation and industry, draft an email for each company, send it yourself, and track the replies.
+Live site: [intern-net.xyz](https://intern-net.xyz)
+
+Getting an internship as a secondary or JC student is hard. Most listings are aimed at university students, and many students don't know which organisations to approach, how to write a CV, or what to say in a cold email. Internship Finder walks you through the whole process in one place: build your profile once, pick organisations, get a CV of up to two pages tailored to each kind of organisation and industry, get an email written for each organisation, send them from your own Gmail, and track the replies.
 
 ## Features
 
-- **Company directory:** about 3,255 organisations, each with its official website, headquartered in Singapore or with a major operation here (a fab, refinery, regional head office or school), with a focus on SMEs and startups: government ministries and statutory boards, universities, hospitals, startups, fintechs, AI and cybersecurity companies, games studios, law firms, architecture firms, charities, think tanks, research institutes, aerospace and marine companies, SMEs, social enterprises, restaurants, travel agencies, hotels, builders, farms, established companies, SGX-listed firms, biotech and semiconductor companies. Every entry comes from a public list, and the app links to that source.
-- **Check and change your selection:** see what you picked by field and area, kind of organisation or CV type, untick a whole area in one tap, and get more like the ones you kept (suggestions are only added when you keep them).
-- **Select many and send in a batch:** tick as many organisations as you like (or every one shown, or the top 10, 50 or 100 in one click, mostly SMEs and startups with some larger companies), approve each kind of CV once, finish every email on one page (each already has its own company paragraph; you can add one line about yourself to all of them), then open and send them one by one in Gmail, up to 40 a day and 100 in total.
-- **My CVs:** every approved CV is saved, grouped by field, and reused for each organisation of the same kind and industry. Profile changes never alter a saved CV until you choose "Update with my new profile".
-- **Objective written for you:** the work experience objective at the end of each CV is written to suit the kind of organisation and the industry (by AI when available, checked for clichés and made-up facts; otherwise from hand-written templates). Students never have to write one, and can ask for another version.
-- **More AI help, still your words:** on each CV, AI can suggest clearer wording for your entries and adjust your personal statement for the kind of organisation (you accept each change, and anything with a new fact, number or cliché is thrown out). When a status is set to Interview, the tracker can prepare likely questions, which of your entries to use for each, and questions to ask them.
-- **About each organisation:** a short write-up and the official website (from Wikipedia or found and checked on the organisation's own site), with the write-up taken from public sources (Wikipedia, the organisation's own site, the IMDA, SUTD and raiSE directories, the Straits Times/Statista tables, ACRA's register). Otherwise there is a link to search for the site.
-- **Browse by field and subcategory:** tabs for For you, eight main categories (Tech, Engineering, Health, care & science, Finance, Law, Business & services, Arts, design & sport, Education & society), Government and All. Each main category splits into subcategories you can filter by, e.g. Engineering into civil, mechanical, electrical, semiconductors, chemical, biomedical, aerospace, marine, energy, robotics and facilities; Finance into banks, investment banking & corporate finance, investment & VC, insurance, fintech and crypto; Health, care & science into hospitals, biotech, digital health, psychology & allied health, eldercare, veterinary & animal care and research. Government splits into ministries, statutory boards, Home Team and polytechnics & ITE. There are 55 subcategories to pick from as interests, plus search by name and sidebar filters for kind of organisation and subcategory.
-- **Research internships done properly:** for A*STAR and other research institutes the app tells you to find a scientist whose work you have read and write to them directly, rather than the general inbox, and drafts the email that way.
-- **Ranking that learns:** companies are ranked on your device from your interests (an interest in one subcategory also lifts the rest of its main category a little), your whole CV (read section by section, with projects and experience counting most, and matched against each organisation's description), and the companies you pick or hide (look-alikes of your picks move up). Subcategories your CV points to strongly appear under "For you" even if you didn't tick them as interests. A small TensorFlow.js model is trained in the browser; if it can't load, simple rules are used instead.
-- **Profile once, reuse everywhere:** enter everything one time: personal statement, work experience objective, education (with subject combination and optional grades), experience, key achievements and programmes, leadership and CCA, community service, projects, skills, languages and soft skills. Under each entry, the profile page gives one clear tip at a time, updated as you type: what's missing (what you did, a result, the year, your subjects) with an example that fits that entry, whether it's a robot, a painting, a job shadow or a beach clean-up. Tips marked "Optional" (numbers, results, dates) are only for things that are true, and you can dismiss them. The personal statement and skills get tips too, and tools you mention in your entries can be added to Skills in one click. "Write it from my entries" drafts a personal statement from your own profile (smoothed by AI where available, then checked so nothing new is added), and after you import a CV the AI coach checks each entry for you.
-- **Links:** add your LinkedIn, GitHub and one portfolio or other link (all optional). They appear at the top of every CV and PDF and under your name in emails, and a link that doesn't look right gets a tip.
-- **Import an existing CV:** upload a PDF, a Word `.docx` or a text file (or paste the text), and it's sorted into the profile boxes (LinkedIn and GitHub links in it are picked up too) for you to check. Boxes you've already filled are left alone, and the file is read in your browser.
-- **CVs tailored by kind of organisation and industry:** there is one CV per pair, such as "Startup CV, tech & software" or "Government agency CV, finance & fintech", shared by every company that fits it. Approve it once and it's reused. Sections are ordered for what that kind of organisation reads first. Within each section, entries are ranked by how close they are in meaning to the industry (not just matching keywords), with entries that show a result ahead of thin ones; experience, leadership and volunteering are listed newest first when dated. Subjects and skills that fit the industry come first, and section names fit the field (e.g. "Technical projects", "Volunteering"). The CV is measured the way the PDF lays it out: one full page when your strongest entries fill it, two pages at most otherwise, with the weakest lines left off first. A "What startups look for" checklist (and the same for large companies, government agencies and research organisations) shows which of your entries covers each point, with a tip where something is missing. The CV marks what moved up (↑), was reworded (✎) or reordered (⇅), and a "What changed" panel explains every change and lets you put anything back. Once you've sent a few, each CV shows how many replies and interviews it got. Nothing is ever added that you didn't write. There is also a plain black-and-white PDF for online application forms.
-- **Outreach emails, per company:** the email is the only part written for one specific company. It's a draft in a formal or friendly tone, built from your profile. The "why this company" paragraph is filled in for you: what the organisation does, reworded from its public write-up into your voice ("Level3AI's work in building customer experience AI agents … really caught my attention."), a line linking it to your own best-matching project or interest, and what you hope to learn there. You can keep it, edit it, write your own, or jot notes and press "Draft it with AI", which uses only your notes, your profile and the company's listing, never made-up facts about the company. Research organisations are the exception: there you write about the scientist's work yourself. The draft flags any number that isn't in your profile and any `[blank]` left to fill.
-- **Save as PDF:** save any CV, or the email for any organisation, as a PDF on your device (from the CV, Email, Send, Selected and My CVs pages). Made in your browser; nothing is uploaded.
-- **You press send:** the app opens Gmail with the email filled in (or the official application page for government agencies), and logs at most 40 sends a day and 100 in total. Optionally, once a Google client ID is set up ([docs/gmail-setup.md](docs/gmail-setup.md)), students can connect their Gmail and press **Send now** to send an approved email with the CV attached as a PDF, or send every ready one after a confirm. Nothing is sent without that press.
-- **Application tracker:** see who you've written to, which CV version they got, and their status. A week after sending, a follow-up email is ready to copy.
-- **Private by design:** everything is stored in your browser (`localStorage`). Nothing leaves the page until you press a button, and you can delete all of it with one click. The AI buttons send only the text they work on (see below).
+### Your profile
+- **Three ways to start:** upload or paste a CV you already have (PDF, Word or text, sorted into your profile for you to check), **talk it through** (8 short questions answered out loud or typed), or go **step by step** (6 short screens with examples). No account needed.
+- **Tips as you type:** one clear tip under each entry at a time: what's missing (what you did, a result, the year, your subjects), with an example that fits that entry. Tips marked "Optional" are only for things that are true, and you can dismiss them.
+- **Personal statement drafted from your entries:** "Write it from my entries" builds a statement from your level, school, subjects, interests and your best entries, smoothed by AI where available, then checked so nothing new is added.
+- **Links, dates and a school letter:** optional LinkedIn, GitHub and portfolio links (on every CV and email), internship dates picked on a calendar, and an optional letter or form from your school that is attached to every email.
 
-### AI help
- 
-The AI features work in two places:
+### Finding organisations
+- **About 3,255 Singapore organisations**, each from a public list the app links to: government agencies, universities, hospitals, startups, SMEs, fintechs, AI and cybersecurity firms, games studios, law firms, charities, research institutes, SGX-listed companies and more, with a focus on SMEs and startups. Every one is based in Singapore or has a major operation here, and has its official website and a short write-up from public sources.
+- **Contact addresses from public pages:** about 2,900 organisations have a published HR, careers or general inbox, each found on a public page that the app names. Government agencies link to their own application forms. For research institutes, the app tells you to write to a scientist whose work you've read. Addresses are never guessed.
+- **Browse by field:** For you, eight main fields (Tech, Engineering, Health, care & science, Finance, Law, Business & services, Arts, design & sport, Education & society), Government and All, split into 55 subcategories. Search by name, filter by kind of organisation, and view as a list, grid, by area or one at a time ("Quick pick", swipe on a phone).
+- **Ranking that learns, on your device:** organisations are ranked from your interests and your whole CV (projects and experience count most), and the ones you pick or hide move look-alikes up or down. A small TensorFlow.js model is trained in your browser; if it can't load, simple rules are used. "Rank by" lets you lean towards your interests or your CV.
+- **Select many at once:** tick organisations, or pick the top 10, 25, 50 or 100 in one click (mostly SMEs and startups, spread across your areas). The menu shows how many CVs and days of sending each choice means. "Your selection" lets you check the mix by area, kind of organisation or CV type, and get more like the ones you kept.
 
-- **On the public website**, the CV import, "What's missing?", "Draft it with AI" and "Smooth the wording" use a small [Momen](https://momen.app) backend (`ai_task`), which runs Claude Haiku. The website sends only the job name and the text to work on. The AI instructions, including "never invent facts", live in Momen. The answer comes back encrypted with a one-off key that only your browser holds, and Momen deletes its copy of the conversation straight away. Setup: [docs/momen-setup.md](docs/momen-setup.md).
-- **Inside Claude** (as a Claude artifact), these use Claude directly, and you also get a help chat.
+### CVs
+- **One CV per kind of organisation and industry,** such as "Startup CV, software & apps" or "Government agency CV, finance & fintech", shared by every organisation that fits it. Approve it once and it's reused.
+- **Tailored, never invented:** the work experience objective at the top is written for that kind of organisation and industry (by AI, checked for clichés and new facts, or from templates). Sections and entries are ordered by how well they fit the field, section names fit the field (e.g. "Technical projects"), and a "What changed" panel explains every move. Nothing you wrote is ever left off: if a CV runs long, the text shrinks a little, and past two pages the app tells you what to shorten.
+- **Change it in plain words:** "Change this CV" takes requests like "put my robot project first" or "fit on one page", and AI can suggest clearer wording that you accept or skip.
+- **Designs and PDFs:** 27 layouts and 27 fonts with a live A4 preview, a plain black-and-white PDF for online forms, and "Copy CV text". Every approved CV is saved under My CVs, and later profile changes never alter a saved CV until you choose "Update with my new profile".
 
-What they do:
+### Emails
+- **The email studio:** choose a template (Short and direct, Project first, Learn and shadow, Quick chat first and more, or paste your own). The app suggests one that suits your profile. Then every email in your selection is written for its organisation: AI writes only two short parts (why this organisation, and which of your entries fits), and each part is checked for made-up facts, numbers and clichés before it is used. Otherwise a sentence built from the organisation's public write-up is used.
+- **Check and approve each one:** the organisation part is highlighted so you can check it's true. "Change this email" handles requests like "shorter", "more formal" or "talk about my volunteering", for one email or all of them, with Undo.
 
-- Imported or pasted CVs are sorted by AI, which copes better with unusual layouts than the built-in rules.
-- "What's missing?" asks follow-up questions about thin entries (it never suggests facts).
-- "Draft it with AI" turns your notes on a company into the "why this company" paragraph, using only your notes, your profile and the company's listing.
-- "Smooth the wording" lightly rephrases your email; if the AI adds any number that isn't yours, its version is thrown away.
-- A help chat that only uses your profile and the selected company (Claude only).
+### Sending and tracking
+- **You press send:** connect your Gmail and start a sending queue that sends one email a minute, each with the right CV (and your school letter) attached, while the tab is open. You can watch, skip, pause or stop it. Or send one at a time, or open each email in Gmail and send it there. Up to 40 sends a day and 100 in total.
+- **Tracker and follow-ups:** see who you wrote to, which CV they got and their status. Follow-ups are ready on day 7 and day 14. If you sent from the app, they go as a reply in the same Gmail conversation; otherwise they open in Gmail, written for you. Nothing is ever sent without your press. For interviews, AI can prepare likely questions and which of your entries to use.
 
-Outside Claude, the help chat is hidden and the app also offers "Copy CV text" next to the PDF button. Everything else works the same.
+### Private by design
+Everything is stored in your browser. If you sign in with Google, your progress is also saved to a hidden file in your own Google Drive, which only this app can read, and never on our servers. There are no analytics. The AI buttons send only the text they work on, when you press them. "Delete my data" wipes everything.
+
+## AI help
+
+- **On the public website,** AI tasks run on a small [Momen](https://momen.app) backend (`ai_task`) using Claude Haiku. The page sends only the task name and the text to work on, the answer comes back encrypted with a one-off key that only your browser holds, and Momen deletes its copy of the conversation straight away. The instructions, including "never invent facts", live in Momen ([docs/momen-setup.md](docs/momen-setup.md)). Momen's free server allows one new AI task a second for the whole project, so the page spaces its requests and retries when it is busy. An optional free Cloudflare Worker can take over ([docs/ai-backend.md](docs/ai-backend.md)).
+- **Inside Claude** (as a Claude artifact), the same features use Claude directly, plus a help chat.
+- **Every AI result is checked in the page:** new numbers, names or claims that aren't in your own text, clichés and wrong lengths are rejected, and the app falls back to its own rules. If the AI can't be reached, everything still works without it.
 
 ## Getting started
 
@@ -61,38 +62,41 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. You can also just open `index.html` in a browser.
 
-An internet connection is needed for the Google Fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs.
+An internet connection is needed for the fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs. Gmail sending and Google Drive saving need a Google OAuth client ID ([docs/gmail-setup.md](docs/gmail-setup.md)).
 
 ## How it works
 
 The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, `#email`, `#send`, `#tracker`):
 
-1. **Profile:** your details, interests and entries.
-2. **Companies:** pick one. Government agencies link to their official internship page; for other companies you paste a contact email you found yourself (the app never guesses addresses).
-3. **CV:** review and approve the version for that kind of organisation and industry (skipped if you already approved it for a similar company).
-4. **Email:** edit the draft until there are no blanks or stray numbers, then approve it.
-5. **Send:** download or copy the CV, open Gmail or the application page, then mark it as sent.
-6. **Tracker:** update statuses and copy follow-ups.
+1. **Profile:** import a CV, talk it through or go step by step.
+2. **Companies:** browse, search and select organisations, then check your selection.
+3. **CV:** review and approve one CV per kind of organisation and industry.
+4. **Email:** pick a template, let the app write each email, then check and approve them.
+5. **Send:** fix anything that needs you, then send from your Gmail (queue, one at a time, or in Gmail itself).
+6. **Tracker:** update statuses, send follow-ups and prepare for interviews.
 
 ## Project structure
 
 | File | What it does |
 | --- | --- |
 | `index.html` | The whole app: layout, styles and logic in one file |
-| `companies.js` | Data sources, government, startup, SME, established and SGX-listed companies |
-| `companies2.js` | A second batch: fintech directory, biotech, hospitals, SGInnovate portfolio and semiconductor companies |
-| `companies3.js` | A third batch: fastest-growing companies, best employers, IMDA tech companies, SUTD startups, social enterprises, law firms, charities, architecture firms, games studios, aerospace and marine companies, restaurants, travel agencies, hotels, builders and farms |
+| `companies.js`, `companies2.js`, `companies3.js` | The organisations and the public sources they come from |
+| `companies_info.js` | Each organisation's about text, official website and published contact address, built from public sources |
+| `contacts_named.js` | Named contacts for organisations that publish no inbox (optional) |
+| `schools.js` | Singapore schools from MOE's dataset, used to correct school names heard by speech recognition (optional) |
+| `mictest.html` | A microphone and speech test page, linked from the app's microphone help |
+| `worker/ai-worker.js` | Optional Cloudflare Worker that runs the AI tasks for free |
+| `docs/` | Setup guides: Momen AI backend, Worker, Gmail and Drive, email writing |
+| `CLAUDE.md` | Detailed notes on the data format and how the code works |
 
 ## Adding companies
 
-Every company must come from a public source. Add the source to `window.SOURCES`, then add rows:
+Every organisation must come from a public source. Add the source to `window.SOURCES`, then add rows:
 
 - In `companies.js`, one per line inside a `RAW.<sourceKey>` block: `Name|industry|type|note|applyLink(optional)`.
 - In `companies2.js` or `companies3.js`, a group object in `window.RAW2` that shares one industry, type and note: `{s:"sourceKey", i:"industry", t:"type", n:"note", v:"Name A ; Name B ; Name C"}`.
 
-Industry keys and type codes are listed in [CLAUDE.md](CLAUDE.md).
-
-Students can also add a company they found themselves from the end of the company list. Those are saved in their browser only.
+Industry keys and type codes are listed in [CLAUDE.md](CLAUDE.md). Students can also add an organisation they found themselves from the end of the list; those are saved in their browser only.
 
 ## Who it's for
 
