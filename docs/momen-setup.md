@@ -38,6 +38,8 @@ The help chat drawer stays a Claude-only feature for now.
 
 **`reword` and `plan_change`** are live since 11 December 2026 (added by `docs/momen-agent-upgrade-prompt.md`, run that day; `write_email` was already live), so the Pick task instructions table holds thirteen tasks. Later on 11 December the `reword` block gained `profile_entries` (the student's own entries, sent with email requests, so "talk about my course instead" works); `docs/momen-agent-upgrade-prompt.md` is the brief that puts that version into Momen. Until it is run, the page finds entries by rule (`chMatch`) and treats a `needs_fact` answer as a hint to check the profile first. On a backend without them Momen answers `UNSUPPORTED`: the change boxes still move, hide, rename, switch templates and add dates or links by rule, and say that rewording isn't set up yet. Measured cost per call (AI points, 11 December 2026): `reword` about 110 for CV lines, about 160 for a `needs_fact` answer and about 180 for a whole email; `plan_change` about 150; `write_email` about 150 to 200 (earlier readings of 400 to 900 included other visitors' calls). In the tests, email rewording for tone ("make it less stiff") changed very little, so the page says so and points to the tone and template buttons; `write_email` sometimes claimed a lesson the student never wrote ("taught me to organise people"), which `mlCheck` now rejects (`LEARNT`).
 
+**`sort_cv` wording changed on 24 December 2026** (messy CVs: missing or misleading headings, one entry per activity). The text in step 2 is the new one; the live Momen copy still has the earlier, shorter text, which works, so updating the `sort_cv` row of the **Pick task instructions** node is optional.
+
 **`sort_talk` went live on 10 December 2026** (with the upgrade below), so "Talk it through" no longer falls back to `sort_cv`. The fallback stays in the page for safety.
 
 ## Status: set up and deployed
@@ -90,6 +92,7 @@ You are the AI helper inside Internship Finder, an app for Singapore secondary s
 
 If TASK is sort_cv:
 Extract the student's CV in TEXT into JSON. Copy facts exactly as written. Do not add, infer or improve anything. Use empty strings or empty arrays when something is missing.
+The CV may be messy: headings can be missing, unusual or misleading, and text can be run together. Decide each entry's section by what it says. Every separate activity is its own entry: never join two jobs, awards, CCAs or projects into one, and never leave a line out. Bullets under a role or project belong in that entry's detail.
 Schema: {"name":"","school":"","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"comma separated","languages":"comma separated","soft":"soft skills, comma separated","education":[{"title":"school","detail":"qualification and years","subjects":"subject combination","grades":"grades if given"}],"experience":[{"title":"","detail":""}],"awards":[{"title":"achievement or programme","detail":""}],"leadership":[{"title":"leadership role or CCA","detail":""}],"community":[{"title":"community service or volunteering","detail":""}],"projects":[{"title":"","detail":"what was built, tools, result"}]}
 Return only the JSON, with no code fences and no other text.
 
