@@ -1,14 +1,14 @@
-# Momen update: let `reword` use the student's profile entries (Haiku 5.5)
+# Momen update: better CV sorting (`sort_cv`, Haiku 5.5)
 
 **How to use this (for you, the owner):**
-1. Check there are some AI points left (Momen → project **Manage** → AI points). This job makes about 8 AI calls (about 1,500 points).
+1. Check there are some AI points left (Momen → project **Manage** → AI points). This job makes about 8 AI calls (about 4,000 points).
 2. On your computer, open Terminal in a new empty folder, run `claude`, and paste **everything below the line** as your first message.
 3. When it asks, log in to Momen in the browser window it opens. Never paste a token or password into the chat.
 4. When it finishes, paste the contents of the `MOMEN_REPORT.md` it writes back into the web session, so the repo can be updated to match.
 
-Until this is done the website still works: the page finds the student's entries by itself, and only AI rewording can't use them yet.
+Until this is done CV import still works: the page reads both the old and the new kind of answer.
 
-(Earlier briefs, which added `sort_talk`, the **Pick task instructions** node, `write_email`, `reword` and `plan_change`, are in this file's git history. The last one was run on 11 December 2026.)
+(Earlier briefs are in this file's git history.)
 
 ---
 
@@ -16,14 +16,33 @@ You are updating the Momen AI backend of **Internship Finder**, a static web app
 
 ## What exists now
 
-- Momen project **Internship finder**, exId `y7xXo5w5DBe`, **Free** plan: one AI Agent request at a time (a second one at the same moment fails with 429).
+- Momen project **Internship finder**, exId `y7xXo5w5DBe`, **Free** plan: one AI Agent request at a time (a second one at the same moment fails).
 - **AI Agent `internship_helper`**: model **Claude Haiku 5.5**. Inputs `Task`, `Text` and `instructions`.
 - **Actionflow `ai_task`** (async), inputs `task`, `text`, `key`. Its first node, **Pick task instructions** (Run Code), holds a table of 13 task blocks and returns the one for `task`.
 - **Public API**: `POST https://villa.momen.app/zero/y7xXo5w5DBe/api/graphql-v2`, no token.
 
 ## The change
 
-Only the `reword` key in the **Pick task instructions** table changes. Replace its whole block with this text, exactly. Nothing else changes.
+In the **Pick task instructions** table, replace the whole `sort_cv` block with this text, exactly:
+
+```
+Read the student's CV in TEXT and sort it into JSON. Copy every fact exactly as written. Do not add, infer, improve or summarise anything. Use empty strings or empty arrays when something is missing.
+The CV may be messy: headings can be missing, unusual or wrong, and text can be run together, in tables or out of order. Go through it from top to bottom, one activity at a time. Every separate activity is its own entry: never join two, never list one twice, never leave a line out.
+Choose each entry's section by what it says, even when the heading above it says something else:
+"experience": jobs, internships, work attachments, job shadowing, freelance work, paid tutoring, helping in a family business.
+"leadership": CCAs, uniformed groups, sports teams, clubs, student council, prefects, class posts and any other school role, member or leader.
+"community": volunteering, VIA, community service, charity and fundraising work.
+"awards": competitions, prizes, medals, scholarships, certificates, courses and programmes completed.
+"projects": things the student built, designed, researched, wrote or ran on their own, also when made for a competition or for school.
+Split each entry into parts, using the CV's own words:
+"role": what the student was (such as Volunteer, Section Leader, Retail Assistant). "org": the company, school group or place. Leave either empty if the CV does not say it. "name": the title of the award or project. "result": the prize or grade. "dates": exactly as written. "points": one item for each thing done, one for each bullet or sentence, without repeating the role, org, name or dates.
+Put a line in "other" only if it fits nowhere, never contact details or headings.
+Return only this JSON, with no code fences and no other text: {"name":"","school":"current school","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"tools and hard skills, comma separated","languages":"spoken languages, comma separated","soft":"soft skills, comma separated","education":[{"school":"","qualification":"","dates":"","subjects":"","grades":""}],"experience":[{"role":"","org":"","dates":"","points":[""]}],"leadership":[{"role":"","org":"","dates":"","points":[""]}],"community":[{"role":"","org":"","dates":"","points":[""]}],"awards":[{"name":"","result":"","dates":"","points":[""]}],"projects":[{"name":"","dates":"","points":[""]}],"other":[""]}
+```
+
+What's different: each entry now comes back in separate parts (role, org, dates, points) instead of one title and one lump of text, each section is defined, and lines that fit nowhere go in `other`.
+
+**Only if** the `reword` block in the table does not mention `profile_entries` (an earlier update that may not have been run), replace that block too, with this text, exactly:
 
 ```
 TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text); for "email" also "profile_entries" (the student's own CV entries, title and detail). Rewrite each item as the request asks.
@@ -35,7 +54,7 @@ British spelling. No clichés (passionate, eager, leverage, spearheaded, dynamic
 Return only JSON: {"<id>":"new text"} for the items you changed. Return the JSON with no code fences.
 ```
 
-What's different: the page now also sends `profile_entries` for emails (the student's own CV entries), so a request like "talk about my DeepLearning.AI course instead" can be done, and `needs_fact` is only for things that are in neither the email nor the entries.
+Nothing else changes. In particular the agent's answer limit stays as it is, unless a test answer below is cut off before its last `}`: then stop and tell me.
 
 ## Ground rules
 
@@ -83,28 +102,75 @@ for (;;) {
 console.error(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 ```
 
-Save these inputs as `fx/reword_entry.json`, `fx/reword_stiff.json` and `fx/reword_missing.json`:
+Save these inputs (made-up people):
 
-```json
-{"doc": "email", "request": "replace the bus bot part to talk about the DeepLearning AI course", "kind_of_organisation": "Startup", "industry": "AI", "items": [{"id": "email", "text": "Dear Hiring Team,\n\nMy name is Alex Tan, a JC1 student at Hwa Chong Institution. I am writing to ask whether ShopBack could take me on for a short internship from 7 to 24 December 2026.\n\nThe closest I have come to this kind of work is Bus Arrival Bot, where I built a Telegram bot in Python that 120 classmates use to check bus times.\n\nMy CV is attached. I am happy to help with whatever the team needs, and if you are not taking students at the moment, I completely understand.\n\nThank you for your time.\n\nYours sincerely,\nAlex Tan"}], "profile_entries": [{"title": "Bus Arrival Bot", "detail": "Built a Telegram bot in Python that 120 classmates use to check bus times."}, {"title": "Machine Learning Specialisation, DeepLearning.AI", "detail": "Completed the three-course online specialisation on Coursera and built a small model that sorts recycling photos."}, {"title": "Robotics Club, Vice-President", "detail": "Ran weekly sessions for 30 members."}]}
+`fx/sort_misled.txt`
+
+```
+MUHAMMAD IRFAN
+irfan@example.com
+
+WORK EXPERIENCE
+Robotics Club President (2024 - 2025)
+- Led 20 members and ran weekly build sessions
+- Got the club a $500 grant
+Food from the Heart volunteer
+- Packed 300 food bags in December 2024
+Job shadowing at Tan Tock Seng Hospital, Jun 2025
+- Followed a physiotherapist for 5 days and took notes
+
+ACHIEVEMENTS
+Student Council, Welfare Head
+- Planned Teachers' Day for 1200 students
+Singapore Youth Festival 2024 - Certificate of Accomplishment
+Built a homework tracker app in Flutter used by 35 classmates
+
+EDUCATION
+Anderson Serangoon Junior College, 2025 - 2026
+H2 Biology, H2 Chemistry, H2 Mathematics, H1 Economics
 ```
 
-```json
-{"doc": "email", "request": "Make it friendlier and less stiff, still polite", "kind_of_organisation": "Startup", "industry": "software & apps", "items": [{"id": "email", "text": "Dear Hiring Team,\n\nMy name is Alex Tan, a JC1 student at Hwa Chong Institution. I am writing to ask whether ShopBack could take me on for a short internship from 7 to 24 December 2026.\n\nThe closest I have come to this kind of work is Bus Arrival Bot, where I built a Telegram bot in Python that 120 classmates use to check bus times.\n\nMy CV is attached. I am happy to help with whatever the team needs, and if you are not taking students at the moment, I completely understand.\n\nThank you for your time.\n\nYours sincerely,\nAlex Tan"}], "profile_entries": [{"title": "Bus Arrival Bot", "detail": "Built a Telegram bot in Python that 120 classmates use to check bus times."}, {"title": "Machine Learning Specialisation, DeepLearning.AI", "detail": "Completed the three-course online specialisation on Coursera and built a small model that sorts recycling photos."}, {"title": "Robotics Club, Vice-President", "detail": "Ran weekly sessions for 30 members."}]}
+`fx/sort_runon.txt`
+
+```
+Jia Wen Lim jiawen@example.com 91234567 Sec 4 Bukit View Secondary School. Vice captain of netball team, trained juniors twice a week and planned the friendly match with 3 schools. Helped at my aunt's bakery during June 2025, served customers and packed orders. VIA at Lions Home for the Elders, played games with residents, 40 hours. Won silver in National Science Challenge 2024. Made a water sensor with Arduino for the challenge that beeps when the tank is low. Can use Canva, Python, Excel. Speak English, Mandarin.
 ```
 
-```json
-{"doc": "email", "request": "talk about my hackathon win instead", "kind_of_organisation": "Startup", "industry": "software & apps", "items": [{"id": "email", "text": "Dear Hiring Team,\n\nMy name is Alex Tan, a JC1 student at Hwa Chong Institution. I am writing to ask whether ShopBack could take me on for a short internship from 7 to 24 December 2026.\n\nThe closest I have come to this kind of work is Bus Arrival Bot, where I built a Telegram bot in Python that 120 classmates use to check bus times.\n\nMy CV is attached. I am happy to help with whatever the team needs, and if you are not taking students at the moment, I completely understand.\n\nThank you for your time.\n\nYours sincerely,\nAlex Tan"}], "profile_entries": [{"title": "Bus Arrival Bot", "detail": "Built a Telegram bot in Python that 120 classmates use to check bus times."}, {"title": "Machine Learning Specialisation, DeepLearning.AI", "detail": "Completed the three-course online specialisation on Coursera and built a small model that sorts recycling photos."}, {"title": "Robotics Club, Vice-President", "detail": "Ran weekly sessions for 30 members."}]}
+`fx/sort_orgfirst.txt`
+
+```
+Priya Nair | priya@example.com
+
+What I've done
+The Straits Times Schools Desk
+Student Correspondent
+Mar 2024 to Nov 2024
+* Wrote 6 articles
+* Interviewed two principals
+Popular Bookstore
+Part-time Retail Assistant
+Dec 2023
+* Restocked shelves and ran the till
+
+School life
+Debate Society
+Secretary, 2024
+* Kept minutes and booked rooms for 30 sessions
+
+Giving back
+Reading buddies, Jurong Regional Library, 2023, read to 8 children weekly
+
+Hobbies: chess
 ```
 
 ## Steps
 
 1. **Look and back up (no changes).** Print the current code of **Pick task instructions** and save a copy as `backup_pick_task.js`. Read the AI points.
-2. **Replace the `reword` block** with the text above. `schema validate`, then `project sync-backend`.
-3. **Test.**
-   - `node call.mjs reword fx/reword_entry.json` twice: JSON `{"email":"…"}` that talks about the Machine Learning Specialisation instead of the bus bot, using only words from that entry (no new numbers, names or claims), still starts "Dear Hiring Team," and ends "Yours sincerely," and "Alex Tan", no dashes or exclamation marks.
-   - `node call.mjs reword fx/reword_stiff.json` once: a friendlier email with the same facts, visibly reworded.
-   - `node call.mjs reword fx/reword_missing.json` once: `{"needs_fact":"…"}` (there is no hackathon in the entries), not an email claiming a win.
-   - One old task (for example `plan_change` or `why_company` with a small JSON) still works, and `node call.mjs "write a poem" <any file>` still prints `UNSUPPORTED`.
-   - Read the AI points again and work out the cost per call.
-4. **Report.** Write `MOMEN_REPORT.md` with: what you changed, the validate and sync results, each test answer (shortened to about 300 characters) with pass or fail against the rules above, and the cost per call. If a rule failed, say which and do **not** change the prompt yourself: the website checks every answer anyway and throws away a failed one. Then tell me it's done and remind me to paste `MOMEN_REPORT.md` into the web session.
+2. **Replace the block (or blocks)** as above. `schema validate`, then `project sync-backend`.
+3. **Test**, one call at a time. Every answer must be JSON with the new parts (`role`, `org`, `dates`, `points`), with nothing in it that is not in the input.
+   - `node call.mjs sort_cv fx/sort_misled.txt` twice: Robotics Club and Student Council in `leadership`, Food from the Heart in `community`, the hospital job shadowing in `experience`, Singapore Youth Festival in `awards`, the homework tracker in `projects`. Robotics Club has two points.
+   - `node call.mjs sort_cv fx/sort_runon.txt` twice: netball in `leadership`, the bakery in `experience`, Lions Home in `community`, the National Science Challenge in `awards`, the water sensor in `projects`.
+   - `node call.mjs sort_cv fx/sort_orgfirst.txt` once: two `experience` entries with role and org the right way round and their dates, Debate Society in `leadership`, the library in `community`, "Hobbies: chess" in `other`.
+   - One other task (for example `why_company` with a small JSON) still works, and `node call.mjs "write a poem" <any file>` still prints `UNSUPPORTED`.
+   - Read the AI points again and work out the cost per `sort_cv` call.
+4. **Report.** Write `MOMEN_REPORT.md` with: what you changed (and whether `reword` needed it), the validate and sync results, each full `sort_cv` answer with pass or fail against the rules above, and the cost per call. If a rule failed, say which and do **not** change the prompt yourself. Then tell me it's done and remind me to paste `MOMEN_REPORT.md` into the web session.
