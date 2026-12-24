@@ -2153,7 +2153,7 @@ function entParts0(e,k){const t0=(e.title||"").replace(/\s+/g," ").trim(),L0=ite
   if(bagOf([title,date,...L].join(" "))!==bagOf(t0+" "+L0.join(" ")))return {title:t0,date:"",lines:text?[text]:[],bullets:!edu&&!!text,text};
   return {title,date,lines:L,bullets:!edu,text};}
 /* The CV as plain text, set out the same way (Copy CV text) */
-function cvText(c){const p=P(),secs=cvSecs(c);return [p.name,contact(" | "),...drawSecs(secs).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.flatMap((e,i)=>{if(e.lab)return [e.lab+": "+e.detail];const q=entParts(e,s.k);if(!q.title)return [q.text];
+function cvPlainText(c){const p=P(),secs=cvSecs(c);return [p.name,contact(" | "),...drawSecs(secs).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.flatMap((e,i)=>{if(e.lab)return [e.lab+": "+e.detail];const q=entParts(e,s.k);if(!q.title)return [q.text];
   return [...(i&&(q.lines.length||entParts(s.items[i-1],s.k).lines.length)?[""]:[]),q.title+(q.date?" ("+q.date+")":""),...q.lines.map(x=>(q.bullets?"• ":"")+x)];})])].join("\n");}
 /* "Tookitaki" + "Intern, AI research…": the role belongs in the title */
 const ROLE_D=/^((?:[\w-]+ ){0,2}(?:intern|volunteer|assistant|trainee|apprentice|attachment|shadow(?:ing)?|part-timer?|part-time [\w-]+))\s*,\s*(.+)$/i;
@@ -3996,7 +3996,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,cvFile);return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
-    case "copyCv":copy(cvText(c));return;
+    case "copyCv":copy(cvPlainText(c));return;
     case "tone":{const A=app(d.id||S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "ownNew":MLUI.own={k:"",n:"",subject:"",body:"",paste:"",from:"",step:"paste"};render();window.scrollTo(0,0);return;
@@ -4039,7 +4039,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCv":S.sel=d.id;RET=d.ret||"batch";save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;RET=d.ret||"batch";save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
-    case "bCopy":copy(cvText(co(d.id)));return;
+    case "bCopy":copy(cvPlainText(co(d.id)));return;
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;delete A.chg;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
