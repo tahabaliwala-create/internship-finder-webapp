@@ -78,6 +78,8 @@ hr.k{border:0;border-top:1px solid #3A3A3A;margin:0}
 .cv .sec{margin-top:16px;padding-bottom:5px;border-bottom:1px solid var(--rule);font:500 12.5px var(--sans);color:var(--mute)}
 .cv .it{margin-top:7px;line-height:1.45;white-space:pre-line}
 .cv .it b{font-weight:600}
+.cv .ith{display:flex;justify-content:space-between;gap:14px}.cv .ith span:last-child:not(.mk){flex:none;color:var(--mute)}
+.cv .it ul{margin:2px 0 0;padding-left:1.2em;list-style:disc}.cv .it li{margin-top:2px}
 .cv .gone{text-decoration:line-through;color:var(--mute)}
 .cv .mk{display:inline-block;min-width:16px;margin-right:4px;color:var(--acc);font-weight:700;font-size:13px}
 .rmv{margin:4px 0 0 18px;padding:0}.rmv li{margin-top:3px}
@@ -1319,7 +1321,7 @@ function whenOf(e){const t=e.title+" "+e.detail;let best=0;for(const m of t.matc
 let MCTX=null;const MW=new Map();
 function mmW(t,bold,pt,fam){pt=pt||10.5;fam=fam||"Helvetica, Arial, sans-serif";const key=fam+(bold?"|b|":"|n|")+t;let w=MW.get(key);if(w===undefined){if(MCTX===null){try{MCTX=document.createElement("canvas").getContext("2d")||false;}catch(e){MCTX=false;}}
   if(MCTX){const f=(bold?"700 ":"400 ")+"100px "+fam;if(MCTX.font!==f)MCTX.font=f;w=MCTX.measureText(t).width/100*25.4/72;}else w=t.length*.5*25.4/72;if(MW.size>40000)MW.clear();MW.set(key,w);}return w*pt;}
-const pdfHead=()=>{const p=P();return [p.email,p.phone,p.school,...myLinks()].filter(Boolean).join("  |  ");};
+const pdfHead=secs=>{const p=P();return [p.email,p.phone,(secs||[]).some(x=>x.k==="education")?"":p.school,...myLinks()].filter(Boolean).join("  |  ");};
 /* 5. Subjects that fit the field come first */
 const SUBJ={tech:/comput|math|physic|infocomm|electronic|design (and|&) tech/i,eng:/physic|math|chem|comput|design (and|&) tech|electronic/i,med:/bio|chem|math|physic|psych|science/i,fin:/econ|math|account|principles of accounts|business/i,law:/literature|history|english|general paper|knowledge (and|&) inquiry|geograph|econ/i,biz:/econ|business|account|principles of accounts|math|geograph/i,arts:/\bart|music|literature|drama|theatre|design|media|food (and|&) consumer/i,soc:/geograph|history|social studies|literature|econ|general paper|english|chinese|malay|tamil/i};
 function subjFor(sub,c){const parts=(sub||"").split(/\s*[,;]\s*/).filter(Boolean);if(parts.length<2)return sub;const re=SUBJ[subField(c.ind)],hit=x=>(re&&re.test(x))||kwHits(x.toLowerCase(),c.ind);
@@ -1452,7 +1454,8 @@ const linkBad=(k,v)=>{v=shortUrl(v);if(!v)return "";if(/\s/.test(v)||!/\.[a-z]{2
 function cvHTML(name,sub,secs,gone,marks){
   let h=`<h3>${esc(name||"Your name")}</h3>${sub?`<p class="meta">${esc(sub)}</p>`:""}`;
   const MK={up:["↑","moved up"],rw:["✎","reworded for this CV"],ord:["⇅","reordered for this field"]};
-  for(const s of secs){h+=`<div class="sec">${esc(s.l||SECL[s.k])}</div>`;for(const e of s.items){const g=gone&&gone[e.id],m=marks&&MK[marks[e.id]];h+=`<p class="it${g?" gone":""}">${m?`<span class="mk" title="${m[1]}" aria-label="${m[1]}">${m[0]}</span>`:""}${e.title?`<b>${esc(e.title)}${e.detail?".":""}</b> `:""}${esc(e.detail)}</p>`;}}
+  for(const s of drawSecs(secs)){h+=`<div class="sec">${esc(s.l||SECL[s.k])}</div>`;for(const e of s.items){const q=entParts(e,s.k),g=gone&&gone[e.id]?" gone":"",m=marks&&MK[marks[e.id]],mk=m?`<span class="mk" title="${m[1]}" aria-label="${m[1]}">${m[0]}</span>`:"";
+    h+=e.lab?`<p class="it${g}">${mk}<b>${e.lab}:</b> ${esc(e.detail)}</p>`:!q.title?`<p class="it${g}">${mk}${esc(q.text)}</p>`:`<div class="it${g}"><div class="ith"><b>${mk}${esc(q.title)}</b>${q.date?`<span>${esc(q.date)}</span>`:""}</div>${q.lines.length?q.bullets?`<ul>${q.lines.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:q.lines.map(x=>`<div>${esc(x)}</div>`).join(""):""}</div>`;}}
   return h;
 }
 function masterSecs(c){const m=SECS.filter(k=>k!=="objective").map(k=>({k,items:secItems(k)})).filter(s=>s.items.length);return c&&m.length?[{k:"objective",items:[{id:"objective",title:"",detail:withAvail(objFor(c))}]},...m]:m;}
@@ -1524,7 +1527,7 @@ const whyPara=c=>whyS(c,"long");
    and how it connects). Slots come from, in order: the student's own words (A.why), the AI (write_email, checked by
    mlCheck), else rules (coBits / ruleFit). Research organisations always get the scientist email ("sci"). */
 const topEnts=(c,n)=>["projects","experience","awards","leadership","community"].flatMap(k=>(P()[k]||[]).map(e=>({...e,k}))).filter(e=>e.title&&e.title.trim()).map((e,i)=>({e,h:kwHits(e.title.toLowerCase(),c.ind)*2+kwHits((e.detail||"").toLowerCase(),c.ind)+(e.detail&&e.detail.trim()?.5:0)-i*.01})).sort((a,b)=>b.h-a.h).slice(0,n).map(x=>x.e);
-const sent1=t=>{t=String(t||"").trim().replace(/\s+/g," ");if(!t)return "";const m=t.match(/^.+?[.!?](?=\s|$)/);t=(m?m[0]:t).replace(/[!?]$/,".");if(words(t)>32)return "";t=t.charAt(0).toUpperCase()+t.slice(1);return /[.]$/.test(t)?t:t+".";};
+const sent1=t=>{t=flatT(t).trim().replace(/\s+/g," ");if(!t)return "";const m=t.match(/^.+?[.!?](?=\s|$)/);t=(m?m[0]:t).replace(/[!?]$/,".");if(words(t)>32)return "";t=t.charAt(0).toUpperCase()+t.slice(1);return /[.]$/.test(t)?t:t+".";};
 /* one entry, said plainly: "… is Plant Watering Bot, where I built …" when the detail starts with an action, else two sentences.
    "closest to this kind of work" only when the entry matches the industry's keywords. */
 function ruleFit(c,e0){const e=e0||topEnts(c,1)[0];if(!e)return "";const h=hsh(c.id+"f"),t=e.title.trim().replace(/[.!?]$/,""),d=sent1(e.detail),rel=kwHits((e.title+" "+(e.detail||"")).toLowerCase(),c.ind)>0;
@@ -1830,46 +1833,46 @@ const FONTS={
   cormorant:{l:"Cormorant Garamond",k:"display",fs:"cormorant-garamond"}};
 const FKIND={serif:"Serif (classic)",sans:"Sans serif (clean)",display:"Best for headings only"};
 /* Themes: layout and colour only. The font stays the student's choice (Times New Roman to start); sf is the font each theme was drawn with, offered as a suggestion.
-   hd name and contact: left, centre, caps (spaced capitals), rule (line under), block (colour band). hs headings: line, bold, plain, title, band, bar, centre, under, side. ent entries: inline (title then text) or stack (title on its own line). */
+   hd name and contact: left, centre, caps (spaced capitals), rule (line under), block (colour band). hs headings: line, bold, plain, title, band, bar, centre, under, side. ent entries: bullets (title and date on one line, a bullet for each thing done: every theme's default), stack (title and date, then a paragraph) or inline (title, then text on the same line). */
 const CVTH={
-  classic:{l:"Classic",acc:"#111111",hd:"centre",hs:"bold",ent:"inline",sf:"times",d:"Black and centred. Safe for any organisation."},
-  navy:{l:"Navy",acc:"#1F3A5F",hd:"left",hs:"line",ent:"inline",sf:"times",d:"Navy headings over a light rule."},
-  ivy:{l:"Ivy",acc:"#111111",hd:"caps",hs:"plain",ent:"stack",sf:"garamond",d:"Spaced capitals, plain headings, very traditional."},
-  oxford:{l:"Oxford",acc:"#6B1F2A",hd:"centre",hs:"centre",ent:"stack",sf:"garamond",d:"Centred, with deep red headings."},
-  executive:{l:"Executive",acc:"#1F3A5F",hd:"rule",hs:"under",ent:"inline",sf:"baskerville",d:"A rule under your name, underlined headings."},
-  counsel:{l:"Counsel",acc:"#2B2B2B",hd:"centre",hs:"centre",ent:"inline",sf:"garamond",d:"Quiet and formal. Suits law and government."},
-  banker:{l:"Banker",acc:"#111111",hd:"caps",hs:"bold",ent:"inline",sf:"cambria",d:"Dense and orderly, like a finance CV."},
-  heritage:{l:"Heritage",acc:"#5C4033",hd:"centre",hs:"line",ent:"inline",sf:"georgia",d:"Warm brown headings, centred name."},
-  scholar:{l:"Scholar",acc:"#2F5233",hd:"left",hs:"title",ent:"stack",sf:"sserif",d:"Readable headings in normal case. Good for research."},
-  forest:{l:"Forest",acc:"#2E5E4E",hd:"left",hs:"line",ent:"inline",sf:"lora",d:"Dark green headings."},
-  claret:{l:"Claret",acc:"#7A2E3A",hd:"left",hs:"under",ent:"inline",sf:"crimson",d:"Wine-red underlined headings."},
-  sage:{l:"Sage",acc:"#4A6B52",hd:"caps",hs:"under",ent:"stack",sf:"ptserif",d:"Soft green, spaced capitals."},
-  elegant:{l:"Elegant",acc:"#7A6236",hd:"caps",hs:"centre",ent:"stack",sf:"spectral",d:"Bronze, centred headings with fine lines."},
-  corporate:{l:"Corporate",acc:"#1F4E79",hd:"rule",hs:"line",ent:"inline",sf:"arial",d:"Blue, with a rule under your details."},
-  consulting:{l:"Consulting",acc:"#0B2545",hd:"left",hs:"bold",ent:"inline",sf:"calibri",d:"Strong navy rules. Crisp and compact."},
-  civic:{l:"Civic",acc:"#111111",hd:"left",hs:"plain",ent:"inline",sf:"arial",d:"Black and plain. The easiest for online forms to read."},
-  minimal:{l:"Minimal",acc:"#444444",hd:"left",hs:"plain",ent:"stack",sf:"inter",d:"Grey headings, lots of white space."},
-  modern:{l:"Modern",acc:"#1D6F72",hd:"left",hs:"bar",ent:"stack",sf:"lato",d:"Teal marker beside each heading."},
-  engineer:{l:"Engineer",acc:"#2E3A87",hd:"rule",hs:"bar",ent:"inline",sf:"plexsans",d:"Indigo markers, technical feel."},
-  harbour:{l:"Harbour",acc:"#1E5A82",hd:"centre",hs:"bar",ent:"inline",sf:"opensans",d:"Sea blue, centred name."},
-  slate:{l:"Slate",acc:"#3E4C59",hd:"left",hs:"band",ent:"stack",sf:"ssans",d:"Headings on a light grey band."},
-  care:{l:"Care",acc:"#1B6A8A",hd:"centre",hs:"band",ent:"inline",sf:"nunito",d:"Calm blue bands. Suits health and care."},
-  charcoal:{l:"Charcoal",acc:"#333333",hd:"left",hs:"side",ent:"stack",sf:"plexsans",d:"Headings in a left column."},
-  studio:{l:"Studio",acc:"#8A4B38",hd:"caps",hs:"side",ent:"stack",sf:"worksans",d:"Left-column headings in terracotta. Suits design."},
-  gallery:{l:"Gallery",acc:"#5B3A6B",hd:"caps",hs:"title",ent:"stack",sf:"raleway",d:"Plum headings for arts and media."},
-  founder:{l:"Founder",acc:"#14213D",hd:"block",hs:"line",ent:"stack",sf:"inter",d:"Your name on a dark band. Suits startups."},
-  mono:{l:"Monochrome",acc:"#222222",hd:"block",hs:"band",ent:"stack",sf:"roboto",d:"Black band and grey heading bands."}};
+  classic:{l:"Classic",acc:"#111111",hd:"centre",hs:"bold",ent:"bullets",sf:"times",d:"Black and centred. Safe for any organisation."},
+  navy:{l:"Navy",acc:"#1F3A5F",hd:"left",hs:"line",ent:"bullets",sf:"times",d:"Navy headings over a light rule."},
+  ivy:{l:"Ivy",acc:"#111111",hd:"caps",hs:"plain",ent:"bullets",sf:"garamond",d:"Spaced capitals, plain headings, very traditional."},
+  oxford:{l:"Oxford",acc:"#6B1F2A",hd:"centre",hs:"centre",ent:"bullets",sf:"garamond",d:"Centred, with deep red headings."},
+  executive:{l:"Executive",acc:"#1F3A5F",hd:"rule",hs:"under",ent:"bullets",sf:"baskerville",d:"A rule under your name, underlined headings."},
+  counsel:{l:"Counsel",acc:"#2B2B2B",hd:"centre",hs:"centre",ent:"bullets",sf:"garamond",d:"Quiet and formal. Suits law and government."},
+  banker:{l:"Banker",acc:"#111111",hd:"caps",hs:"bold",ent:"bullets",sf:"cambria",d:"Dense and orderly, like a finance CV."},
+  heritage:{l:"Heritage",acc:"#5C4033",hd:"centre",hs:"line",ent:"bullets",sf:"georgia",d:"Warm brown headings, centred name."},
+  scholar:{l:"Scholar",acc:"#2F5233",hd:"left",hs:"title",ent:"bullets",sf:"sserif",d:"Readable headings in normal case. Good for research."},
+  forest:{l:"Forest",acc:"#2E5E4E",hd:"left",hs:"line",ent:"bullets",sf:"lora",d:"Dark green headings."},
+  claret:{l:"Claret",acc:"#7A2E3A",hd:"left",hs:"under",ent:"bullets",sf:"crimson",d:"Wine-red underlined headings."},
+  sage:{l:"Sage",acc:"#4A6B52",hd:"caps",hs:"under",ent:"bullets",sf:"ptserif",d:"Soft green, spaced capitals."},
+  elegant:{l:"Elegant",acc:"#7A6236",hd:"caps",hs:"centre",ent:"bullets",sf:"spectral",d:"Bronze, centred headings with fine lines."},
+  corporate:{l:"Corporate",acc:"#1F4E79",hd:"rule",hs:"line",ent:"bullets",sf:"arial",d:"Blue, with a rule under your details."},
+  consulting:{l:"Consulting",acc:"#0B2545",hd:"left",hs:"bold",ent:"bullets",sf:"calibri",d:"Strong navy rules. Crisp and compact."},
+  civic:{l:"Civic",acc:"#111111",hd:"left",hs:"plain",ent:"bullets",sf:"arial",d:"Black and plain. The easiest for online forms to read."},
+  minimal:{l:"Minimal",acc:"#444444",hd:"left",hs:"plain",ent:"bullets",sf:"inter",d:"Grey headings, lots of white space."},
+  modern:{l:"Modern",acc:"#1D6F72",hd:"left",hs:"bar",ent:"bullets",sf:"lato",d:"Teal marker beside each heading."},
+  engineer:{l:"Engineer",acc:"#2E3A87",hd:"rule",hs:"bar",ent:"bullets",sf:"plexsans",d:"Indigo markers, technical feel."},
+  harbour:{l:"Harbour",acc:"#1E5A82",hd:"centre",hs:"bar",ent:"bullets",sf:"opensans",d:"Sea blue, centred name."},
+  slate:{l:"Slate",acc:"#3E4C59",hd:"left",hs:"band",ent:"bullets",sf:"ssans",d:"Headings on a light grey band."},
+  care:{l:"Care",acc:"#1B6A8A",hd:"centre",hs:"band",ent:"bullets",sf:"nunito",d:"Calm blue bands. Suits health and care."},
+  charcoal:{l:"Charcoal",acc:"#333333",hd:"left",hs:"side",ent:"bullets",sf:"plexsans",d:"Headings in a left column."},
+  studio:{l:"Studio",acc:"#8A4B38",hd:"caps",hs:"side",ent:"bullets",sf:"worksans",d:"Left-column headings in terracotta. Suits design."},
+  gallery:{l:"Gallery",acc:"#5B3A6B",hd:"caps",hs:"title",ent:"bullets",sf:"raleway",d:"Plum headings for arts and media."},
+  founder:{l:"Founder",acc:"#14213D",hd:"block",hs:"line",ent:"bullets",sf:"inter",d:"Your name on a dark band. Suits startups."},
+  mono:{l:"Monochrome",acc:"#222222",hd:"block",hs:"band",ent:"bullets",sf:"roboto",d:"Black band and grey heading bands."}};
 const HSL={line:"Coloured, light rule under",bold:"Bold, strong rule under",plain:"Bold capitals, no rule",title:"Normal case, coloured",band:"On a tinted band",bar:"Marker on the left",centre:"Centred, lines either side",under:"Underlined",side:"In a left column"};
 const HDL={left:"Left",centre:"Centred",caps:"Centred, spaced capitals",rule:"Left, line underneath",block:"On a colour band"};
-const ENTL={inline:"Title, then text on the same line",stack:"Title on its own line"};
+const ENTL={bullets:"Bullets, dates on the right",stack:"Paragraphs, dates on the right",inline:"Compact, no bullets"};
 const SWATCH=[["#111111","Black"],["#333333","Charcoal"],["#3E4C59","Slate"],["#1F3A5F","Navy"],["#1F4E79","Blue"],["#1E5A82","Sea blue"],["#1D6F72","Teal"],["#2E5E4E","Forest"],["#4A6B52","Sage"],["#6B1F2A","Burgundy"],["#5B3A6B","Plum"],["#5C4033","Brown"],["#7A6236","Bronze"],["#8A4B38","Terracotta"]];
 const LK0={theme:"classic",font:"times",head:"",size:11,margin:"normal",space:"normal",acc:"",hs:"",hd:"",ent:""};
-const MARG={narrow:15,normal:20,wide:25},SPACE={compact:1.22,normal:1.35,relaxed:1.5};
+const MARG={narrow:15,normal:20,wide:25},SPACE={compact:1.12,normal:1.2,relaxed:1.32},GAPS={compact:.8,normal:1,relaxed:1.2};
 /* The design a CV uses: its own (S.cvs[key].look, "Only this CV") or the one shared by all CVs (S.look) */
 const lkOf=c=>{const K=c&&S.cvs[cvKey(c)];return Object.assign({},LK0,S.look||{},K&&K.look||{});};
 const lkT=c=>{const K=c&&S.cvs[cvKey(c)];return K&&K.look?K.look:(S.look=Object.assign({},LK0,S.look||{}));};
 function lkR(lk){const t=CVTH[lk.theme]||CVTH.classic,f=FONTS[lk.font]?lk.font:"times",h=FONTS[lk.head]?lk.head:f,acc=/^#[0-9a-f]{6}$/i.test(lk.acc||"")?lk.acc:t.acc;
-  return {t,f,h,acc,hs:HSL[lk.hs]?lk.hs:t.hs,hd:HDL[lk.hd]?lk.hd:t.hd,ent:ENTL[lk.ent]?lk.ent:t.ent,size:Math.min(12,Math.max(9.5,+lk.size||11)),M:MARG[lk.margin]||20,sp:SPACE[lk.space]||1.35,plain:!!lk.plain};}
+  return {t,f,h,acc,hs:HSL[lk.hs]?lk.hs:t.hs,hd:HDL[lk.hd]?lk.hd:t.hd,ent:ENTL[lk.ent]?lk.ent:t.ent,size:Math.min(12,Math.max(9.5,+lk.size||11)),M:MARG[lk.margin]||20,sp:SPACE[lk.space]||1.2,gap:GAPS[lk.space]||1,plain:!!lk.plain};}
 const lkName=lk=>{const R=lkR(lk);return R.t.l+" · "+FONTS[R.f].l.replace(/ \(.*\)$/,"")+" "+R.size+" pt";};
 const cssFam=k=>{const f=FONTS[k]||FONTS.times;return (f.css?f.css+",":"")+`"cvf-${k}",`+(f.k==="sans"?"Arial,sans-serif":"Georgia,serif");};
 /* Fonts for the preview and for measuring: @font-face rules are added once (the browser fetches a face only when it's used) */
@@ -1904,65 +1907,85 @@ function wrapL(text,first,rest,b,pt,fam){const ws=String(text||"").split(/\s+/).
   if(cur)out.push(cur);return out;}
 /* The layout. dd draws (or is NODD to only count). o.max stops after that many pages; o.marks shows ↑ ✎ ⇅ in the margin (preview only); o.std uses the standard section names. */
 const NODD={text(){},line(){},rect(){},page(){},mark(){}};
+/* Skills, languages and soft skills next to each other are drawn as one section of labelled lines (drawing only: the keys stay
+   separate everywhere else). A section the student renamed stays on its own. */
+const SKLAB={skills:"Technical",languages:"Languages",soft:"Soft skills"};
+function drawSecs(secs){const out=[];for(let i=0;i<secs.length;i++){let j=i;while(j<secs.length&&TAILS.includes(secs[j].k)&&(!secs[j].l||secs[j].l===SECL[secs[j].k]))j++;
+  if(j-i<2){out.push(secs[i]);continue;}const run=secs.slice(i,j);
+  out.push({k:run[0].k,l:run.some(x=>x.k==="skills")?"Skills":run[0].k==="soft"?"Soft skills and languages":"Languages and soft skills",one:1,items:run.flatMap(x=>x.items.map(e=>({...e,lab:SKLAB[x.k]})))});i=j-1;}
+  return out;}
+/* Spacing, in points at 11 pt text (scaled with the text size and R.gap): section 12 > entry 6.5 > bullet 1.5, and 5 under a heading,
+   so what belongs together sits together. */
+const GAP={sec:12,head:5,ent:6.5,line:2,bul:1.5};
 function cvLay(secs,R,dd,o){o=o||{};const p=P(),M=R.M,L=M,W=210-2*M,BOT=297-Math.max(13,M-6),fs=R.size,lh=fs*PT*R.sp,F={b:cssFam(R.f),h:cssFam(R.h)};
-  const ink=R.plain?"#000000":INK,acc=R.plain?"#000000":R.acc,grey=R.plain?"#000000":GREYT;
+  const ink=R.plain?"#000000":INK,acc=R.plain?"#000000":R.acc,grey=R.plain?"#000000":GREYT,g=k=>GAP[k]*PT*fs/11*(R.gap||1);
   let y=0,pg=1,done=true,hEnd=0;
   const T=(s,x,yy,r,b,pt,col,cs)=>dd.text(s,x,yy+pt*PT*.8,{r,b,pt,col,cs});
-  const room=h=>{if(y+h<=BOT)return true;if(o.max&&pg>=o.max){done=false;return false;}dd.page();pg++;y=M;hEnd=0;return true;};/* a side heading's end only counts on its own page */
+  const room=h=>{if(y+h<=BOT+.01||y<=M+.01&&pg>1)return true;if(o.max&&pg>=o.max){done=false;return false;}dd.page();pg++;y=M;hEnd=0;return true;};/* a side heading's end only counts on its own page */
   /* name and contact */
-  const nm0=p.name||"Your name",caps=R.hd==="caps",name=caps?nm0.toUpperCase():nm0,nSz=fs*(caps?1.75:1.95),nm=nSz*PT,ncs=caps?nm*.09:0,ctr=R.hd==="centre"||R.hd==="caps",band=R.hd==="block";
-  const cSz=fs*.9,cm=cSz*PT,cls=wrapL(pdfHead(),W,W,0,cSz,F.b);
+  const nm0=p.name||"Your name",caps=R.hd==="caps",name=caps?nm0.toUpperCase():nm0,ctr=R.hd==="centre"||R.hd==="caps",band=R.hd==="block";
+  let nSz=fs*(caps?1.75:1.95);const nW=()=>tw(name,1,nSz,F.h,caps?nSz*PT*.09:0);while(nW()>W&&nSz>fs*1.2)nSz-=.5;/* a long name shrinks to stay on one line */
+  const nm=nSz*PT,ncs=caps?nm*.09:0,cSz=fs*.9,cm=cSz*PT,cls=wrapL(pdfHead(secs),W,W,0,cSz,F.b).map(l=>l.replace(/^\|\s*|\s*\|$/g,""));
   y=band?11:Math.max(10,M-5);
-  if(band){const hh=y+nm*1.12+cls.length*cm*1.4+7;dd.rect(0,0,210,hh,acc);}
-  const nw=tw(name,1,nSz,F.h,ncs),nx=ctr?105-nw/2:L;T(name,nx,y,"h",1,nSz,band?"#FFFFFF":R.hd==="rule"?acc:ink,ncs);y+=nm*1.12;
+  if(band){const hh=y+nm*1.2+cls.length*cm*1.4+7;dd.rect(0,0,210,hh,acc);}
+  T(name,ctr?105-nW()/2:L,y,"h",1,nSz,band?"#FFFFFF":R.hd==="rule"?acc:ink,ncs);y+=nm*1.2;
   for(const l of cls){T(l,ctr?105-tw(l,0,cSz,F.b)/2:L,y,"b",0,cSz,band?tint("#FFFFFF",.85):grey);y+=cm*1.4;}
-  if(band)y+=7;else if(R.hd==="rule"){y+=1.5;dd.line(L,y,L+W,y,.5,acc);y+=1.5;}else if(ctr&&!R.plain){y+=1.2;}
-  y+=lh*.8;
-  const SIDE=R.hs==="side"&&!R.plain,SW=36;
-  out:for(const s of secs){
-    const hs=R.plain?"plain":R.hs,title=o.std?SECL[s.k]:(s.l||SECL[s.k]),cap=hs!=="title",hSz=hs==="title"?fs*1.18:fs*.9,hm=hSz*PT,hcs=cap?hm*.05:0,ht=cap?title.toUpperCase():title;
-    if(!room(hm*2.2+lh*2))break;
-    const x0=SIDE?L+SW+2:L,cw=SIDE?W-SW-2:W;hEnd=y;
-    if(hs==="line"){T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.2,RULE);y+=lh*.45;}
-    else if(hs==="bold"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15;dd.line(L,y,L+W,y,.55,acc);y+=lh*.45;}
-    else if(hs==="plain"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.15+lh*.3;}
-    else if(hs==="title"){T(ht,L,y,"h",1,hSz,acc,0);y+=hm*1.2+lh*.2;}
-    else if(hs==="band"){dd.rect(L-1.6,y-1.1,W+3.2,hm+2.2,tint(acc,.12));T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm+1.1+lh*.45;}
-    else if(hs==="bar"){dd.rect(L,y-.2,1.1,hm*1.05,acc);T(ht,L+3.2,y,"h",1,hSz,ink,hcs);y+=hm*1.15+lh*.3;}
-    else if(hs==="centre"){const w=tw(ht,1,hSz,F.h,hcs),x=105-w/2,ym=y+hm*.42;T(ht,x,y,"h",1,hSz,acc,hcs);if(x-3>L){dd.line(L,ym,x-3,ym,.2,RULE);dd.line(x+w+3,ym,L+W,ym,.2,RULE);}y+=hm*1.15+lh*.35;}
-    else if(hs==="under"){const w=tw(ht,1,hSz,F.h,hcs);T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.05;dd.line(L,y,L+w,y,.4,acc);y+=lh*.5;}
-    else if(SIDE){const hl=wrapL(ht,SW,SW,1,hSz,F.h);let yy=y+(lh-hm)*.6;for(const l of hl){T(l,L,yy,"h",1,hSz,acc,0);yy+=hm*1.25;}hEnd=yy;}
-    for(const [i,e] of s.items.entries()){
-      const stack=R.ent==="stack"&&!R.plain&&e.title&&e.detail,head=e.title?e.title+(e.detail&&!stack?".":""):"";
-      let tl=[],dl=[],hw=0;
-      if(stack){tl=wrapL(head,cw,cw,1,fs,F.b);dl=wrapL(e.detail,cw,cw,0,fs,F.b);}
-      else if(head){hw=tw(head+" ",1,fs,F.b);if(hw>cw*.8){tl=wrapL(head,cw,cw,1,fs,F.b);dl=wrapL(e.detail,cw,cw,0,fs,F.b);hw=0;}else dl=wrapL(e.detail,cw-hw,cw,0,fs,F.b);}
-      else dl=wrapL(e.detail,cw,cw,0,fs,F.b);
-      const n=tl.length+Math.max(head&&!tl.length?1:0,dl.length);
-      if(!room(n*lh))break out;
-      if(o.marks&&o.marks[e.id])dd.mark(o.marks[e.id],x0-4.6,y+fs*PT*.8);
-      const g=o.gone&&o.gone[e.id],col=g?"#9A9A9A":ink,X=(l,x,b)=>{if(g){const ym=y+fs*PT*.52;dd.line(x,ym,x+tw(l,b,fs,F.b),ym,.18,"#9A9A9A");}};/* left off the tailored CV: grey and struck through (master view only) */
-      for(const l of tl){T(l,x0,y,"b",1,fs,col);X(l,x0,1);y+=lh;}
-      if(hw){T(head,x0,y,"b",1,fs,col);X(head,x0,1);}
-      dl.forEach((l,j)=>{const x=j===0&&hw?x0+hw:x0;T(l,x,y,"b",0,fs,col);X(l,x,0);y+=lh;});
-      if(hw&&!dl.length)y+=lh;
-      y+=stack?lh*.3:lh*.12;
+  if(band)y+=7;else if(R.hd==="rule"){y+=1.5;dd.line(L,y,L+W,y,.5,acc);y+=1.5;}
+  y+=g("sec");
+  const SIDE=R.hs==="side"&&!R.plain,SW=36,BI=fs*PT*1.05;
+  /* one entry as units that must not be split: {h, rows}. Each row is one printed line; dt is a date at the right edge */
+  const units=(e,k,x0,cw)=>{const blocks=[],pre=[];const q=entParts(e,k),ln=(s,x,b,more)=>({s,x,b,...more});
+    if(e.lab){const w=tw(e.lab+": ",1,fs,F.b);blocks.push(wrapL(e.detail,cw-w,cw,0,fs,F.b).map((l,i)=>ln(l,i?x0:x0+w,0,i?{}:{lab:e.lab+":",lx:x0})));}
+    else if(!q.title)blocks.push(wrapL(q.text,cw,cw,0,fs,F.b).map(l=>ln(l,x0,0)));
+    else if(R.ent==="inline"){const hd=e.title+(q.text?".":""),w=tw(hd+" ",1,fs,F.b);
+      if(w>cw*.8){pre.push(...wrapL(hd,cw,cw,1,fs,F.b).map(l=>ln(l,x0,1)));if(q.text)blocks.push(wrapL(q.text,cw,cw,0,fs,F.b).map(l=>ln(l,x0,0)));}
+      else blocks.push(q.text?wrapL(q.text,cw-w,cw,0,fs,F.b).map((l,i)=>ln(l,i?x0:x0+w,0,i?{}:{lab:hd,lx:x0})):[ln(hd,x0,1)]);}
+    else{const dw=q.date?tw(q.date,0,fs,F.b):0,tcw=dw?cw-dw-5:cw;pre.push(...wrapL(q.title,tcw,tcw,1,fs,F.b).map((l,i)=>ln(l,x0,1,!i&&dw?{dt:q.date,dx:x0+cw-dw}:{})));
+      if(R.ent==="stack"&&k!=="education"){if(q.lines.length)blocks.push(wrapL(q.lines.length===1?q.lines[0]:flatT(q.lines.join("\n")),cw,cw,0,fs,F.b).map(l=>ln(l,x0,0)));}
+      else for(const b of q.lines)blocks.push(q.bullets?wrapL(b,cw-BI,cw-BI,0,fs,F.b).map((l,i)=>ln(l,x0+BI,0,i?{}:{bu:x0+BI*.28,gap:1})):wrapL(b,cw,cw,0,fs,F.b).map(l=>ln(l,x0,0)));}
+    const U=[];blocks.forEach(b=>{if(b.length<4)U.push(b);else{U.push(b.slice(0,2));for(let i=2;i<b.length-2;i++)U.push([b[i]]);U.push(b.slice(-2));}});
+    if(pre.length)U.length?U[0]=[...pre,...U[0]]:U.push(pre);
+    if(U.length>2&&U[U.length-1].length===1){const z=U.pop();U[U.length-1]=[...U[U.length-1],...z];}/* never one line alone on the next page */
+    const all=U.flat(),US=all.length<=6?[all]:U;return {one:all.length===1||!!e.lab,n:all.length,U:US.map(r=>({rows:r,h:r.reduce((a,x)=>a+lh+(x.gap?g("bul"):0),0)}))};};
+  out:for(const s of drawSecs(secs)){
+    const hs=R.plain?"plain":R.hs,title=o.std&&!s.one?SECL[s.k]:(s.l||SECL[s.k]),cap=hs!=="title",hSz=fs*(SIDE?.9:cap?1.05:1.2),hm=hSz*PT,hcs=cap?hm*.04:0,ht=cap?title.toUpperCase():title;
+    const x0=SIDE?L+SW+2:L,cw=SIDE?W-SW-2:W,E=s.items.map(e=>units(e,s.k,x0,cw)),hl=SIDE?wrapL(ht,SW,SW,1,hSz,F.h):[];
+    /* a heading stays with the start of its first entry */
+    if(!room(SIDE?Math.max(hl.length*hm*1.25+lh*.3,E[0].U[0].h):hm*1.3+1+g("head")+E[0].U[0].h))break;
+    hEnd=y;
+    if(hs==="line"){T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.2;dd.line(L,y,L+W,y,.2,RULE);}
+    else if(hs==="bold"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.2;dd.line(L,y,L+W,y,.35,acc);}
+    else if(hs==="plain"){T(ht,L,y,"h",1,hSz,ink,hcs);y+=hm*1.1;}
+    else if(hs==="title"){T(ht,L,y,"h",1,hSz,acc,0);y+=hm*1.1;}
+    else if(hs==="band"){dd.rect(L-1.6,y-1.1,W+3.2,hm+2.2,tint(acc,.12));T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm+1.1;}
+    else if(hs==="bar"){dd.rect(L,y-.2,1.1,hm*1.05,acc);T(ht,L+3.2,y,"h",1,hSz,ink,hcs);y+=hm*1.1;}
+    else if(hs==="centre"){const w=tw(ht,1,hSz,F.h,hcs),x=105-w/2,ym=y+hm*.42;T(ht,x,y,"h",1,hSz,acc,hcs);if(x-3>L){dd.line(L,ym,x-3,ym,.2,RULE);dd.line(x+w+3,ym,L+W,ym,.2,RULE);}y+=hm*1.1;}
+    else if(hs==="under"){const w=tw(ht,1,hSz,F.h,hcs);T(ht,L,y,"h",1,hSz,acc,hcs);y+=hm*1.15;dd.line(L,y,L+w,y,.4,acc);}
+    else if(SIDE){let yy=y+(lh-hm)*.5;for(const l of hl){T(l,L,yy,"h",1,hSz,acc,0);yy+=hm*1.25;}hEnd=yy;}
+    if(!SIDE)y+=g("head");
+    for(const [i,e] of s.items.entries()){const u=E[i];if(i)y+=g(R.ent==="inline"||u.one&&E[i-1].one?"line":"ent");
+      const gn=o.gone&&o.gone[e.id],col=gn?"#9A9A9A":ink,put=(t,x,b)=>{T(t,x,y,"b",b,fs,col);if(gn){const ym=y+fs*PT*.52;dd.line(x,ym,x+tw(t,b,fs,F.b),ym,.18,"#9A9A9A");}};/* left off the tailored CV: grey and struck through (master view only) */
+      for(const [j,un] of u.U.entries()){if((i||j)&&!room(un.h))break out;
+        if(!j&&o.marks&&o.marks[e.id])dd.mark(o.marks[e.id],x0-4.6,y+fs*PT*.8);
+        for(const r of un.rows){if(r.gap)y+=g("bul");if(r.lab)put(r.lab,r.lx,1);if(r.bu)T("•",r.bu,y,"b",0,fs,col);put(r.s,r.x,r.b);if(r.dt)put(r.dt,r.dx,0);y+=lh;}}
     }
-    y=Math.max(y,hEnd)+lh*.55;
+    y=Math.max(y,hEnd)+g("sec");
   }
-  return {pages:pg,done,last:y-M,lh};}
+  return {pages:pg,done,last:y-g("sec")-M,lh};}
 const layN=(secs,R,std)=>cvLay(secs,R,NODD,{std}).pages;
 /* Pages at a design, for tailor(): measured, not guessed */
 function cvPages(secs,lk){return layN(secs,lkR(lk||LK0));}
 /* If a CV would run past two pages, text and margins shrink a little until it fits (never below 9.5 pt or half-inch margins) */
 function lkFit(secs,lk,std){let R=lkR(lk),n=layN(secs,R,std);const R0=R;
-  while(n>2&&R.size>9.5){R={...R,size:R.size-.5};n=layN(secs,R,std);}
-  if(n>2&&R.M>15){R={...R,M:15};n=layN(secs,R,std);}
-  if(n>2&&R.sp>1.22){R={...R,sp:1.22};n=layN(secs,R,std);}
-  if(n>2&&R.M>12.7){R={...R,M:12.7};n=layN(secs,R,std);}/* half an inch: the narrowest margin CV guides accept */
-  /* only a few lines spill onto a new page: tighten a little to save it (never when the student picked a bigger size) */
-  if(n<=2&&n>1&&!(+lk.size>LK0.size)){const L0=cvLay(secs,R,NODD,{std});if(L0.last<=9*L0.lh){let T=R;const dn=x=>({...x,size:Math.max(10,x.size-.5)}),tries=[dn,x=>({...x,sp:Math.min(x.sp,1.22)}),x=>({...x,M:Math.min(x.M,15)}),dn];
-    for(const f of tries){T=f(T);if(layN(secs,T,std)<n){R=T;n=n-1;break;}}}}
+  const st=f=>{R=f(R);n=layN(secs,R,std);};
+  if(n>2&&R.gap>.8)st(x=>({...x,gap:.8}));
+  while(n>2&&R.size>9.5)st(x=>({...x,size:x.size-.5}));
+  if(n>2&&R.M>15)st(x=>({...x,M:15}));
+  if(n>2&&R.sp>1.12)st(x=>({...x,sp:1.12}));
+  if(n>2&&R.M>12.7)st(x=>({...x,M:12.7}));/* half an inch: the narrowest margin CV guides accept */
+  /* only a few lines spill onto page 2: tighten a little to save it, gaps first, then margins, then text, never past the point where it reads as a block (and never when the student picked a bigger size) */
+  if(n===2&&!(+lk.size>LK0.size)){const L0=cvLay(secs,R,NODD,{std});if(L0.last<=8*L0.lh){let T=R;
+    for(const f of [x=>({...x,gap:Math.min(x.gap,.8)}),x=>({...x,M:Math.min(x.M,17)}),x=>({...x,size:Math.min(x.size,10.5)})]){T=f(T);if(layN(secs,T,std)<n){R=T;n=1;break;}}}}
   return {R,n,shr:R!==R0,R0};}/* nothing is ever cut: past two pages, it runs on and the CV page says so */
 function svgDD(){const pages=[[]],cur=()=>pages[pages.length-1],f=v=>(+v).toFixed(2);let R0=null;
   return {pages,set R(v){R0=v;},
@@ -1981,7 +2004,7 @@ function cvSheet(secs,lk,marks,gone){const {R,n,shr}=lkFit(secs,lk),dd=svgDD();d
   return {n,shr,R,html:`<div class="sheets">${dd.pages.map((pg,i)=>`<svg class="sheet" viewBox="0 0 210 297" role="img" aria-label="Page ${i+1} of your CV"><rect width="210" height="297" fill="#fff"/>${pg.join("")}</svg>`).join("")}</div>`};}
 async function cvPDF(c,plain){
   const jsPDF=await jsPdfLib(),d=new jsPDF({unit:"mm",format:"a4"});let lk=lkOf(c);
-  if(plain)lk={...lk,plain:true,hs:"plain",hd:"left",ent:"inline"};
+  if(plain)lk={...lk,plain:true,hs:"plain",hd:"left",ent:"bullets"};
   const fn={};try{await lkFonts(lk);const R=lkR(lk);fn.b=await pdfFont(d,R.f);fn.h=await pdfFont(d,R.h);}
   catch(e){lk={...lk,font:"times",head:""};fn.b=fn.h="times";toast("That font couldn't load, so this PDF uses Times New Roman.");}
   const {R}=lkFit(cvSecs(c),lk,plain);cvLay(cvSecs(c),R,pdfDD(d,fn),{std:plain});
@@ -2038,15 +2061,16 @@ async function fileText(f){const n=f.name.toLowerCase();
   if(n.endsWith(".docx")){if(!window.mammoth)await loadScript(MAMMOTH);return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;}
   if(n.endsWith(".pdf")){if(!window.pdfjsLib)await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
     const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
-    for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();let line="",y0=null,xEnd=0;
+    for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();let line="",y0=null,xEnd=0,tEnd=0;/* tEnd: where the last real text ended (pdf.js gives a wide gap as a space of its own) */
       for(const it of tc.items){if(!it.str&&!it.hasEOL)continue;const x=it.transform[4],y=it.transform[5];
         if(y0!==null&&Math.abs(y-y0)>2){out.push(line);line="";}
+        else if(line.trim()&&x-tEnd>18&&DALL.test(it.str)){line=line.trimEnd()+" ("+it.str.trim()+")";y0=y;xEnd=tEnd=x+(it.width||0);continue;}/* a date set at the right edge belongs to the title beside it */
         else if(line&&x-xEnd>1&&!line.endsWith(" ")&&!it.str.startsWith(" "))line+=" ";
-        line+=it.str;y0=y;xEnd=x+(it.width||0);}
+        line+=it.str;y0=y;xEnd=x+(it.width||0);if(it.str.trim())tEnd=xEnd;}
       if(line)out.push(line);}
     return out.join("\n");}
   throw new Error("type");}
-const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement)$/,"community"],[/^(projects?|personal projects|key projects)$/,"projects"],[/^(skills|technical skills|key skills|hard skills)$/,"skills"],[/^languages?( spoken)?$/,"languages"],[/^(soft skills|personal skills|interpersonal skills)$/,"soft"]];
+const HEADS=[[/^(work experience objective|objective|career objective|internship objective|my objective)$/,"objective"],[/^(personal statement|profile|summary|about me|personal profile|profile summary)$/,"statement"],[/^(education|academic qualifications?|qualifications|education and qualifications)$/,"education"],[/^(work experience|experience|internships?|employment|relevant experience)$/,"experience"],[/^(key achievements( and programmes)?|achievements|awards|awards and achievements|achievements and awards|programmes|honours|awards and honours)$/,"awards"],[/^(leadership( and cca)?|leadership and ccas|ccas?|co curricular activities|leadership roles?|cca and leadership)$/,"leadership"],[/^(community service|volunteering|volunteer work|volunteer experience|via|values in action|community involvement)$/,"community"],[/^((personal|key|technical|creative|academic|school)? ?projects?)$/,"projects"],[/^(skills|technical|digital skills|technical skills|key skills|hard skills)$/,"skills"],[/^(languages?( spoken)?|(languages and soft skills|soft skills and languages))$/,"languages"],[/^(soft skills|personal skills|interpersonal skills)$/,"soft"]];
 function headOf(l){if(l.length>45)return null;const t=l.toLowerCase().replace(/&/g," and ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();for(const [re,k] of HEADS)if(re.test(t))return k;return null;}
 const BUL=/^\s*(?:[•●▪◦‣∙·*\-–—]|\d+[.)])\s+/;
 function splitEnt(l){const re=/\s+[-–—|]\s+|:\s+|\.\s+/g;let m;while((m=re.exec(l))){const a=l.slice(0,m.index),b=l.slice(m.index+m[0].length);if(a.length<2||a.length>80)continue;
@@ -2060,15 +2084,19 @@ function parseCV(txt){
   const out={},buf={},top=[];LISTS.forEach(k=>out[k]=[]);let sec=null,cur=null,prev="";
   const wrapped=t=>!!prev&&(/^[a-z(]/.test(t)||/[,;:&\-–]$|\b(and|or|of|the|a|an|to|in|for|with|at|on|by)$/i.test(prev));
   const SCH=/\b(school|institution|college|academy|polytechnic|university|institute|ite|jc|high|secondary|primary|convent|international)\b/i;
-  for(const raw of txt.split(/\r?\n/)){const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);
+  const RAWS=txt.split(/\r?\n/),nextBul=i=>{const x=RAWS.slice(i+1).find(z=>z.trim());return !!x&&BUL.test(x);};
+  for(const [ri,raw] of RAWS.entries()){const l=raw.replace(/\s+/g," ").trim();if(!l){prev="";continue;}const h=headOf(l);
     if(h){sec=h;cur=null;prev="";continue;}
     if(!sec){top.push(l);prev=l;continue;}
     const il=l.match(/^([A-Za-z &/]{3,40}):\s*(.+)$/);if(il&&headOf(il[1])){sec=headOf(il[1]);cur=null;prev="";const k=sec;if(TEXTS.includes(k)){(buf[k]=buf[k]||[]).push(il[2]);continue;}}/* "Languages: English, Malay" */
     const bul=BUL.test(l),t=l.replace(BUL,"");
     if(TEXTS.includes(sec)){const a=buf[sec]||(buf[sec]=[]);if(a.length&&!bul&&wrapped(t))a[a.length-1]+=" "+t;else a.push(t);}
     else if(cur&&!bul&&wrapped(t))cur.detail=((cur.detail||"")+" "+t).trim();
+    else if(cur&&sec==="education"&&!bul&&/^subjects?:/i.test(prev)&&!/[:\d]/.test(t)&&!SCH.test(t))cur.detail+=" "+t;/* a subject list that ran onto a second line */
     else if(cur&&sec==="education"&&!SCH.test(t))cur.detail=((cur.detail||"")+". "+t).replace(/^\.\s*/,"").trim();/* "GCE A-Levels", "Subjects: …" belong to the school above */
-    else if(cur&&cur.head&&(bul||!cur.detail&&["experience","leadership"].includes(sec)&&!HV.test(cur.title.split(" ")[0]))&&HV.test(t.split(" ").slice(0,2).join(" ")))cur.detail=((cur.detail||"")+(cur.detail&&!/[.!?]$/.test(cur.detail)?". ":" ")+t).trim();/* bullets under a role or project line */
+    else if(cur&&cur.head&&!cur.detail&&!bul&&sec!=="education"&&(DBR.test(cur.title)||DEND.test(cur.title))&&!/\b(19|20)\d\d\b/.test(t)&&words(t)<=12&&nextBul(ri))cur.title=t+", "+cur.title;/* "ABC Bank (Jun 2023)", then "Sales Assistant" on its own line, then bullets: one entry */
+    else if(cur&&cur.head&&bul&&sec!=="education"&&(sec!=="awards"||cur.detail))cur.detail=cur.detail?cur.detail+"\n"+t:t;/* every bullet under a role or project line is part of it */
+    else if(cur&&cur.head&&(bul||!cur.detail&&["experience","leadership"].includes(sec)&&!HV.test(cur.title.split(" ")[0]))&&HV.test(t.split(" ").slice(0,2).join(" ")))cur.detail=cur.detail?cur.detail+"\n"+t:t;/* bullets under a role or project line */
     else{cur=splitEnt(t);cur.head=!bul;out[sec].push(cur);}
     prev=l;}
   const j={};TEXTS.forEach(k=>{if(buf[k])j[k]=["skills","languages","soft"].includes(k)?buf[k].map(x=>x.replace(/,$/,"")).join(", "):buf[k].join(" ");});
@@ -2082,7 +2110,51 @@ function parseCV(txt){
    joins the title; a lone action line ("Tested the sensors…") that was split off joins the entry above it. */
 const MON="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?",DT=`(?:${MON}\\s+)?(?:19|20)\\d{2}`,
   DRANGE=new RegExp(`^\\(?(${DT}(?:\\s*(?:-|–|—|to)\\s*(?:${DT}|present|now|current|ongoing))?|${MON}\\s*(?:-|–|—|to)\\s*${MON}\\s+(?:19|20)\\d{2})\\)?\\s*[.,;:]?\\s*`,"i");
-function tidyText(t){return String(t||"").split(/\r?\n|\s+[•●▪◦‣]\s+/).map(x=>x.replace(BUL,"").replace(/\s+/g," ").trim()).filter(Boolean).map((x,i,a)=>i<a.length-1&&!/[.!?:;,]$/.test(x)?x+".":x).join(" ");}
+const lineSp=/\r?\n|\s+[•●▪◦‣]\s+/;
+const tidyLines=t=>String(t||"").split(lineSp).map(x=>x.replace(BUL,"").replace(/\s+/g," ").trim()).filter(Boolean).map((x,i,a)=>i<a.length-1&&!/[.!?:;,]$/.test(x)?x+".":x);
+function tidyText(t){return tidyLines(t).join(" ");}
+const flatT=tidyText;/* a description with one thing per line, as plain sentences (emails, statements, compact CVs) */
+/* ---- entParts(e, k): how an entry is set out on the CV ----
+   {title, date, lines, bullets, text}: the date from the title (or from the start of the description, or the end of an education
+   line) for the right-hand column, and the description as one line per thing done. It is worked out when the CV is drawn, so the
+   profile, saved CVs and approvals keep the student's text. Only spacing, bullet marks, the date's brackets, first capitals and
+   closing full stops change: if the words out ever differ from the words in, the entry is shown as it was written. */
+const DAY="(?:\\d{1,2}\\s+)?",DONE=`${DAY}(?:${MON}\\s+)?(?:19|20)\\d{2}`,TOW="\\s*(?:-|–|—|to|until|/)\\s*",
+  DSPAN=`(?:${DONE}${TOW}(?:${DONE}|present|now|current|ongoing|\\d{2}(?!\\d))|${DAY}${MON}${TOW}${DAY}${MON}\\s+(?:19|20)\\d{2}|\\d{1,2}${TOW}\\d{1,2}\\s+${MON}\\s+(?:19|20)\\d{2}|(?:since|from)\\s+${DONE})`,
+  DBR=new RegExp(`\\s*[(\\[]\\s*(${DSPAN}|${DONE})\\s*[)\\]]`,"i"),/* "(Dec 2025)" anywhere */
+  DEND=new RegExp(`(?:\\s*[,|]\\s*|\\s+[-–—]\\s+|\\s+)(${DSPAN}|${DAY}${MON}\\s+(?:19|20)\\d{2})\\s*$`,"i"),/* "… Dec 2025", "… 2024 to 2025" */
+  DCOM=/(?:\s*[,|]\s*|\s+[-–—]\s+)((?:19|20)\d{2})\s*$/,/* "…, 2025": a bare year only after a comma or dash, so "Olympiad 2025" keeps its name */
+  DALL=new RegExp(`^\\s*(?:${DSPAN}|${DONE})\\s*$`,"i"),
+  DYR=/\s+((?:19|20)\d{2})\s*$/,PREPE=/\b(of|in|for|since|from|to|by|and|the|on|at|until|class|batch|vision)$/i;
+function cutDate(t,yr){let m=t.match(DBR);if(m)return {t:(t.slice(0,m.index)+t.slice(m.index+m[0].length)).replace(/\s+/g," ").trim(),d:m[1].trim()};
+  m=t.match(DEND)||t.match(DCOM)||(yr?t.match(DYR):null);if(!m||!m.index)return null;const r=t.slice(0,m.index).trim();return !r||PREPE.test(r)||/[(\[][^)\]]*$/.test(r)?null:{t:r,d:m[1].trim()};}
+const ABBR=/(?:^|[\s(])(?:pte|ltd|st|dr|mr|mrs|ms|mdm|prof|no|vs|e\.?g|i\.?e|dept|co|inc|sgt|cpl|lt|cpt|jr|sr|approx|min|max|blk|ave|rd|vol|fig)\.$/i,INIT=/(?:^|[\s(.])[A-Z]\.$/,JOINS=/^(it|this|they|these|that|which|and|but|so|he|she|both)\b/i;
+function sentSplit(t){const out=[];let st=0;const re=/[.!?]["')\]]?\s+/g;let m;while((m=re.exec(t))){const a=t.slice(st,m.index+m[0].length).trim(),b=t.slice(re.lastIndex);if(ABBR.test(a)||INIT.test(a)||/\betc\.$/i.test(a)&&/^[a-z]/.test(b)||(a.match(/\(/g)||[]).length>(a.match(/\)/g)||[]).length)continue;
+    if(JOINS.test(b))continue;out.push(a);st=re.lastIndex;}
+  const z=t.slice(st).trim();if(z)out.push(z);return out;}
+function itemLines(d){let L=String(d||"").split(lineSp).map(x=>x.trim()).filter(Boolean);const num=/^\(?(\d{1,2})[.)]\s+/;
+  if(L.length>1&&L.every((x,i)=>{const m=x.match(num);return m&&+m[1]===i+1;}))L=L.map(x=>x.replace(num,""));/* a numbered list */
+  return L.map(x=>x.replace(/^(?:[•●▪◦‣∙·*]\s*|[-–—](?:\s+|(?=[A-Za-z])))/,"").replace(/\s+/g," ").trim()).filter(Boolean);}
+const bagOf=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").sort().join(" ");
+const EPC=new Map();
+function entParts(e,k){const key=k+"\u0001"+(e.title||"")+"\u0001"+(e.detail||"");let r=EPC.get(key);if(r)return r;if(EPC.size>3000)EPC.clear();r=entParts0(e,k);EPC.set(key,r);return r;}
+function entParts0(e,k){const t0=(e.title||"").replace(/\s+/g," ").trim(),L0=itemLines(e.detail),text=flatT(L0.join("\n"));
+  if(!t0)return {title:"",date:"",lines:text?[text]:[],bullets:false,text};
+  let title=t0,date="",L=L0.slice();const c=cutDate(t0);if(c&&c.t.length>1){title=c.t;date=c.d;}
+  const edu=k==="education";
+  if(edu)L=L.flatMap(x=>x.split(/(?:^|\.?\s+)(?=(?:Subjects|Grades):\s)/)).flatMap(x=>/^(Subjects|Grades):/.test(x.trim())?[x.trim()]:sentSplit(x.trim())).filter(Boolean);
+  else L=L.flatMap(sentSplit);
+  if(!date&&L.length){if(edu){const q=/^(Subjects|Grades):/.test(L[0])?null:cutDate(L[0].replace(/\.$/,""),1);
+      if(q){L[0]=q.t;date=q.d;}else if(new RegExp(`^(?:${DSPAN}|${DONE})\\.?$`,"i").test(L[0]))date=L.shift().replace(/\.$/,"");}
+    else{const m=L[0].match(new RegExp(`^[(]?(${DSPAN}|${MON}\\s+(?:19|20)\\d{2})[)]?(?:\\s*[.,;:]\\s*|$)`,"i"));if(m){date=m[1];L[0]=L[0].slice(m[0].length).trim();if(!L[0])L.shift();}}}
+  /* "NCC" + "member": a short fact, not something done, reads better beside the title */
+  if(!edu&&L.length===1&&words(L[0])<=4&&!actOf(L[0])&&!/[:;!?]|\.\s/.test(L[0])){title=title.replace(/[.,;:]$/,"")+", "+cap1(L[0].replace(/\.$/,""));L=[];}
+  L=L.map(x=>cap1(x)).map(x=>/[^.]\.$/.test(x)&&sentSplit(x).length===1&&!/[.!?]\s+(?:it|this|they|these|that|which|and|but|so|he|she|both)\b/i.test(x)&&!ABBR.test(x)&&!/\betc\.$/i.test(x)?x.slice(0,-1):x);/* one style: no full stop after a one-sentence line */
+  if(bagOf([title,date,...L].join(" "))!==bagOf(t0+" "+L0.join(" ")))return {title:t0,date:"",lines:text?[text]:[],bullets:!edu&&!!text,text};
+  return {title,date,lines:L,bullets:!edu,text};}
+/* The CV as plain text, set out the same way (Copy CV text) */
+function cvText(c){const p=P(),secs=cvSecs(c);return [p.name,contact(" | "),...drawSecs(secs).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.flatMap((e,i)=>{if(e.lab)return [e.lab+": "+e.detail];const q=entParts(e,s.k);if(!q.title)return [q.text];
+  return [...(i&&(q.lines.length||entParts(s.items[i-1],s.k).lines.length)?[""]:[]),q.title+(q.date?" ("+q.date+")":""),...q.lines.map(x=>(q.bullets?"• ":"")+x)];})])].join("\n");}
 /* "Tookitaki" + "Intern, AI research…": the role belongs in the title */
 const ROLE_D=/^((?:[\w-]+ ){0,2}(?:intern|volunteer|assistant|trainee|apprentice|attachment|shadow(?:ing)?|part-timer?|part-time [\w-]+))\s*,\s*(.+)$/i;
 const roleOut=e=>{const m=(e.detail||"").trim().match(ROLE_D);return m&&e.title&&!/,/.test(e.title)&&!new RegExp("\\b"+m[1].split(" ").pop()+"\\b","i").test(e.title)?{r:m[1][0].toUpperCase()+m[1].slice(1),rest:m[2]}:null;};
@@ -2090,13 +2162,13 @@ function tidyImport(j){if(!j||typeof j!=="object")return j;
   ["statement","objective"].forEach(k=>{if(typeof j[k]==="string")j[k]=tidyText(j[k]);});
   ["skills","languages","soft"].forEach(k=>{if(Array.isArray(j[k]))j[k]=j[k].join(", ");if(typeof j[k]==="string")j[k]=j[k].split(/\r?\n|[•●▪;]|,/).map(x=>x.replace(BUL,"").trim()).filter(Boolean).join(", ");});
   LISTS.forEach(k=>{if(!Array.isArray(j[k]))return;const out=[];
-    for(const x0 of j[k]){if(!x0||typeof x0!=="object")continue;const x={...x0};x.title=tidyText(x.title).replace(/[.;,]$/,"");x.detail=tidyText(x.detail);if(!x.title&&!x.detail)continue;if(!x.title){x.title=x.detail;x.detail="";}
+    for(const x0 of j[k]){if(!x0||typeof x0!=="object")continue;const x={...x0};x.title=tidyText(x.title).replace(/[.;,]$/,"");x.detail=tidyLines(x.detail).join("\n");/* one thing per line: each becomes a bullet */{const m=!DBR.test(x.title)&&x.title.match(DEND),r=m&&x.title.slice(0,m.index).trim();if(r&&k!=="education"&&!PREPE.test(r)&&!/[(\[][^)\]]*$/.test(r))x.title=r.replace(/[,|–—-]$/,"").trim()+" ("+m[1].trim()+")";}if(!x.title&&!x.detail)continue;if(!x.title){x.title=x.detail;x.detail="";}
       if(k!=="education"){const m=x.detail.match(DRANGE);if(m&&m[1]&&!/(19|20)\d{2}/.test(x.title)){x.title+=` (${m[1].trim()})`;x.detail=x.detail.slice(m[0].length).trim();}
         const lead=x.detail.match(/^([A-Z][\w-]*(?: [\w-]+){0,2})\.\s+(?=[A-Z])/);if(["awards","leadership","community"].includes(k)&&lead&&!HV.test(lead[1].split(" ")[0])){x.title+=", "+lead[1];x.detail=x.detail.slice(lead[0].length);}/* "Sergeant. Trained…" */
-        const d=x.detail;if(["awards","leadership","community"].includes(k)&&d&&(words(d)<=2||words(d)<=4&&!HV.test(d.split(" ")[0]))&&!HU.test(d)&&!/[.!?]$/.test(d.replace(/\.$/,"")+"")){x.title+=", "+d.replace(/\.$/,"");x.detail="";}
+        const d=x.detail;if(["awards","leadership","community"].includes(k)&&d&&(words(d)<=2||words(d)<=4&&!actOf(d))&&!HU.test(d)&&!/[.!?]$/.test(d.replace(/\.$/,"")+"")){x.title+=", "+d.replace(/\.$/,"");x.detail="";}
         if(k==="experience"){const ro=roleOut(x);if(ro){x.title=ro.r+", "+x.title;x.detail=ro.rest;}}
         const prev=out[out.length-1];if(k==="experience"&&prev&&!x.detail&&!HV.test(prev.title.split(" ")[0])&&HV.test(x.title.split(" ")[0])&&words(x.title)>=4&&/^[A-Z]/.test(x.title)&&prev.title){prev.detail=(prev.detail?prev.detail+(/[.!?]$/.test(prev.detail)?" ":". "):"")+x.title+(/[.!?]$/.test(x.title)?"":".");continue;}}
-      {const sn=x.detail.split(/(?<=[.!?])\s+/),keep=[];for(const q of sn){const m=q.match(/^(?:tools?|results?|impact|outcome|role|skills? used)\s*:\s*(.+?)\.?$/i);const rest=(x.title+" "+keep.join(" ")).toLowerCase();if(m&&m[1].toLowerCase().split(/\s*[,;]\s*|\s+and\s+/).every(w=>rest.includes(w.trim())))continue;keep.push(q);}x.detail=keep.join(" ");}
+      x.detail=x.detail.split("\n").map((ln,li,all)=>{const sn=ln.split(/(?<=[.!?])\s+/),keep=[];for(const q of sn){const m=q.match(/^(?:tools?|results?|impact|outcome|role|skills? used)\s*:\s*(.+?)\.?$/i);const rest=(x.title+" "+all.slice(0,li).join(" ")+" "+keep.join(" ")).toLowerCase();if(m&&m[1].toLowerCase().split(/\s*[,;]\s*|\s+and\s+/).every(w=>rest.includes(w.trim())))continue;keep.push(q);}return keep.join(" ");}).filter(Boolean).join("\n");
       if(x.detail&&!HU.test(x.detail.split(" ")[0]))x.detail=x.detail[0].toUpperCase()+x.detail.slice(1);out.push(x);}
     j[k]=out;});
   return j;}
@@ -2254,7 +2326,7 @@ function toolsInEntries(){const p=P(),txt=LISTS.flatMap(k=>p[k].map(e=>e.title+"
 function skHint(v){const soft=[...new Set(((v||"").match(SOFT)||[]))];if(soft.length)return `${soft.slice(0,3).join(", ")} ${soft.length>1?"go":"goes"} under Soft skills below. Keep this box for tools and abilities, e.g. Canva, Excel, Python.`;if(!(v||"").trim())return 'List tools and abilities you can really use, e.g. Canva, Excel, Python, video editing.';return "";}
 function sfHint(v){const tech=TOOLS.filter(t=>toolRe(t).test(v||""));return tech.length?`${tech.slice(0,3).join(", ")} ${tech.length>1?"are":"is a"} ${tech.length>1?"tools":"tool"}: put ${tech.length>1?"them":"it"} under Skills above.`:"";}
 /* A statement built only from the profile: level, school, interests, and the student's own best entries. AI may smooth it (task tailor_statement), and its version is checked like every other */
-function ruleStmt(){const p=P(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1),first=x=>x.split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/,"").trim();
+function ruleStmt(){const p=P(),lc=x=>x.charAt(0).toLowerCase()+x.slice(1),first=x=>flatT(x).split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/,"").trim();
   /* Built the way school-leaver CV guides describe it (3 to 5 sentences, about 50 to 120 words): who you are (level, school, subjects), what you have done (two of your clearest entries), what you can offer (tools you listed), and what you want from a placement. Only the student's own words and facts. */
   const ed=p.education.find(e=>(e.subjects||"").trim()),subs=ed?ed.subjects.split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).slice(0,3):[];
   const who=p.level||p.school?`I am a${p.level?" "+p.level:""} student${p.school?" at "+p.school:""}${subs.length?", taking "+andJ(subs):""}.`:"";
@@ -2279,7 +2351,7 @@ const tipHTML=(id,h)=>h?`<b>Tip:</b> ${esc(h)}${/^Optional:/.test(h)?` <button c
 const coachOf=e=>{const x=(S.coach||{})[e.id];return x&&x.from===e.title+"\u0001"+e.detail?x:null;};
 function coachBox(k,e,x){return `<div class="hint"><b>AI tip:</b> ${esc(x.tip||"This one reads well. A tidier version is below.")}${x.title||x.detail?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)"><span class="note">Tidier wording, same facts:</span><br><b style="color:var(--ink)">${esc(x.title||e.title)}</b>${(x.detail||e.detail)?" · "+esc(x.detail||e.detail):""}<br><button class="link" data-act="coUse" data-k="${k}" data-id="${e.id}">Use this wording</button> <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button></div>`:` <button class="link m" data-act="coNo" data-id="${e.id}" style="margin-left:8px">Dismiss</button>`}</div>`;}
 function entRows(k,ph1,ph2){const L=P()[k],H=L.map(e=>{if(coachOf(e))return "";const h=entHint(k,e);return hushed(e,h)?"":h;}),cnt={};H.forEach(h=>{if(h)cnt[h]=(cnt[h]||0)+1;});const grp=Object.keys(cnt).filter(h=>cnt[h]>=3);
-  return grp.map(h=>`<p class="hint" style="margin-top:10px"><b>Tip for ${cnt[h]} of these:</b> ${esc(h)}</p>`).join("")+L.map((e,i)=>{const cx=coachOf(e),hint=grp.includes(H[i])?"":H[i];
+  return (L.length&&k!=="education"&&k!=="awards"?`<p class="note" style="margin-top:10px">One thing per line. Each line becomes a bullet on your CV.</p>`:"")+grp.map(h=>`<p class="hint" style="margin-top:10px"><b>Tip for ${cnt[h]} of these:</b> ${esc(h)}</p>`).join("")+L.map((e,i)=>{const cx=coachOf(e),hint=grp.includes(H[i])?"":H[i];
   return `<div class="ent"><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[ph1])[0]}" data-ent="${k}.${e.id}.title" data-one="1">${esc(e.title)}</textarea><textarea class="in grow" rows="1" placeholder="${(KPH[e.k]||[0,ph2])[1]}" data-ent="${k}.${e.id}.detail">${esc(e.detail)}</textarea><button class="x" data-act="delEnt" data-k="${k}" data-id="${e.id}" aria-label="Remove">×</button></div>${k==="education"?`<div class="ent" style="grid-template-columns:1.6fr 1fr 26px"><input class="in" placeholder="Subject combination, e.g. H2 Physics, H2 Maths, H2 Chemistry, H1 Economics" value="${esc(e.subjects||"")}" data-ent="education.${e.id}.subjects"><input class="in" placeholder="Grades (optional)" value="${esc(e.grades||"")}" data-ent="education.${e.id}.grades"><span></span></div>`:""}${cx?coachBox(k,e,cx):`<p class="hint" id="h-${e.id}"${hint?"":" hidden"}>${tipHTML(e.id,hint)}</p>`}`;}).join("")+`<p style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap"><button class="link m" data-act="addEnt" data-k="${k}">+ add ${ADDL[k]}</button>${voBtn(k,1)}</p>`;}
 /* ============ profile: three ways in (CV import, talk it through, step by step), one page to come back to ============
    S.ob = {path: "" | "cv" | "steps" | "talk" | "review", step, done, talk: [4 answers], ti: question, chk: {section: 1}, kinds: {kind: 1}, og: open interest group}.
@@ -3190,7 +3262,8 @@ const lks=looksFor(c),hit=lks.filter(x=>x.by).length,stP=(p.statement||"").trim(
 const edits=Object.keys(K.edit||{}).filter(id=>LISTS.some(s2=>p[s2].some(e=>e.id===id&&e.detail===K.edit[id].from)));
 const whys=[...new Set(t.removed.map(r=>r.why))];
 const nChg=t.notes.length+edits.length+t.removed.length+(K.stmt&&K.stmt.use&&K.stmt.from===stP?1:0);
-const review=`${chCvBox(c)}${!secItems("education").length?`<div class="alert"><span class="ic">!</span><div><b>Your CV has no Education section</b><p>Add your school and subjects under Education in <a href="#profile">your profile</a>. Most organisations look for it first.</p></div></div>`:""}${sh.n>2?`<div class="alert"><span class="ic">!</span><div><b>This CV runs to ${sh.n} pages</b><p>Nothing is cut, so everything you wrote is here. Most guides say two pages at most: try shortening long descriptions in <a href="#profile">your profile</a>, or a smaller design in Themes and fonts.</p></div></div>`:""}${chg?`<div class="alert"><span class="ic">!</span><div><b>This CV would come out differently now</b><p>Your profile, or a design that changes how much fits on a page, has changed since you saved it. The saved version is still the one used, so nothing you've approved changes behind your back.</p><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button></div></div>`:""}
+const longE=secs.filter(x=>RANKED.includes(x.k)).flatMap(x=>x.items.map(e=>({e,q:entParts(e,x.k)}))).filter(x=>x.q.lines.length>5||x.q.lines.some(b=>wrapL(b,206-2*R.M,206-2*R.M,0,R.size,cssFam(R.f)).length>3)).map(x=>x.q.title);
+const review=`${chCvBox(c)}${!secItems("education").length?`<div class="alert"><span class="ic">!</span><div><b>Your CV has no Education section</b><p>Add your school and subjects under Education in <a href="#profile">your profile</a>. Most organisations look for it first.</p></div></div>`:""}${sh.n>2?`<div class="alert"><span class="ic">!</span><div><b>This CV runs to ${sh.n} pages</b><p>Nothing is cut, so everything you wrote is here. Most guides say two pages at most: try shortening long descriptions in <a href="#profile">your profile</a>, or a smaller design in Themes and fonts.</p></div></div>`:""}${longE.length?`<div class="alert"><span class="ic">!</span><div><b>${longE.length>1?longE.length+" entries are":"One entry is"} long to read</b><p>${esc(longE.slice(0,3).join("; "))}${longE.length>3?" and others":""}. Three or four short points work best. In <a href="#profile">your profile</a>, put one thing on each line, and each line becomes a bullet.</p></div></div>`:""}${chg?`<div class="alert"><span class="ic">!</span><div><b>This CV would come out differently now</b><p>Your profile, or a design that changes how much fits on a page, has changed since you saved it. The saved version is still the one used, so nothing you've approved changes behind your back.</p><button class="btn small" data-act="cvUpd" data-id="${c.id}">Update with my new profile</button></div></div>`:""}
 ${K.stmt&&K.stmt.from===stP&&K.stmt.use===null?`<div class="rc"><h3>✦ Personal statement for ${esc(lab)}</h3><p class="obj">${esc(K.stmt.t)}</p><p class="note" style="margin-top:6px">AI reworded your own statement. Nothing new was added. Check it still sounds like you.</p><div class="row"><button class="btn small" data-act="stUse" data-id="${c.id}">Use it on this CV</button><button class="link m" data-act="stNo" data-id="${c.id}">Keep mine</button></div></div>`:""}
 <div class="rc"><div class="fit"><span class="ring" style="--p:${lks.length?hit/lks.length:0}"><span>${hit}/${lks.length}</span></span><div><b>What ${esc(lab)} look for</b><p>${hit===lks.length?"Your CV shows every one.":(lks.length-hit)+" more you could add, if true."}</p></div></div>
 ${lks.map((x,i)=>cvRow("lk"+i,x.by?"✓":"○",esc(x.l),x.by?`Shown by <i>${esc(x.by)}</i>`:esc(x.tip),!x.by,x.by?"ok":"no")).join("")}<p class="note" style="margin-top:10px">Checked against your own entries. Add things in <a href="#profile">your profile</a> only if they're true.</p></div>
@@ -3923,7 +3996,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bPdfPlain":{const x=co(d.id);if(x)await savePdf(y=>cvPDF(y,true),x,cvFile);return;}
     case "mailPdf":{await savePdf(mailPDF,c,mailFile);return;}
     case "bMailPdf":{const x=co(d.id);if(x)await savePdf(mailPDF,x,mailFile);return;}
-    case "copyCv":{const p=P();copy([p.name,contact(" | "),...cvSecs(c).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(x=>(x.title?x.title+(x.detail?". ":""):"")+x.detail)])].join("\n"));return;}
+    case "copyCv":copy(cvText(c));return;
     case "tone":{const A=app(d.id||S.sel);A.tone=d.k;A.edited=false;A.mailOk=false;break;}
     case "resetMail":{const A=app(S.sel);A.edited=false;A.mailOk=false;break;}
     case "ownNew":MLUI.own={k:"",n:"",subject:"",body:"",paste:"",from:"",step:"paste"};render();window.scrollTo(0,0);return;
@@ -3966,7 +4039,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "bCv":S.sel=d.id;RET=d.ret||"batch";save();location.hash="cv";return;
     case "bEdit":S.sel=d.id;RET=d.ret||"batch";save();location.hash="email";return;
     case "bPdf":{const x=co(d.id);if(x)await savePdf(cvPDF,x,cvFile);return;}
-    case "bCopy":{const x=co(d.id),p=P();copy([p.name,contact(" | "),...cvSecs(x).flatMap(s=>["",(s.l||SECL[s.k]).toUpperCase(),...s.items.map(e=>(e.title?e.title+(e.detail?". ":""):"")+e.detail)])].join("\n"));return;}
+    case "bCopy":copy(cvText(co(d.id)));return;
     case "bOk":{const x=co(d.id);if(mailProblems(x).length){toast("Fix the problems first");return;}app(d.id).mailOk=true;break;}
     case "bOkAll":{let k=0;S.list.forEach(id=>{const x=co(id),A=app(id);if(x&&!A.mailOk&&!mailProblems(x).length){A.mailOk=true;delete A.chg;k++;}});toast(`Approved ${k}`);break;}
     case "bSent":{const x=co(d.id),A=app(d.id);if(capMsg()){toast(capMsg());return;}S.log.unshift({id:x.id,name:x.name,date:new Date().toISOString(),cv:cvLabel(x),status:"Waiting",to:A.to,toName:A.toName,subj:A.subject});S.list=S.list.filter(i=>i!==d.id);if(S.sel===d.id)S.sel="";retrain();toast("Logged. It's in your tracker.");break;}
