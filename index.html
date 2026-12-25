@@ -2291,7 +2291,7 @@ const cvTok=t=>[...new Set((String(t||"").toLowerCase().match(/[a-z0-9+#]{3,}|\d
   cvCov=(t,W)=>{const a=cvTok(t);return a.length?a.filter(w=>W.has(w)).length/a.length:1;},entT=e=>[e.title,e.detail,e.subjects,e.grades].filter(Boolean).join(" ");
 /* "Spent two weeks at a law firm" / "Filing documents": a piece the AI cut off goes back to its sentence, with the CV's own joining words */
 function joinIng(d,src){const nz=x=>x.toLowerCase().replace(/\s+/g," "),T=nz(src),out=[];for(const l of String(d||"").split("\n")){const p=out[out.length-1],a=p&&nz(p).replace(/[.;,]$/,""),b=nz(l).replace(/[.;,]$/,"");
-    if(p&&/^[a-z]{3,}ing\b/.test(b)){const tail=a.slice(-40),i=T.indexOf(b),m=i>0&&T.slice(Math.max(0,i-160),i).match(/(,\s*(?:and )?|\s+and\s+|\s+)$/),bf=m?T.slice(0,i-m[0].length):"";const lc=bf.lastIndexOf(tail),gap=lc<0?null:bf.slice(lc+tail.length);
+    if(p&&/^[a-z]{3,}ing\b/.test(b)){const tail=a.slice(-16),i=T.indexOf(b),m=i>0&&T.slice(Math.max(0,i-160),i).match(/(,\s*(?:and )?|\s+and\s+|\s+)$/),bf=m?T.slice(0,i-m[0].length):"";const lc=bf.lastIndexOf(tail),gap=lc<0?null:bf.slice(lc+tail.length);
       if(m&&gap!==null&&gap.length<60&&!/[.!?\n]/.test(gap)){out[out.length-1]=p.replace(/[.;,]$/,"")+m[0].replace(/\s+/g," ")+l.charAt(0).toLowerCase()+l.slice(1);continue;}}
     out.push(l);}return out.join("\n");}
 function fixSorted(j0,txt){if(!j0||typeof j0!=="object")return null;const src=cvPrep(txt),R=parseCV(txt),j=checkSorted(j0,src);if(!j)return null;
