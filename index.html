@@ -998,7 +998,7 @@ const isRes=c=>c.ind==="science"||/A\*STAR|research institute|laborator|^Nationa
 const viaForm=c=>c.type==="G"&&!isRes(c);
 const fieldOf=c=>c.type==="G"?"gov":subField(c.ind);
 /* For you = your interests (and their main categories), plus any subcategory your CV points at strongly. With neither, everything. */
-const forYou=c=>{const I=P().interests,cv=INDK.filter(k=>(AFF[k]||0)>=.5||(IAFF[k]||0)>=.5);if(!I.length&&!cv.length)return true;return I.includes(c.ind)||I.some(i=>subField(i)===subField(c.ind))||cv.includes(c.ind);};
+const forYou=c=>{const I=P().interests,cv=INDK.filter(k=>(AFF[k]||0)>=.5||(IAFF[k]||0)>=.5||AREAS.includes(k));if(!I.length&&!cv.length)return true;return I.includes(c.ind)||I.some(i=>subField(i)===subField(c.ind))||cv.includes(c.ind);};
 const inField=(c,f)=>f==="all"?true:f==="you"?forYou(c):f==="gov"?c.type==="G":f==="other"?fieldOf(c)==="other":FIELD[f].k.includes(c.ind);
 const GK={min:"Ministries & departments",sb:"Statutory boards",home:"Home Team & uniformed services",poly:"Polytechnics & ITE"};
 const gk=c=>/Polytechnic|Institute of Technical Education/.test(c.name)?"poly":c.src==="mn"||/^Ministry|Prime Minister/.test(c.name)?"min":c.src==="ht"?"home":"sb";
@@ -1106,19 +1106,19 @@ async function momenOnce(task,text,end){try{const k=crypto.getRandomValues(new U
     if(s&&s.status==="FAILED")return "";if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;if(out==="UNSUPPORTED"){MUNS[task]=1;return null;}return "";}}
  }catch(e){}return null;}
 
-/* ============ recommender (TensorFlow.js, trained in the browser) ============ */
-let SCORE={},MODEL_STATE="rules";
+/* ============ recommender (on the device: word meaning + keywords, then a small model that learns from picks) ============ */
+let SCORE={};
 const fieldHit=c=>P().interests.some(i=>subField(i)===subField(c.ind));
 /* ---- Whole-CV matching ----
    The CV is read section by section, with weights: projects and experience count most, then achievements, leadership,
    community service and the statement, then subjects and skills; languages and soft skills barely count.
-   AFF[ind]: how strongly the CV points at each subcategory (0..1, from KW hits). FAFF[field]: the best of a main category.
+   AFF[ind]: how strongly the CV points at each subcategory (0..1, from what it means and from KW hits). FAFF[field]: the best of a main category.
    SIM[id]: TF-IDF similarity between the CV and each organisation's about text and note.
-   LIKE[id] / HIDE[id]: similarity to the organisations the student picked or hid, so picks lift look-alikes. */
+   LIKE[id]: similarity to the organisations the student picked or sent to, for the labels (learn() is what moves the ranking). */
 const SECW={projects:[3,2.5],experience:[3,2.5],awards:[2,1.5],leadership:[2,1.5],community:[2,1.5],education:[.5,.5]};
 function profParts(){const p=P(),o=[];for(const k of LISTS)for(const e of p[k]||[]){const w=SECW[k]||[1,1];o.push([(e.title||"").toLowerCase(),w[0]],[(e.detail||"").toLowerCase(),w[1]]);if(k==="education")o.push([(e.subjects||"").toLowerCase(),1.5]);}
   o.push([(p.statement||"").toLowerCase(),2],[(p.objective||"").toLowerCase(),2],[(p.skills||"").toLowerCase(),1.5],[(p.languages||"").toLowerCase(),.3],[(p.soft||"").toLowerCase(),.3]);return o.filter(x=>x[0].trim());}
-let AFF={},FAFF={},SIM={},LIKE={},HIDE={},IAFF={},ISIM={},INT={},CVF={},HAVE={i:false,c:false};
+let AFF={},FAFF={},SIM={},LIKE={},IAFF={},ISIM={},INT={},CVF={},HAVE={i:false,c:false};
 /* ---- Two signals, kept apart so neither swamps the other ----
    INT[id]: how well an organisation fits the student's interests (subcategories they picked, then their main categories, then
    what they said they're into, `keen`, by keywords (IAFF) and by text similarity (ISIM)). CVF[id]: how well it fits what the
@@ -1126,9 +1126,9 @@ let AFF={},FAFF={},SIM={},LIKE={},HIDE={},IAFF={},ISIM={},INT={},CVF={},HAVE={i:
    (0 = only the CV, 1 = only interests, default 0.5). With only one of the two filled in, that one counts in full. */
 const BAL=[[.8,"My interests"],[.5,"Balanced"],[.2,"My CV"]];
 const balW=()=>{const b=S.filt.bal==null?.5:+S.filt.bal;return HAVE.i&&HAVE.c?b:HAVE.i?1:HAVE.c?0:.5;};
-/* 0..1 above the typical level: the median counts as 0 and the top 2% as 1, so a faint match everywhere (most organisations share a word or two with any CV) doesn't add up */
-function scale(raw){const ids=Object.keys(raw),v=ids.map(id=>raw[id]).sort((a,b)=>a-b),N=v.length;if(!N)return raw;const med=v[Math.floor(N/2)],top=Math.max(v[Math.floor(N*.98)],med+1e-6,v[N-1]*.5);
-  ids.forEach(id=>raw[id]=Math.max(0,Math.min(1,(raw[id]-med)/(top-med))));return raw;}
+/* 0..1 above the typical level: the median counts as 0 and the top 2% as .95 or more, so a faint match everywhere (most organisations share a word or two with any CV) doesn't add up; the last .05 keeps the very best in order instead of tied */
+function scale(raw){const ids=Object.keys(raw),v=ids.map(id=>raw[id]).sort((a,b)=>a-b),N=v.length;if(!N)return raw;const med=v[Math.floor(N/2)],mx=v[N-1],top=Math.max(v[Math.floor(N*.98)],med+1e-6,mx*.5);
+  ids.forEach(id=>{const x=raw[id];raw[id]=x<=med?0:x<top?.95*(x-med)/(top-med):.95+(mx>top?.05*(x-top)/(mx-top):.05);});return raw;}
 const STOP=new Set("the and for with that this from are was were has have had our their its into about also more most than other such over who which what when where how all any can will been being they them you your his her she him not but per via each both only own very well new one two three use used using based including include includes across within while make made help helps helping provide provides providing service services solution solutions company companies singapore singaporean pte ltd limited group asia asian global international leading leader world region regional registered year years since founded business businesses customer customers client clients school schools student students secondary junior college class classes team teams member members project projects programme programmes level levels student's participated participate took part role roles various skill skills good great strong able also".split(" "));
 const toks=t=>(t.toLowerCase().match(/[a-z][a-z+#]{2,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w);
 let CIX=null;/* company text index, built once */
@@ -1137,54 +1137,99 @@ function cix(){if(CIX&&CIX.n===COS.length)return CIX;const df=new Map(),docs=COS
   docs.forEach((tf,i)=>{let s2=0;tf.forEach((v,w)=>{const x=(1+Math.log(v))*idf.get(w);s2+=x*x;(post.get(w)||post.set(w,[]).get(w)).push([i,x]);});norm[i]=Math.sqrt(s2)||1;});
   return CIX={n:N,idf,post,norm,docs};}
 function simTo(q){const X=cix(),acc=new Float32Array(X.n);let qn=0;q.forEach((v,w)=>{const id=X.idf.get(w);if(!id)return;const x=v*id;qn+=x*x;for(const [i,y] of X.post.get(w))acc[i]+=x*y;});qn=Math.sqrt(qn)||1;let mx=0;for(let i=0;i<X.n;i++){acc[i]=acc[i]/(qn*X.norm[i]);if(acc[i]>mx)mx=acc[i];}return {acc,mx};}
-function cvMatch(){const parts=profParts();AFF={};FAFF={};
+/* ---- Word meaning ----
+   meaning.js (window.MEANING, built by docs/build-meaning.py) gives every word piece 256 numbers, close together for words that
+   mean similar things, so "ran a mock portfolio of shares" points at investment firms without needing an exact keyword. It loads after the page;
+   until then, or if it can't load, ranking uses keywords alone. Everything runs on the device.
+   mIdx(): C = one unit vector per organisation (its texts), D = the same with the average organisation taken away,
+   ind[k] = the direction of each subcategory: the average of its organisations minus the average of all subcategories. */
+let MV=null,MI=null;const MD=256;
+function mLoad(){const J=window.MEANING;if(!J)return;const b=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u;},s=b(J.s),q=b(J.q),w=J.v.split(" "),v=new Map(),m=new Float32Array(w.length*MD);
+  w.forEach((t,i)=>{v.set(t,i);const k=s[i]/255*J.top/7;for(let j=0;j<MD/2;j++){const x=q[i*MD/2+j];m[i*MD+2*j]=((x&15)-8)*k;m[i*MD+2*j+1]=((x>>4)-8)*k;}});
+  MV={v,m,c:new Map(),o:new Map()};delete window.MEANING;}
+function mIds(w){let r=MV.c.get(w);if(r)return r;r=[];for(let i=0;i<w.length;){let j=w.length,id;for(;j>i;j--){id=MV.v.get((i?"##":"")+w.slice(i,j));if(id!=null)break;}if(id==null)break;r.push(id);i=j;}MV.c.set(w,r);return r;}
+/* School words and plain verbs say nothing about the kind of work: they would pull every student towards education, and
+   "built a website" towards construction */
+const MSTOP=new Set("school schools student students class classes classmate classmates secondary junior college club programme programmes member members participant singapore build built building make made making do did run ran use used work worked help helped lead led start started took i me my we our the a an and of to for in on at with".split(" "));
+/* Singapore school short forms the model doesn't know, or knows as something else (NCC is a builder abroad): spelt out for matching only */
+const MSHORT={ncc:"military army cadets",npcc:"police cadets",ncdcc:"civil defence fire rescue cadets",sjab:"first aid ambulance",cip:"volunteer community",via:"volunteer community",mun:"united nations diplomacy debate",cca:""};
+function mAdd(o,t,w,stop){if(stop)t=t.toLowerCase().replace(/\b(?:ncc|npcc|ncdcc|sjab|cip|via|mun|cca)\b/g,x=>MSHORT[x]);for(const x of t.toLowerCase().match(/[a-z0-9]+/g)||[]){if(stop&&MSTOP.has(x))continue;for(const id of mIds(x)){const b=id*MD;for(let k=0;k<MD;k++)o[k]+=w*MV.m[b+k];}}return o;}
+const mUnit=(a,o=0)=>{let n=0;for(let k=0;k<MD;k++)n+=a[o+k]*a[o+k];n=Math.sqrt(n);if(n)for(let k=0;k<MD;k++)a[o+k]/=n;return n>0;};
+const mDot=(a,o,b)=>{let s=0;for(let k=0;k<MD;k++)s+=a[o+k]*b[k];return s;};
+const mVec=t=>{const v=mAdd(new Float32Array(MD),t,1,1);return mUnit(v)?v:null;};
+/* one organisation's vector, kept by id so adding a company doesn't work the others out again */
+function mOrg(c){let v=MV.o.get(c.id);if(!v){v=mAdd(new Float32Array(MD),c.name+" "+(((window.INFO||{})[c.id]||[])[0]||"")+" "+(c.note||"")+" "+(IND[c.ind]||""),1);mUnit(v);MV.o.set(c.id,v);}return v;}
+function mIdx(){if(!MV||!MV.ok)return null;if(MI&&MI.n===COS.length)return MI;const N=COS.length,C=new Float32Array(N*MD),D=new Float32Array(N*MD),av=new Float32Array(MD),ind={},cnt={},mid=new Float32Array(MD);
+  COS.forEach((c,i)=>{const v=mOrg(c);C.set(v,i*MD);const g=ind[c.ind]||(ind[c.ind]=new Float32Array(MD));cnt[c.ind]=(cnt[c.ind]||0)+1;for(let k=0;k<MD;k++){av[k]+=v[k]/N;g[k]+=v[k];}});
+  for(let i=0;i<N;i++){for(let k=0;k<MD;k++)D[i*MD+k]=C[i*MD+k]-av[k];mUnit(D,i*MD);}
+  const K=Object.keys(ind);K.forEach(k=>{mUnit(ind[k]);for(let j=0;j<MD;j++)mid[j]+=ind[k][j]/K.length;});K.forEach(k=>{for(let j=0;j<MD;j++)ind[k][j]-=mid[j];mUnit(ind[k]);});
+  return MI={n:N,C,D,ind};}
+/* How well a text fits a subcategory, 0..1: closeness of .1 or less is noise, .36 or more is a clear fit (.23, the half-way mark, is what
+   "For you" and the fit labels ask for; the right subcategory of a test CV usually scores .25 to .6) */
+const mFit=x=>Math.max(0,Math.min(1,(x-.1)/.26));
+let ENTV=[],AREAS=[];/* the student's entries with their meaning, and the subcategory each fits best (if it clearly fits one) */
+/* How close one entry is to each subcategory: its meaning, plus .1 for each keyword it has (up to three; short entries like
+   "Choir, tenor" say little to the model but have a telling word) */
+function entFit(t,v){const I=mIdx(),l=t.toLowerCase(),o={};for(const k in I.ind)o[k]=Math.max(0,mDot(v,0,I.ind[k]))+KWP*Math.min(3,kwHits(l,k));return o;}
+const KWP=.1,bestInd=f=>{let b="",bv=.23;for(const k in f)if(f[k]>bv){bv=f[k];b=k;}return b;};
+function entMean(ind){const I=mIdx();if(!I||!I.ind[ind]||(AFF[ind]||0)<.5)return null;let b=null,bv=.3;for(const e of ENTV){const v=e.f[ind]||0;if(v>bv){bv=v;b=e;}}return b;}
+/* → {ind: fit per subcategory 0..1, org: closeness per organisation} for weighted texts. Each entry, and the text as a whole, is
+   compared with its own best subcategory (squared, so near misses fade), and the best of the entries counts for more than the
+   whole: a student with a robot and a choir fits robotics and the arts, not something in between */
+function mMatch(parts,ents){const I=mIdx();if(!I)return null;const q=new Float32Array(MD);for(const [t,w] of parts)mAdd(q,t,w,1);if(!mUnit(q))return null;const ind={},org={},K=Object.keys(I.ind);
+  const raw=v=>{const o={};K.forEach(k=>o[k]=Math.max(0,mDot(v,0,I.ind[k])));return o;},fit=r=>{const o={...r};let b=1e-6;K.forEach(k=>b=Math.max(b,o[k]));K.forEach(k=>o[k]=mFit(b)*Math.pow(o[k]/b,2));return o;},W=fit(raw(q)),E=ents.map(e=>fit(e.f));
+  K.forEach(k=>ind[k]=E.length?MWH*W[k]+(1-MWH)*Math.max(...E.map(e=>e[k])):W[k]);
+  const V=[q,...(ents.length>1?ents.map(e=>e.v):[])],O=V.map(()=>new Float32Array(I.n)),T=V.map((v,j)=>{let b=1e-6;for(let i=0;i<I.n;i++)b=Math.max(b,O[j][i]=mDot(I.C,i*MD,v));return b;});
+  COS.forEach((c,i)=>{const w=O[0][i]/T[0];let m=0;for(let j=1;j<V.length;j++)m=Math.max(m,O[j][i]/T[j]);org[c.id]=V.length>1?.5*w+.5*m:w;});return {ind,org};}
+const MWH=.4;
+function cvMatch(){const parts=profParts(),p=P();AFF={};FAFF={};
   for(const k of INDK){let raw=0;for(const [t,w] of parts)raw+=w*kwHits(t,k);AFF[k]=1-Math.exp(-raw/6);}
-  for(const f of FK)FAFF[f]=Math.max(0,...FIELD[f].k.map(k=>AFF[k]||0));
   const q=new Map();for(const [t,w] of parts)for(const x of toks(t))q.set(x,(q.get(x)||0)+w);
-  SIM={};LIKE={};HIDE={};if(!COS.length)return;
+  SIM={};LIKE={};if(!COS.length)return;
   if(q.size){const {acc,mx}=simTo(q);if(mx>0)COS.forEach((c,i)=>SIM[c.id]=Math.sqrt(acc[i]/mx));}
   const X=cix(),cent=ids=>{const m=new Map();ids.forEach(id=>{const i=COS.findIndex(c=>c.id===id);if(i<0)return;X.docs[i].forEach((v,w)=>m.set(w,(m.get(w)||0)+v/X.docs[i].size));});return m;};
-  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.log.map(l=>l.id)])],hid=[...Object.keys(S.fb).filter(id=>S.fb[id]<0),...(S.soft||[])];
+  const liked=[...new Set([...Object.keys(S.fb).filter(id=>S.fb[id]>0),...S.log.map(l=>l.id)])];
   if(liked.length){const {acc,mx}=simTo(cent(liked));if(mx>0)COS.forEach((c,i)=>LIKE[c.id]=acc[i]/mx);}
-  if(hid.length){const {acc,mx}=simTo(cent(hid));if(mx>0)COS.forEach((c,i)=>HIDE[c.id]=acc[i]/mx);}
-  const p=P(),kt=(p.keen||"").toLowerCase();IAFF={};ISIM={};for(const k of INDK)IAFF[k]=kt.trim()?1-Math.exp(-kwHits(kt,k)/1.5):0;
+  const kt=(p.keen||"").toLowerCase();IAFF={};ISIM={};for(const k of INDK)IAFF[k]=kt.trim()?1-Math.exp(-kwHits(kt,k)/1.5):0;
   const iq=new Map();for(const x of toks(kt))iq.set(x,(iq.get(x)||0)+1);if(iq.size){const {acc,mx}=simTo(iq);if(mx>0)COS.forEach((c,i)=>ISIM[c.id]=Math.sqrt(acc[i]/mx));}
   HAVE={i:!!(p.interests.length||kt.trim()),c:RANKED.some(k=>(p[k]||[]).some(e=>(e.title||"").trim()))||!!(p.statement||"").trim()||!!(p.skills||"").trim()};
-  const ri={},rc={};COS.forEach(c=>{const hit=p.interests.includes(c.ind),fh=fieldHit(c);
-    ri[c.id]=.8*Math.max(hit?1:fh?.45:0,IAFF[c.ind]||0,.4*Math.max(0,...FIELD[subField(c.ind)].k.map(k=>IAFF[k]||0)))+.2*(ISIM[c.id]||0);
-    rc[c.id]=.55*(AFF[c.ind]||0)+.15*(FAFF[subField(c.ind)]||0)+.3*(SIM[c.id]||0);});
+  const kwA={...AFF},kwF=f=>Math.max(0,...FIELD[f].k.map(k=>kwA[k]||0));
+  ENTV=mIdx()?RANKED.flatMap(k=>(p[k]||[]).filter(e=>(e.title||"").trim()).map(e=>({e,k,v:mVec(e.title+" "+(e.detail||""))})).filter(x=>x.v)):[];ENTV.forEach(x=>x.f=entFit(x.e.title+" "+(x.e.detail||""),x.v));
+  AREAS=[...new Set(ENTV.map(x=>bestInd(x.f)).filter(Boolean))];
+  const mc=mIdx()&&parts.length?mMatch(parts,ENTV):null,mi=mIdx()&&kt.trim()?mMatch([[kt,1]],[]):null;
+  if(mc)for(const k of INDK)AFF[k]=Math.max(mc.ind[k]||0,.5*AFF[k]+.5*(mc.ind[k]||0));if(mi)for(const k of INDK)IAFF[k]=Math.max(IAFF[k],mi.ind[k]||0);
+  for(const f of FK)FAFF[f]=Math.max(0,...FIELD[f].k.map(k=>AFF[k]||0));
+  const orgC=mc&&scale(mc.org),orgI=mi&&scale(mi.org),ri={},rc={};COS.forEach(c=>{const hit=p.interests.includes(c.ind),fh=fieldHit(c);
+    ri[c.id]=.8*Math.max(hit?1:fh?.45:0,IAFF[c.ind]||0,.4*Math.max(0,...FIELD[subField(c.ind)].k.map(k=>IAFF[k]||0)))+.2*(orgI?orgI[c.id]:ISIM[c.id]||0);
+    const kw=.55*(kwA[c.ind]||0)+.15*kwF(subField(c.ind))+.3*(SIM[c.id]||0);rc[c.id]=mc?MSH*(.6*(mc.ind[c.ind]||0)+.4*orgC[c.id])+(1-MSH)*kw:kw;});
   INT=scale(ri);CVF=scale(rc);}
-/* Rule-based prior: stated interests first, then what the whole CV points at, then text similarity and look-alikes of picks */
-function prior(c){const w=balW();let s=.05+.78*(w*(INT[c.id]||0)+(1-w)*(CVF[c.id]||0))+.15*(LIKE[c.id]||0)-.12*(HIDE[c.id]||0);return Math.max(.01,Math.min(.97,s));}
-/* Features: main category, subcategory and kind (one-hot), interest in this subcategory / main category, CV strength for the subcategory and main category, text similarity, look-alike of picks / of hidden */
-function feats(c){const F=FK.length,I=INDK.length,T=TYPEK.length,v=new Array(F+I+T+9).fill(0);const f=FK.indexOf(subField(c.ind));if(f>=0)v[f]=1;v[F+INDK.indexOf(c.ind)]=1;v[F+I+TYPEK.indexOf(c.type)]=1;
-  const b=F+I+T;v[b]=P().interests.includes(c.ind)?1:0;v[b+1]=fieldHit(c)?1:0;v[b+2]=AFF[c.ind]||0;v[b+3]=FAFF[subField(c.ind)]||0;v[b+4]=SIM[c.id]||0;v[b+5]=LIKE[c.id]||0;v[b+6]=HIDE[c.id]||0;v[b+7]=INT[c.id]||0;v[b+8]=CVF[c.id]||0;return v;}
+const MSH=.8;/* share of the CV match that comes from meaning; the rest is keywords (chosen with docs/ranking-test.js) */
+/* The starting score, from the profile alone: interests and CV mixed by the balance */
+function prior(c){const w=balW();return Math.max(.01,Math.min(.97,.05+.9*(w*(INT[c.id]||0)+(1-w)*(CVF[c.id]||0))));}
+/* ---- Learning from picks ----
+   Kernel logistic regression that starts from prior() and learns only a correction, from what the student ticked, sent (yes),
+   hid (no) or turned down as a suggestion (half a no). Two organisations count as alike by subcategory, main category, kind and
+   what their texts say. With nothing picked the correction is zero; a handful of picks can't overturn the profile by accident,
+   because the correction is held small (LAM). No randomness: the same profile and picks always give the same order. */
+const LAM=.15;let LEARN=0;/* how many organisations the ranking has learned from */
+function learn(){const y=new Map();(S.soft||[]).forEach(id=>y.set(id,[0,.5]));Object.keys(S.fb).forEach(id=>y.set(id,[S.fb[id]>0?1:0,1]));S.log.forEach(l=>y.set(l.id,[1,1]));
+  const E=[];COS.forEach((c,i)=>{const t=y.get(c.id);if(t)E.push({c,i,y:t[0],w:t[1]});});const n=LEARN=E.length;if(!n)return null;
+  const X=cix(),I=mIdx(),kx=I?3:4,ke=I?3:0,ki=I?.7:1,kf=I?.3:.5,kt=.5,lo=c=>{const q=prior(c);return Math.log(q/(1-q));},sf=c=>subField(c.ind);
+  const G=E.map(()=>new Float64Array(n));for(let a=0;a<n;a++)for(let b=0;b<=a;b++){const A=E[a],B=E[b];G[a][b]=G[b][a]=ki*(A.c.ind===B.c.ind)+kf*(sf(A.c)===sf(B.c))+kt*(A.c.type===B.c.type)+kx*(a===b?1:docDot(X,A.i,B.i))+(ke?ke*mDot(I.D,A.i*MD,I.D.subarray(B.i*MD,B.i*MD+MD)):0);}
+  const o=E.map(e=>lo(e.c)),al=new Float64Array(n);for(let it=0;it<100;it++){let mv=0;for(let a=0;a<n;a++){let f=o[a];const g=G[a];for(let b=0;b<n;b++)f+=g[b]*al[b];const e=E[a],d=(e.w*(1/(1+Math.exp(-f))-e.y)+LAM*al[a])/(e.w*g[a]/4+LAM);al[a]-=d;mv=Math.max(mv,Math.abs(d));}if(mv<1e-4)break;}
+  /* the similarities are sums, so all the picks fold into one set of weights and scoring every organisation is a single pass */
+  const wi={},wf={},wt={},wx=new Map(),we=new Float32Array(MD),acc=new Float64Array(X.n);
+  E.forEach((e,a)=>{const v=al[a];wi[e.c.ind]=(wi[e.c.ind]||0)+v;wf[sf(e.c)]=(wf[sf(e.c)]||0)+v;wt[e.c.type]=(wt[e.c.type]||0)+v;X.docs[e.i].forEach((tf,w)=>wx.set(w,(wx.get(w)||0)+v*(1+Math.log(tf))*X.idf.get(w)/X.norm[e.i]));if(ke)for(let k=0;k<MD;k++)we[k]+=v*I.D[e.i*MD+k];});
+  wx.forEach((v,w)=>{for(const [i,x] of X.post.get(w))acc[i]+=v*x/X.norm[i];});
+  return (c,i)=>1/(1+Math.exp(-(lo(c)+ki*(wi[c.ind]||0)+kf*(wf[sf(c)]||0)+kt*(wt[c.type]||0)+kx*acc[i]+(ke?ke*mDot(I.D,i*MD,we):0))));}
 let SGEN=0;/* bumped whenever SCORE changes, so listed() can reuse its last result */
-function rulesScore(){cvMatch();SCORE={};COS.forEach(c=>SCORE[c.id]=prior(c));SGEN++;}
-let trainT=null,training=false,trainAgain=false;
-function retrain(){rulesScore();clearTimeout(trainT);trainT=setTimeout(trainModel,250);}
-/* Typing in the profile only marks the ranking stale; it's rebuilt when you leave the page, so training never runs between keystrokes */
+function retrain(){cvMatch();const f=learn();SCORE={};COS.forEach((c,i)=>SCORE[c.id]=f?f(c,i):prior(c));SGEN++;}
+/* Typing in the profile only marks the ranking stale; it's rebuilt when you leave the page, so it never runs between keystrokes */
 let scoreDirty=false;
-async function trainModel(){
-  if(!window.tf)return;if(training){trainAgain=true;return;}if(route()==="profile"){scoreDirty=true;return;}training=true;trainAgain=false;
-  try{
-    const X=[],Y=[];
-    COS.forEach(c=>{const f=feats(c);X.push(f);Y.push([prior(c)]);const fb=S.fb[c.id];if(fb){for(let i=0;i<8;i++){X.push(f);Y.push([fb>0?1:0]);}}});
-    S.log.forEach(l=>{const c=co(l.id);if(c){const f=feats(c);for(let i=0;i<8;i++){X.push(f);Y.push([1]);}}});
-    const m=tf.sequential();/* fixed seeds and no shuffling: the same profile and picks always give the same order */
-    m.add(tf.layers.dense({units:16,activation:"relu",inputShape:[X[0].length],kernelInitializer:tf.initializers.glorotUniform({seed:7})}));m.add(tf.layers.dense({units:1,activation:"sigmoid",kernelInitializer:tf.initializers.glorotUniform({seed:11})}));
-    m.compile({optimizer:tf.train.adam(.02),loss:"binaryCrossentropy"});
-    const xs=tf.tensor2d(X),ys=tf.tensor2d(Y);
-    await m.fit(xs,ys,{epochs:28,batchSize:64,shuffle:false,verbose:0,yieldEvery:40});
-    const all=tf.tensor2d(COS.map(c=>feats(c)));const out=await m.predict(all).data();
-    COS.forEach((c,i)=>SCORE[c.id]=.7*out[i]+.3*prior(c));SGEN++;/* keep some of the prior so CV text similarity still orders organisations inside a subcategory */
-    xs.dispose();ys.dispose();all.dispose();m.dispose();MODEL_STATE="tf";
-    if(!trainAgain){CF.rr=0;if(route()==="companies"&&!document.activeElement.matches("input,textarea,select"))render();}
-  }catch(e){MODEL_STATE="rules";if(CF.rr){CF.rr=0;rulesScore();if(route()==="companies")render();}}
-  training=false;if(trainAgain){trainAgain=false;trainModel();}
-}
-(function loadTF(){const s=document.createElement("script");s.integrity="sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre";s.crossOrigin="anonymous";s.src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";s.async=true;s.onload=()=>trainModel();document.head.appendChild(s);})();
-rulesScore();
+(function loadMeaning(){const go=()=>{const s=document.createElement("script");s.src="meaning.js";s.async=true;s.onload=async()=>{try{mLoad();if(!MV)return;for(let i=0;i<COS.length;i++){mOrg(COS[i]);if(i%80===79)await new Promise(r=>setTimeout(r,0));}/* in slices, so a slow phone never freezes */MV.ok=1;}catch(e){MV=null;return;}
+  if(route()==="profile"){scoreDirty=true;return;}retrain();if(["companies","mix"].includes(route())&&!document.activeElement.matches("input,textarea,select"))render();};document.head.appendChild(s);};
+  if(document.readyState==="complete")setTimeout(go,0);else window.addEventListener("load",()=>setTimeout(go,0));})();
+retrain();
 
 /* ============ tailoring ============ */
 function archOf(c){if(isRes(c))return "research";if(c.type==="G")return "gov";if(c.type==="N")return "nonprofit";if(c.type==="S"||c.type==="M")return "startup";return "large";}
@@ -1751,7 +1796,7 @@ const fuSubj=l=>{const s=l.subj||(S.apps[l.id]||{}).subject||"Internship enquiry
 
 /* ============ pdf ============ */
 /* Subresource Integrity for the pinned CDN libraries: a changed file is refused instead of run. Update the hash with the version. */
-const SRI={"https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js":"sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js":"sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js":"sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js":"sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz"};
+const SRI={"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js":"sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js":"sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js":"sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz"};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");if(SRI[src]){s.integrity=SRI[src];s.crossOrigin="anonymous";}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 const jsPdfLib=async()=>{if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");return window.jspdf.jsPDF;};
 /* Save a file on the student's device: Claude's downloads inside Claude, a normal browser download elsewhere */
@@ -3074,16 +3119,33 @@ function listed(){const f=S.filt,k=JSON.stringify(f)+"|"+SGEN+"|"+Object.keys(S.
    kept at the bottom of the list so a student who scrolls or searches can still find them */
 const noCt=c=>!viaForm(c)&&!isRes(c)&&!fnd(c)&&!nmd(c).length;
 function listedRaw(){const f=S.filt,q=f.q.trim().toLowerCase(),p=P();
-  const L=balMix(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a)));return [...L.filter(c=>!noCt(c)),...L.filter(noCt)];}
+  const L=balMix(spread(COS.filter(c=>S.fb[c.id]!==-1&&!S.log.some(l=>l.id===c.id)&&inField(c,f.field||"you")&&inSub(c)&&(!f.type||c.type===f.type)&&(!q||(c.name+" "+c.note+" "+IND[c.ind]).toLowerCase().includes(q))).sort((a,b)=>(SCORE[b.id]||0)-(SCORE[a.id]||0)||tieB(b)-tieB(a))));return [...L.filter(c=>!noCt(c)),...L.filter(noCt)];}
+/* So one subcategory doesn't fill the whole first page:
+   1. each further organisation from the same subcategory (or kind of agency) gives up a little of its score, less and less
+      (.02 after 4, .04 after 12, .06 after 28), so close calls take turns;
+   2. every area the student picked, and the area each of their entries fits best (AREAS), keeps a small share of the list
+      (one in GUAR, fewer when there are many areas), or the ranking could never learn whether they like it. An area loses its
+      share when its best organisation scores more than .5 below the top, which is what hiding a few of them does.
+   EFF[id] is the score after step 1. */
+const SPR=.02,GUAR=8;let EFF={};
+function spread(L){const n={};EFF={};L.forEach(c=>{const k=areaKey(c),i=n[k]=(n[k]||0)+1;EFF[c.id]=(SCORE[c.id]||0)-SPR*Math.log2(1+(i-1)/4);});if(S.filt.sub)return L;
+  L.sort((a,b)=>EFF[b.id]-EFF[a.id]);const A=[...new Set([...P().interests,...AREAS])].map(k=>({q:L.filter(c=>c.ind===k),i:0,k,n:0})).filter(a=>a.q.length);if(A.length<2)return L;
+  const by=Object.fromEntries(A.map(a=>[a.k,a])),step=Math.max(GUAR,1.5*A.length),used=new Set(),out=[];let i=0;
+  while(out.length<L.length){while(i<L.length&&used.has(L[i].id))i++;let c=L[i],lack=0;
+    if(out.length<120)for(const a of A){while(a.i<a.q.length&&used.has(a.q[a.i].id))a.i++;const x=a.q[a.i],d=(out.length+1)/step-a.n;if(x&&d>=1&&d>lack&&EFF[L[i].id]-EFF[x.id]<=.5){lack=d;c=x;}}
+    out.push(c);used.add(c.id);if(by[c.ind])by[c.ind].n++;}
+  return out;}
 /* The balance as a share of the list: each organisation is there mainly for the student's interests or mainly for their CV
-   (whichever signal is stronger); going down the ranking, take from whichever group is below its share (balW()), best first */
+   (whichever signal is stronger); going down the ranking, take from whichever group is below its share (balW()), best first. Once the student has picked, sent or
+   hidden something, the share only decides between organisations that score about the same (within .15), so what they taught wins */
 function balMix(L){if(!(HAVE.i&&HAVE.c))return L;const w=balW(),A=[],B=[];L.forEach(c=>((INT[c.id]||0)>(CVF[c.id]||0)?A:B).push(c));if(!A.length||!B.length)return L;
-  const out=[];let a=0,b=0;while(a<A.length||b<B.length){if(b>=B.length||(a<A.length&&a<=w*(out.length+1)-.5&&(a+b===0?w>=.5:a/(a+b)<w)))out.push(A[a++]);else out.push(B[b++]);}return out;}
+  const out=[];let a=0,b=0;while(a<A.length||b<B.length){const d=LEARN&&a<A.length&&b<B.length?EFF[A[a].id]-EFF[B[b].id]:0;if(Math.abs(d)>.15)out.push(d>0?A[a++]:B[b++]);else if(b>=B.length||(a<A.length&&a<=w*(out.length+1)-.5&&(a+b===0?w>=.5:a/(a+b)<w)))out.push(A[a++]);else out.push(B[b++]);}return out;}
 /* Equal scores: SMEs and startups first, then a shuffle that is stable for this student, so lists don't run A to Z */
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)/4294967296;};
 function tieB(c){return (c.type==="M"||c.type==="S"?1:0)+hsh(c.id+"|"+(P().name||""));}
 function whyLine(c){const p=P(),txt=profileText(),hits=kwList(txt,c.ind).slice(0,3),bestE=["projects","experience","awards","leadership","community"].flatMap(k=>(p[k]||[]).filter(e=>(e.title||"").trim()).map(e=>({e,k,h:2*kwHits(e.title.toLowerCase(),c.ind)+kwHits((e.detail||"").toLowerCase(),c.ind)}))).sort((a,b)=>b.h-a.h)[0];
-  const ent=bestE&&bestE.h>=2?` Your ${({projects:"project",experience:"experience",awards:"programme",leadership:"role",community:"community work"})[bestE.k]} “${bestE.e.title.trim()}” fits it.`:hits.length?` Your profile mentions ${hits.join(", ")}.`:"";
+  const mE=bestE&&bestE.h>=2?bestE:entMean(c.ind)||null;
+  const ent=mE?` Your ${({projects:"project",experience:"experience",awards:"programme",leadership:"role",community:"community work"})[mE.k]} “${mE.e.title.trim()}” fits it.`:hits.length?` Your profile mentions ${hits.join(", ")}.`:"";
   if(p.interests.includes(c.ind))return "Matches your interest in "+indL(c.ind)+"."+ent;if((IAFF[c.ind]||0)>=.5)return "Fits what you said you're into ("+P().keen.trim().split(/\s+/).slice(0,6).join(" ")+")."+ent;if(fieldHit(c))return "In "+FIELD[subField(c.ind)].l.toLowerCase()+", close to your interests."+ent;if((AFF[c.ind]||0)>=.5)return "Your CV points to "+indL(c.ind)+"."+ent;if(ent)return ent.trim();if((LIKE[c.id]||0)>.6)return "Similar to organisations you picked.";return "";}
 /* Top n, spread out. Two levels: main categories (and government), then subcategories (or kinds of agency) inside each.
    Each area's weight follows the Rank by balance: balW() × how much the student's interests point at it (INT of its best three)
@@ -3232,7 +3294,7 @@ const row=c=>{const on=S.list.includes(c.id),ft=fitOf(c);return `<div class="cf-
 const gm=show.length&&nSh===show.length&&L.length>show.length?`<div class="cf-gm">${allL?`All ${L.length} that match are selected. <button class="link" data-act="cfUndo">Undo</button>`:`All ${show.length} shown are selected.${L.filter(x=>!S.list.includes(x.id)).length<=selRoom()?` <button class="link" data-act="cfPick" data-k="all">Select all ${L.length} that match these filters</button>`:` You can select ${selRoom()} more (${TOTAL_CAP} sends in total).`}`}</div>`:"";
 const vw=CF_V.includes(f.view)?f.view:"list";
 return `<div class="cf v-${vw}${cur&&vw!=="pick"?" has":""}"><div class="cf-top"><div><h1>${numw(L.length)} ${L.length===1?"place":"places"} to write to.</h1>
-<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} ${CF.rr?"Re-ranking…":HAVE.i&&HAVE.c?(balW()>.6?"Ranked mostly by your interests, with your CV as a tiebreak.":balW()<.4?"Ranked mostly by what your CV shows, with your interests as a tiebreak.":"Ranked by your interests and your CV equally."):HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""} Every one comes from a public list you can open. We don't invent companies.</p></div>
+<p class="sub">${fld==="you"?(p.interests.length?"Picked for you: "+p.interests.map(i=>indL(i)).join(", ")+".":`Pick a field, or <a href="#profile">tell us your interests</a>.`):FIELD[fld].l+"."} ${HAVE.i&&HAVE.c?(balW()>.6?"Ranked mostly by your interests, with your CV as a tiebreak.":balW()<.4?"Ranked mostly by what your CV shows, with your interests as a tiebreak.":"Ranked by your interests and your CV equally."):HAVE.i?`Ranked by your interests. <a href="#profile">Add projects or experience</a> and your CV counts too.`:HAVE.c?`Ranked by your CV. <a href="#profile">Pick your interests</a> and they count too.`:""} Every one comes from a public list you can open. We don't invent companies.</p></div>
 <div class="cf-vs" role="tablist" aria-label="How to show them">${CF_V.map((k,i)=>`<button role="tab" aria-selected="${vw===k}" class="${vw===k?"on":""}" data-act="cfView" data-k="${k}"><span aria-hidden="true">${CF_VI[i]}</span> ${CF_VL[i]}</button>`).join("")}</div></div>
 <div class="ftabs cf-tabs">${tabs}</div>
 <div class="cf-bar"><input class="in cf-q" placeholder="Search by name or what they do" value="${esc(f.q)}" id="q" aria-label="Search"><button class="btn ghost small cf-fb" data-act="cfFlt">Filters${nF?" · "+nF:""}</button>
@@ -4084,7 +4146,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
   else if(t.id==="subSel"){S.filt.sub=t.value;S.filt.n=12;save();render();}
   else if(t.id==="mxN"){MX.n=+t.value;render();}
   else if(t.dataset.mtpl){if(t.value==="+own"){MLUI.own={k:"",n:"",subject:"",body:"",paste:"",from:"",step:"paste"};MLUI.pick=1;MLUI.ownFor=t.dataset.mtpl;render();window.scrollTo(0,0);return;}const A=app(t.dataset.mtpl);A.tpl=t.value;if(!A.edited)A.mailOk=false;save();render();}
-  else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;render();trainModel();}else{retrain();render();}}
+  else if(t.id==="balSel"){S.filt.bal=+t.value;S.filt.n=12;save();retrain();render();}
   else if(t.dataset.stat!=null){const l=S.log[+t.dataset.stat];if(l.status==="Waiting"&&t.value!=="Waiting")l.rAt=new Date().toISOString();if(t.value==="Waiting")delete l.rAt;l.status=t.value;delete l.auto;save();render();}
   else if(t.dataset.ent||t.id==="body"||t.dataset.redraft||t.dataset.rerender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();},0);
 });
@@ -4137,7 +4199,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]
     case "dpLen":{const e=dpD(DP.a);e.setDate(e.getDate()+ +d.n-1);DP.b=dpISO(e);break;}
     case "dpClear":DP.a=DP.b="";P().dates="";P().dr=null;break;
     case "dpDone":if(DP.a){const b=DP.b||DP.a;P().dr={a:DP.a,b};P().dates=dpFmt(DP.a,b);}DP.open=0;break;
-    case "bal":S.filt.bal=+d.v;S.filt.n=12;if(window.tf&&MODEL_STATE!=="rules"){clearTimeout(trainT);CF.rr=1;trainModel();}else retrain();break;
+    case "bal":S.filt.bal=+d.v;S.filt.n=12;retrain();break;
     case "int":{const i=P().interests,x=i.indexOf(d.k);x<0?i.push(d.k):i.splice(x,1);retrain();break;}
     case "addEnt":P()[d.k].push({id:uid(),title:"",detail:""});break;
     case "obGo":talkStop();S.ob.path=d.p;S.ob.paste=!!d.paste;S.open="";if(d.p==="steps"){S.ob.step=S.ob.done?1:(S.ob.step||1);obEnter(S.ob.step);}if(d.p==="talk"){S.ob.ti=0;S.ob.only="";}save();render();window.scrollTo(0,0);if(d.paste){const x=$("#paste");if(x)x.focus();}return;

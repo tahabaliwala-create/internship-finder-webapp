@@ -18,7 +18,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 - **About 3,255 Singapore organisations**, each from a public list the app links to: government agencies, universities, hospitals, startups, SMEs, fintechs, AI and cybersecurity firms, games studios, law firms, charities, research institutes, SGX-listed companies and more, with a focus on SMEs and startups. Every one is based in Singapore or has a major operation here, and has its official website and a short write-up from public sources.
 - **Contact addresses from public pages:** about 2,900 organisations have a published HR, careers or general inbox, each found on a public page that the app names. Government agencies link to their own application forms. For research institutes, the app tells you to write to a scientist whose work you've read. Addresses are never guessed.
 - **Browse by field:** For you, eight main fields (Tech, Engineering, Health, care & science, Finance, Law, Business & services, Arts, design & sport, Education & society), Government and All, split into 55 subcategories. Search by name, filter by kind of organisation, and view as a list, grid, by area or one at a time ("Quick pick", swipe on a phone).
-- **Ranking that learns, on your device:** organisations are ranked from your interests and your whole CV (projects and experience count most), and the ones you pick or hide move look-alikes up or down. A small TensorFlow.js model is trained in your browser; if it can't load, simple rules are used. "Rank by" lets you lean towards your interests or your CV.
+- **Ranking that learns, on your device:** organisations are ranked from your interests and your whole CV (projects and experience count most), and the ones you pick or hide move look-alikes up or down. A small language model in your browser matches what your entries mean, not only keywords, and a small model learns from your picks. If the language model can't load, keywords are used. "Rank by" lets you lean towards your interests or your CV.
 - **Select many at once:** tick organisations, or pick the top 10, 25, 50 or 100 in one click (mostly SMEs and startups, spread across your areas). The menu shows how many CVs and days of sending each choice means. "Your selection" lets you check the mix by area, kind of organisation or CV type, and get more like the ones you kept.
 
 ### CVs
@@ -62,7 +62,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. You can also just open `index.html` in a browser.
 
-An internet connection is needed for the fonts, the TensorFlow.js recommender, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs. Gmail sending and Google Drive saving need a Google OAuth client ID ([docs/gmail-setup.md](docs/gmail-setup.md)).
+An internet connection is needed for the fonts, the CV import readers (pdf.js, Mammoth) and the PDF library, which are all loaded from CDNs. Gmail sending and Google Drive saving need a Google OAuth client ID ([docs/gmail-setup.md](docs/gmail-setup.md)).
 
 ### Live site and custom domain
 
@@ -85,6 +85,7 @@ The app has six steps, each with its own page (`#profile`, `#companies`, `#cv`, 
 | --- | --- |
 | `index.html` | The whole app: layout, styles and logic in one file |
 | `companies.js`, `companies2.js`, `companies3.js` | The organisations and the public sources they come from |
+| `meaning.js` | Small word-meaning model for the ranking, runs in the browser (from Minish Lab's potion-base-8M, MIT licence) |
 | `companies_info.js` | Each organisation's about text, official website and published contact address, built from public sources |
 | `contacts_named.js` | Named contacts for organisations that publish no inbox (optional) |
 | `schools.js` | Singapore schools from MOE's dataset, used to correct school names heard by speech recognition (optional) |
