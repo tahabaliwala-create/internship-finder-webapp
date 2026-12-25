@@ -1102,7 +1102,7 @@ async function momenTask(task,text,quiet){if(!momen)return null;delete MUNS[task
 /* The answer; "" when the request failed and is worth another try; null when it isn't (not set up, no connection, no result in time) */
 async function momenOnce(task,text,end){try{const k=crypto.getRandomValues(new Uint8Array(32)),key=[...k].map(b=>b.toString(16).padStart(2,"0")).join("");
   const id=(await mGql(`mutation($task:String,$text:String,$key:String){${MOMEN.af}(task:$task,text:$text,key:$key)}`,{task,text,key}))[MOMEN.af];
-  for(let t=0,miss=0;t<70;t++){if(end&&Date.now()>end)return "";await new Promise(r=>setTimeout(r,t?1500:2500));let s;try{s=(await mGql(`query($id:bigint!){${MOMEN.af}_result(taskId:$id){status output}}`,{id}))[MOMEN.af+"_result"];miss=0;}catch(e){if(++miss>3)return null;continue;}/* a dropped connection while waiting: the answer is still coming */
+  for(let t=0,miss=0;t<70;t++){if(end&&Date.now()>end)return "";await new Promise(r=>setTimeout(r,t?1500:2500));let s;try{s=(await mGql(`query($id:bigint!){${MOMEN.af}_result(taskId:$id){status output}}`,{id}))[MOMEN.af+"_result"];miss=0;}catch(e){if(++miss>3)return "";continue;}/* a dropped connection while waiting: the answer is still coming */
     if(s&&s.status==="FAILED")return "";if(s&&s.status==="COMPLETED"){const out=s.output?(await mOpen(k,s.output)).trim():"";if(out&&out!=="UNSUPPORTED")return out;if(out==="UNSUPPORTED"){MUNS[task]=1;return null;}return "";}}
  }catch(e){}return null;}
 
@@ -1275,6 +1275,10 @@ Leave out entries that are already strong. Also return "statement": {"tip": ""} 
 Plain words, British spelling, no clichés, no dashes. Return only JSON: {"<id>": {"tip": "", "title": "", "detail": ""}, "statement": {"tip": ""}}.`;
 /* AI wording keeps one thing per line, so each stays a bullet; an answer run into one paragraph is split again when the original had lines */
 const lines1=(v,from)=>{if(Array.isArray(v))v=v.join("\n");if(typeof v!=="string")return "";let L=v.split("\n").map(x=>x.replace(BUL,"").trim().replace(/\s+/g," ")).filter(Boolean);if(L.length===1&&/\n/.test(from||""))L=sentSplit(L[0]);return L.join("\n");};
+/* AI wording that changes whose work it was: a team's result without the team, a role the title never had, or "built" outside Projects */
+const ROLEW=/\b(?:crew|assistant|intern|volunteer|member|player|captain|leader|lead|head|helper|founder|organiser|manager|trainee|tutor|president|secretary)\b/gi,MADEW=/\b(?:built|created|designed|developed|made|organi[sz]ed|set up)\b/gi;
+const lostTeam=(v,from)=>/\b(?:we|our|my team|team and i)\b/i.test(from)&&!/\b(?:we|our|team|group|together)\b/i.test(v);
+const newWord=(re,v,from)=>(v.match(re)||[]).some(w=>!from.toLowerCase().includes(w.toLowerCase()));
 async function aiCoach(){const p=P(),ents=["experience","projects","awards","leadership","community"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({id:e.id,section:SECL[sec],title:e.title,detail:e.detail})));
   if(!ents.length)return {msg:"Add a few entries first, then I can check them."};
   const j=pJSON(await aiRun("coach_cv",COACH_PROMPT,{entries:ents,statement:p.statement||""}));if(!j||typeof j!=="object")return {fail:true};
@@ -1282,7 +1286,7 @@ async function aiCoach(){const p=P(),ents=["experience","projects","awards","lea
     let tip=cl(x.tip),ti=cl(x.title),de=lines1(x.detail,e.detail);
     if(tip&&((tip.match(/\d+/g)||[]).some(d=>!src.includes(d))||slopNew(tip,src)))tip="";
     const okW=v=>v&&!newFacts(v.replace(/\.?\n/g,". "),src).length&&!slopNew(v,src)&&!/[—–!]|\s-\s/.test(v)&&v.split(" ").length<=src.split(" ").length*1.5+8;
-    if(!okW(ti)||ti===e.title)ti="";if(!okW(de)||de===e.detail)de="";
+    if(!okW(ti)||ti===e.title||newWord(ROLEW,ti,e.title))ti="";if(!okW(de)||de===e.detail||lostTeam(de,e.detail)||e.section!==SECL.projects&&newWord(MADEW,de,src))de="";
     if(tip||ti||de){S.coach[e.id]={from:e.title+"\u0001"+e.detail,tip,title:ti,detail:de};n++;}}
   save();const st=j.statement&&typeof j.statement.tip==="string"?j.statement.tip.trim():"";
   return {n,st:st&&!(st.match(/\d+/g)||[]).some(d=>!(p.statement||"").includes(d))?st:""};}
@@ -1293,7 +1297,7 @@ async function aiPolish(c){const K=cvSt(c),k=cvKey(c),p=P();if(PEND["pol"+k])ret
   const j=pJSON(await aiRun("polish_cv",POLISH_PROMPT,{kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),entries:ents}));delete PEND["pol"+k];
   if(!j||typeof j!=="object")return NO_TASK.polish_cv?"This needs the polish_cv task to be set up in Momen first.":"AI couldn't suggest anything right now. Try again later.";
   const out=[];for(const e of ents){const to=lines1(j[e.id],e.detail);if(!to||to===e.detail)continue;
-    if(newFacts(to.replace(/\.?\n/g,". "),e.title+" "+e.detail).length||slopNew(to,e.detail)||/[—–]|\s-\s|!/.test(to)||to.split(" ").length>e.detail.split(" ").length*1.5+8)continue;out.push({id:e.id,title:e.title,from:e.detail,to});}
+    if(lostTeam(to,e.detail)||e.section!==SECL.projects&&newWord(MADEW,to,e.title+" "+e.detail)||newFacts(to.replace(/\.?\n/g,". "),e.title+" "+e.detail).length||slopNew(to,e.detail)||/[—–]|\s-\s|!/.test(to)||to.split(" ").length>e.detail.split(" ").length*1.5+8)continue;out.push({id:e.id,title:e.title,from:e.detail,to});}
   K.sugg=out;save();return out.length?"":"Your lines already read well for this kind of organisation. Nothing to change.";}
 async function aiStmt(c){const K=cvSt(c),k=cvKey(c),p=P(),st=(p.statement||"").trim();if(!st||PEND["st"+k]||K.stmt&&K.stmt.from===st)return;PEND["st"+k]=1;
   const inp={kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),statement:st,interests:(p.keen||"")+" "+p.interests.map(i=>IND[i]).join(", ")};
@@ -2285,10 +2289,15 @@ function parseCV(txt){
    that put everything in one section is re-sorted, and lines it left out are added back by the rules. */
 const cvTok=t=>[...new Set((String(t||"").toLowerCase().match(/[a-z0-9+#]{3,}|\d+/g)||[]).filter(w=>!/^(?:the|and|for|with|from|that|this)$/.test(w)))],
   cvCov=(t,W)=>{const a=cvTok(t);return a.length?a.filter(w=>W.has(w)).length/a.length:1;},entT=e=>[e.title,e.detail,e.subjects,e.grades].filter(Boolean).join(" ");
+/* "Spent two weeks at a law firm" / "Filing documents": a piece the AI cut off goes back to its sentence, with the CV's own joining words */
+function joinIng(d,src){const nz=x=>x.toLowerCase().replace(/\s+/g," "),T=nz(src),out=[];for(const l of String(d||"").split("\n")){const p=out[out.length-1],a=p&&nz(p).replace(/[.;,]$/,""),b=nz(l).replace(/[.;,]$/,"");
+    if(p&&/^[a-z]{3,}ing\b/.test(b)){const tail=a.slice(-40),i=T.indexOf(b),m=i>0&&T.slice(Math.max(0,i-160),i).match(/(,\s*(?:and )?|\s+and\s+|\s+)$/),bf=m?T.slice(0,i-m[0].length):"";const lc=bf.lastIndexOf(tail),gap=lc<0?null:bf.slice(lc+tail.length);
+      if(m&&gap!==null&&gap.length<60&&!/[.!?\n]/.test(gap)){out[out.length-1]=p.replace(/[.;,]$/,"")+m[0].replace(/\s+/g," ")+l.charAt(0).toLowerCase()+l.slice(1);continue;}}
+    out.push(l);}return out.join("\n");}
 function fixSorted(j0,txt){if(!j0||typeof j0!=="object")return null;const src=cvPrep(txt),R=parseCV(txt),j=checkSorted(j0,src);if(!j)return null;
   /* a line break the AI flattened ("…sessions - Got the club a grant") comes back where the CV starts a new line */
   const LS=new Set(src.split("\n").map(l=>l.replace(/^#+\s*/,"").replace(BUL,"").trim().toLowerCase().slice(0,14)).filter(x=>x.length>5)),brk=d=>String(d||"").split(/(\s+[-–•*]\s+|\s*—\s*|(?<=[.!?;])\s+)/).reduce((a,x,i,A)=>i%2?a:i&&LS.has(x.toLowerCase().slice(0,14))?a+"\n"+x:a+(i?A[i-1].replace(/\s*—\s*/,". "):"")+x,"");
-  RANKED.forEach(k=>j[k].forEach(e=>{e.detail=brk(e.detail).replace(/;(?=\n|$)/g,"");}));
+  RANKED.forEach(k=>j[k].forEach(e=>{e.detail=joinIng(brk(e.detail).replace(/;(?=\n|$)/g,""),src);}));
   ["statement","objective"].forEach(k=>{const v=typeof j0[k]==="string"?j0[k].trim():"";if(v&&!newFacts(v,src).length)j[k]=v;});
   if(j.level&&!/sec|jc|year|poly|\bib\b|\bite\b|pre-?u|j[12]\b/i.test(j.level))delete j.level;["name","email","phone","level","school"].forEach(k=>{if(!j[k]&&R[k])j[k]=R[k];});
   const HOB=/^(?:hobb(?:y|ies)|interests?)\b/i,RE=LISTS.flatMap(k=>R[k].filter(e=>!HOB.test(e.title)).map(e=>({k,e}))),hob=LISTS.flatMap(k=>R[k].filter(e=>HOB.test(e.title)).map(entT));RANKED.forEach(k=>{j[k]=j[k].filter(e=>!HOB.test(e.title)||!hob.push(entT(e)));});
@@ -2435,7 +2444,7 @@ Put hobbies, and any line that fits nowhere, in "other". Never put contact detai
 Return only this JSON, with no code fences and no other text: {"name":"","school":"current school","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"tools and hard skills, comma separated","languages":"spoken languages, comma separated","soft":"soft skills, comma separated","education":[{"school":"","qualification":"","dates":"","subjects":"","grades":""}],"experience":[{"role":"","org":"","dates":"","points":[""]}],"leadership":[{"role":"","org":"","dates":"","points":[""]}],"community":[{"role":"","org":"","dates":"","points":[""]}],"awards":[{"name":"","result":"","dates":"","points":[""]}],"projects":[{"name":"","dates":"","points":[""]}],"other":[""]}`;
 async function sortCV(txt,rep){let j=null,how="rules";const clean=cvPrep(txt);
   if(sample){try{j=await sample.json(SORT_PROMPT+"\n\nTEXT:\n"+clean);}catch(e){j=null;}}
-  else if(momen)j=pJSON(await momenTask("sort_cv",clean));
+  else if(momen){const t0=Date.now(),r=await momenTask("sort_cv",clean);j=pJSON(r);if(r&&!j&&Date.now()-t0<6e4)j=pJSON(await momenTask("sort_cv",clean,1));}/* an answer that isn't readable JSON: ask once more before the rules take over */
   j=fixSorted(j,txt);if(j)how="ai";else j=parseCV(txt);
   const left=j.left||[],cut=j.cut||0;delete j.left;delete j.cut;
   if(rep&&LISTS.some(k=>(j[k]||[]).length)){const p=P();LISTS.forEach(k=>p[k]=[]);TEXTS.forEach(k=>p[k]="");["name","school","level","email","phone"].forEach(k=>{if(j[k])p[k]="";});S.stDraft=null;S.coach={};}
