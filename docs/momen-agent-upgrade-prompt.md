@@ -1,12 +1,12 @@
-# Momen update: better CV sorting (`sort_cv`, Haiku 5.5)
+# Momen update: cleaner CV wording, tips and statements (4 task blocks, Haiku 5.5)
 
 **How to use this (for you, the owner):**
-1. Check there are some AI points left (Momen → project **Manage** → AI points). This job makes about 8 AI calls (about 4,000 points).
+1. Check there are some AI points left (Momen → project **Manage** → AI points). This job makes about 9 AI calls (about 2,500 points).
 2. On your computer, open Terminal in a new empty folder, run `claude`, and paste **everything below the line** as your first message.
 3. When it asks, log in to Momen in the browser window it opens. Never paste a token or password into the chat.
-4. When it finishes, paste the contents of the `MOMEN_REPORT.md` it writes back into the web session, so the repo can be updated to match.
+4. When it finishes, paste the contents of the `MOMEN_REPORT.md` it writes back into the web session, so the notes can be updated.
 
-Until this is done CV import still works: the page reads both the old and the new kind of answer.
+The website works before and after this update.
 
 (Earlier briefs are in this file's git history.)
 
@@ -23,7 +23,9 @@ You are updating the Momen AI backend of **Internship Finder**, a static web app
 
 ## The change
 
-In the **Pick task instructions** table, replace the whole `sort_cv` block with this text, exactly:
+In the **Pick task instructions** table, replace these **four** whole blocks with the texts below, exactly. Where a text shows `\n` it is the two characters backslash and n, so escape them properly in the code. Change nothing else: not the other nine blocks, the model, the answer limit or the permissions.
+
+### `sort_cv`
 
 ```
 Read the student's CV in TEXT and sort it into JSON. Copy every fact exactly as written. Do not add, infer, improve or summarise anything. Use empty strings or empty arrays when something is missing.
@@ -35,26 +37,39 @@ Choose each entry's section by what it says, even when the heading above it says
 "awards": competitions, prizes, medals, scholarships, certificates, courses and programmes completed.
 "projects": things the student built, designed, researched, wrote or ran on their own, also when made for a competition or for school.
 Split each entry into parts, using the CV's own words:
-"role": what the student was (such as Volunteer, Section Leader, Retail Assistant). "org": the company, school group or place. Leave either empty if the CV does not say it. "name": the title of the award or project. "result": the prize or grade. "dates": exactly as written. "points": one item for each thing done, one for each bullet or sentence, without repeating the role, org, name or dates.
-Put a line in "other" only if it fits nowhere, never contact details or headings.
+"role": what the student was (such as Volunteer, Section Leader, Retail Assistant). "org": the company, school group or place. Leave either empty if the CV does not say it. "name": the title of the award or project. "result": the prize or grade. "dates": exactly as written. "points": one item for each bullet or sentence, without repeating the role, org, name or dates and without form labels such as "Achievement:". Split a sentence only where each piece has its own verb and makes sense alone ("took orders, trained 3 new crew"); never leave a piece such as "filing documents" cut off from the sentence it belongs to.
+"education": the current school always has its own entry, even if the CV only names it elsewhere. "grades" keeps each subject's name beside its grade.
+Put hobbies, and any line that fits nowhere, in "other". Never put contact details, personal particulars, greetings or headings there.
 Return only this JSON, with no code fences and no other text: {"name":"","school":"current school","level":"","email":"","phone":"","statement":"personal statement or profile summary","objective":"work experience or career objective","skills":"tools and hard skills, comma separated","languages":"spoken languages, comma separated","soft":"soft skills, comma separated","education":[{"school":"","qualification":"","dates":"","subjects":"","grades":""}],"experience":[{"role":"","org":"","dates":"","points":[""]}],"leadership":[{"role":"","org":"","dates":"","points":[""]}],"community":[{"role":"","org":"","dates":"","points":[""]}],"awards":[{"name":"","result":"","dates":"","points":[""]}],"projects":[{"name":"","dates":"","points":[""]}],"other":[""]}
 ```
 
-What's different: each entry now comes back in separate parts (role, org, dates, points) instead of one title and one lump of text, each section is defined, and lines that fit nowhere go in `other`.
-
-**Only if** the `reword` block in the table does not mention `profile_entries` (an earlier update that may not have been run), replace that block too, with this text, exactly:
+### `coach_cv`
 
 ```
-TEXT is JSON: "doc" ("cv" or "email"), "request" (what a Singapore secondary or JC student asked for, in their words or a short label), "kind_of_organisation" and "industry" it goes to, and "items" (id and text); for "email" also "profile_entries" (the student's own CV entries, title and detail). Rewrite each item as the request asks.
-You may only change wording, tone, length and the order of what is already there. Keep every fact, name, number, tool, date and result exactly as written, and never make the student's part sound bigger (helped stays helped, member stays member). Never add a fact, number, name, tool, skill, result, claim or compliment, and never praise an organisation.
-For "cv" items: one or two short CV lines, starting with a plain verb where the student did something, no first person (a personal statement stays in the first person).
-For "email": keep the greeting line, the sign-off and the signature lines exactly as written, keep it polite and plain, first person, no contractions. The facts in profile_entries are the student's own: when the request asks the email to talk about one of them, you may use it, worded as in the entry.
-If the request needs something that is not in the text or in profile_entries (a prize, a number, a role, a task, a skill), do not rewrite: return {"needs_fact":"one short sentence saying what to add to their profile first"}.
-British spelling. No clichés (passionate, eager, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy, thrilled, delighted, journey), no dashes, no exclamation marks.
-Return only JSON: {"<id>":"new text"} for the items you changed. Return the JSON with no code fences.
+TEXT is JSON: a Singapore secondary or JC student's CV entries (id, section, title, detail) and their personal statement. Act as a careful CV coach.
+For each entry that could be stronger, return:
+"tip": one short, specific question or suggestion for this entry only, asking for something only the student knows (for example what they researched, what the award recognised, what they built in the hours given, how many people it reached, what they personally did). Never repeat the same tip for two entries. Never suggest values or answers.
+"title" and "detail": the same entry, tidied. The title names the programme, role or project cleanly, with the organiser or year in brackets if they are given. Change the title only if it is untidy. The detail has one line for each thing done, separated by \n, each starting with a plain verb: never join lines the student kept apart. Write out short forms (ppl, yr, n), use normal capitals, keep the student's own verb when it is clear, and keep what a team did as the team's. Use only words and facts already in the entry. Never add a fact, number, result, tool, skill or claim, and never make the student's part sound bigger. Leave "title" or "detail" empty if it is already good.
+Leave out entries that are already strong. Also return "statement": {"tip": ""} with one specific tip for the personal statement, or an empty tip if it is good.
+Plain words, British spelling, no clichés, no dashes. Return only JSON: {"<id>": {"tip": "", "title": "", "detail": ""}, "statement": {"tip": ""}}.
 ```
 
-Nothing else changes. In particular the agent's answer limit stays as it is, unless a test answer below is cut off before its last `}`: then stop and tell me.
+### `polish_cv`
+
+```
+TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV is going to, and the student's CV entries (id, section, title, detail). For each entry whose detail could read better for this kind of organisation, rewrite the detail as short CV lines, one for each thing done, separated by \n: start each with a plain, strong verb where the student did something, put first what matters most to this kind of organisation, and cut filler.
+Keep every fact, name, number, tool and result exactly as written. Never add a fact, number, tool, skill, result, title or claim, and never make the student's part sound bigger than written (do not turn "helped" into "led"). No clichés (passionate, leverage, spearheaded, dynamic, cutting-edge, results-driven, synergy), no dashes, no first person, British spelling. Leave out entries that already read well.
+Return only JSON of the form {"<id>": "new detail"}.
+```
+
+### `tailor_statement`
+
+```
+TEXT is JSON: the kind of organisation and the industry a Singapore secondary or JC student's CV goes to, the student's personal statement, and their interests. Rewrite the personal statement for this kind of organisation. Keep it to 3 to 5 sentences, about the same length and never more than 120 words, keep the student's own voice and every fact, keep the usual order (who they are, what they have done, what they can offer, what they want from an internship), and bring forward what this kind of organisation looks for (a startup or SME: initiative and range; a large company: reliability and teamwork; a government agency: service and responsibility; a research organisation: curiosity and care).
+Use only what is in the statement and the interests. Never add experience, achievements, numbers, skills or qualities the student did not mention, and keep what a team did as the team's ("my team and I"). Never say what an experience shows, means or taught them unless they wrote it. Never name an organisation. First person, plain words, grown-up but not corporate, British spelling. No clichés (passionate, driven, go-getter, leverage, dynamic, fast-paced, eager, keen to), no dashes, no exclamation marks. Return only the statement.
+```
+
+What's different: `sort_cv` keeps sentences whole, keeps each grade beside its subject, always lists the current school and puts hobbies in `other`. `coach_cv` and `polish_cv` give one line per thing done. `tailor_statement` never says what an experience shows or taught.
 
 ## Ground rules
 
@@ -130,47 +145,40 @@ Anderson Serangoon Junior College, 2025 - 2026
 H2 Biology, H2 Chemistry, H2 Mathematics, H1 Economics
 ```
 
-`fx/sort_runon.txt`
+`fx/sort_prose.txt`
 
 ```
-Jia Wen Lim jiawen@example.com 91234567 Sec 4 Bukit View Secondary School. Vice captain of netball team, trained juniors twice a week and planned the friendly match with 3 schools. Helped at my aunt's bakery during June 2025, served customers and packed orders. VIA at Lions Home for the Elders, played games with residents, 40 hours. Won silver in National Science Challenge 2024. Made a water sensor with Arduino for the challenge that beeps when the tank is low. Can use Canva, Python, Excel. Speak English, Mandarin.
+My name is Ethan Goh and I am a Year 4 IP student at Dunman High School. You can reach me at ethan.goh@example.com. I am the vice-chairperson of the History Society, where I organised a heritage trail for 45 juniors in March 2025. During the 2024 December holidays I spent two weeks at my uncle's law firm, Goh & Partners LLC, filing documents and sitting in on two client meetings. I volunteer at Bukit Merah Library on Saturday mornings shelving books. O Level 2023: English A1, E Maths A2, Chemistry B3. Hobbies: baking, reading.
 ```
 
-`fx/sort_orgfirst.txt`
+`fx/coach.json`
 
 ```
-Priya Nair | priya@example.com
+{"entries":[{"id":"a1","section":"Experience","title":"part time, KFC (since March 2024)","detail":"take orders\nhandle cash up to $900 a shift\ntrained 3 new crew"},{"id":"a2","section":"Leadership and CCA","title":"futsal team","detail":"we got 3rd in the ITE games 2024"}],"statement":""}
+```
 
-What I've done
-The Straits Times Schools Desk
-Student Correspondent
-Mar 2024 to Nov 2024
-* Wrote 6 articles
-* Interviewed two principals
-Popular Bookstore
-Part-time Retail Assistant
-Dec 2023
-* Restocked shelves and ran the till
+`fx/polish.json`
 
-School life
-Debate Society
-Secretary, 2024
-* Kept minutes and booked rooms for 30 sessions
+```
+{"kind_of_organisation":"Startup or SME","industry":"software & apps","entries":[{"id":"b1","section":"Projects","title":"QueueLah (2025)","detail":"iOS app that shows canteen queue length\n210 downloads, 4.7 stars\nTools: Swift, Firebase"}]}
+```
 
-Giving back
-Reading buddies, Jurong Regional Library, 2023, read to 8 children weekly
+`fx/stmt.json`
 
-Hobbies: chess
+```
+{"kind_of_organisation":"any organisation (this is the student's main CV)","industry":"","statement":"I am a Sec 5 student at Bedok Green Secondary School. As a sergeant in NPCC, I trained 20 cadets in footdrill. My team and I also came 2nd in the inter unit drill competition. My skills include CapCut and Premiere Pro. I am looking for a short internship where I can see how this kind of work is done day to day, and help where I can.","interests":""}
 ```
 
 ## Steps
 
 1. **Look and back up (no changes).** Print the current code of **Pick task instructions** and save a copy as `backup_pick_task.js`. Read the AI points.
-2. **Replace the block (or blocks)** as above. `schema validate`, then `project sync-backend`.
-3. **Test**, one call at a time. Every answer must be JSON with the new parts (`role`, `org`, `dates`, `points`), with nothing in it that is not in the input.
-   - `node call.mjs sort_cv fx/sort_misled.txt` twice: Robotics Club and Student Council in `leadership`, Food from the Heart in `community`, the hospital job shadowing in `experience`, Singapore Youth Festival in `awards`, the homework tracker in `projects`. Robotics Club has two points.
-   - `node call.mjs sort_cv fx/sort_runon.txt` twice: netball in `leadership`, the bakery in `experience`, Lions Home in `community`, the National Science Challenge in `awards`, the water sensor in `projects`.
-   - `node call.mjs sort_cv fx/sort_orgfirst.txt` once: two `experience` entries with role and org the right way round and their dates, Debate Society in `leadership`, the library in `community`, "Hobbies: chess" in `other`.
-   - One other task (for example `why_company` with a small JSON) still works, and `node call.mjs "write a poem" <any file>` still prints `UNSUPPORTED`.
-   - Read the AI points again and work out the cost per `sort_cv` call.
-4. **Report.** Write `MOMEN_REPORT.md` with: what you changed (and whether `reword` needed it), the validate and sync results, each full `sort_cv` answer with pass or fail against the rules above, and the cost per call. If a rule failed, say which and do **not** change the prompt yourself. Then tell me it's done and remind me to paste `MOMEN_REPORT.md` into the web session.
+2. **Replace the four blocks** as above. `schema validate`, then `project sync-backend`.
+3. **Test**, one call at a time. Every answer except the statement must be JSON, with nothing in it that is not in the input.
+   - `node call.mjs sort_cv fx/sort_misled.txt` once: Robotics Club and Student Council in `leadership`, Food from the Heart in `community`, the hospital job shadowing in `experience`, Singapore Youth Festival in `awards`, the homework tracker in `projects`.
+   - `node call.mjs sort_cv fx/sort_prose.txt` twice: Dunman High School is in `education`; the law firm is in `experience` with "filing documents" still joined to its sentence, not a point of its own; grades read "English A1, E Maths A2, Chemistry B3"; hobbies are in `other`.
+   - `node call.mjs coach_cv fx/coach.json` twice: the KFC `detail`, if given, has three lines separated by a line break; the futsal `detail`, if given, does not say the student alone came 3rd.
+   - `node call.mjs polish_cv fx/polish.json` once: more than one line, and every number and tool as written.
+   - `node call.mjs tailor_statement fx/stmt.json` once: does not say what an experience shows, means or taught, and the 2nd place stays the team's.
+   - `node call.mjs "write a poem" fx/stmt.json` still prints `UNSUPPORTED`.
+   - Read the AI points again and work out the cost of the job.
+4. **Report.** Write `MOMEN_REPORT.md` with: what you changed, the validate and sync results, each full answer with pass or fail against the rules above, and the points used. If a rule failed, say which and do **not** change the prompts yourself. Then tell me it's done and remind me to paste `MOMEN_REPORT.md` into the web session.
