@@ -23,7 +23,7 @@ Getting an internship as a secondary or JC student is hard. Most listings are ai
 
 ### CVs
 - **One CV per kind of organisation and industry,** such as "Startup CV, software & apps" or "Government agency CV, finance & fintech", shared by every organisation that fits it. Approve it once and it's reused.
-- **Tailored, never invented:** the work experience objective at the top is written for that kind of organisation and industry (by AI, checked for clichés and new facts, or from templates). Sections and entries are ordered by how well they fit the field, section names fit the field (e.g. "Technical projects"), and a "What changed" panel explains every move. Nothing you wrote is ever left off: if a CV runs long, the text shrinks a little, and past two pages the app tells you what to shorten.
+- **Tailored, never invented:** each CV opens with one short paragraph: your own statement, plus one line on the internship you're looking for that fits the kind of organisation and industry, and your dates. Sections and entries are ordered by how well they fit the field, section names fit the field (e.g. "Technical projects"), and a "What changed" panel explains every move. Nothing you wrote is ever left off: if a CV runs long, the text shrinks a little, and past two pages the app tells you what to shorten.
 - **Change it in plain words:** "Change this CV" takes requests like "put my robot project first" or "fit on one page", and AI can suggest clearer wording that you accept or skip.
 - **Designs and PDFs:** 27 layouts and 27 fonts with a live A4 preview, a plain black-and-white PDF for online forms, and "Copy CV text". Every approved CV is saved under My CVs, and later profile changes never alter a saved CV until you choose "Update with my new profile".
 
