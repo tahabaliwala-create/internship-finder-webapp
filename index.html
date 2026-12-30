@@ -1338,6 +1338,8 @@ const lines1=(v,from)=>{if(Array.isArray(v))v=v.join("\n");if(typeof v!=="string
 /* AI wording that changes whose work it was: a team's result without the team, a role the title never had, or "built" outside Projects */
 const ROLEW=/\b(?:crew|assistant|intern|volunteer|member|player|captain|leader|lead|head|helper|founder|organiser|manager|trainee|tutor|president|secretary)\b/gi,CAUSEW=/\b(?:brought|increased|drove|boosted|grew|attracted|generated|doubled|improved|secured)\b/gi,MADEW=/\b(?:built|created|designed|developed|made|organi[sz]ed|set up)\b/gi;
 const lostTeam=(v,from)=>/\b(?:we|our|my team|team and i)\b/i.test(from)&&!/\b(?:we|our|team|group|together)\b/i.test(v);
+/* what something was for or part of, which AI likes to fill in ("for class" became "for a class assignment"): turned away unless the student said it */
+const CTXW=/\b(?:assignment|homework|coursework|project|competition|contest|hackathon|module|lesson|workshop|event|exhibition|campaign|fundraiser|programme|course|camp|internship|attachment|job|shift|customers?|clients?|users?|classmates|friends|juniors|seniors|teachers?|teammates|team|club|school|community|family|parents|weekly|daily|monthly|regularly|every \w+)\b/gi;
 const newWord=(re,v,from)=>(v.match(re)||[]).some(w=>!from.toLowerCase().includes(w.toLowerCase()));
 /* AI tips follow the same rule as ours: only for an entry that doesn't say what was done, at most three, never asking for numbers or more */
 const MOREQ=/\b(?:how (?:many|much|long|often|big)|roughly|numbers?|hours?|results?|outcomes?|impact|achieved?|learn(?:t|ed|ing)?|more (?:detail|about)|quantif\w*|expand|elaborate)\b/i;
@@ -1351,7 +1353,7 @@ async function aiCoach(){const p=P(),ents=["experience","projects","awards","lea
     if(!okW(ti)||ti===e.title||newWord(ROLEW,ti,e.title))ti="";if(!okW(de)||de===e.detail||lostTeam(de,e.detail)||newWord(CAUSEW,de,src)||e.section!==SECL.projects&&newWord(MADEW,de,src))de="";
     if(tip||ti||de){S.coach[e.id]={from:e.title+"\u0001"+e.detail,tip,title:ti,detail:de};n++;}}
   save();const st=j.statement&&typeof j.statement.tip==="string"?j.statement.tip.trim():"";
-  return {n,nt,st:st&&!MOREQ.test(st)&&!(st.match(/\d+/g)||[]).some(d=>!(p.statement||"").includes(d))?st:""};}
+  return {n,nt,st:st&&!MOREQ.test(st)&&!/\b(?:in full|spell(?:ed)? out)\b/i.test(st)&&!(st.match(/\d+/g)||[]).some(d=>!(p.statement||"").includes(d))?st:""};}
 const PEND={};
 async function aiPolish(c){const K=cvSt(c),k=cvKey(c),p=P();if(PEND["pol"+k])return "";PEND["pol"+k]=1;
   const ents=["experience","projects","leadership","community","awards"].flatMap(sec=>p[sec].filter(e=>e.title.trim()&&e.detail.trim()).map(e=>({id:e.id,section:SECL[sec],title:e.title,detail:e.detail})));
@@ -1365,7 +1367,7 @@ async function aiStmt(c){const K=cvSt(c),k=cvKey(c),p=P(),st=(p.statement||"").t
   const inp={kind_of_organisation:ARCH[archOf(c)].label,industry:indL(c.ind),statement:s0,interests:(p.keen||"")+" "+p.interests.map(i=>IND[i]).join(", ")};
   let t=await aiRun("tailor_statement",STMT_PROMPT,inp);delete PEND["st"+k];if(typeof t!=="string")return;t=noWant(t.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," "),s0);
   const w=t.split(" ").length,w0=s0.split(" ").length;
-  if(newFacts(t,JSON.stringify(inp)).length||slopNew(t,s0)||drawnNew(t,s0)||/[—–!]|\s-\s/.test(t)||w<Math.min(w0*.6,35)||w>w0*1.1+6||t===s0)return;
+  if(newFacts(t,JSON.stringify(inp)).length||slopNew(t,s0)||drawnNew(t,s0)||newWord(CTXW,t,JSON.stringify(inp))||/[—–!]|\s-\s/.test(t)||w<Math.min(w0*.6,35)||w>w0*1.1+6||t===s0)return;
   K.stmt={from:st,t,use:null};save();if(route()==="cv"&&!(document.activeElement&&document.activeElement.matches("input,textarea")))render();}
 async function aiPrep(i){const l=S.log[i];if(!l)return "";const c=co(l.id),p=P();
   const ents=["experience","projects","leadership","community","awards","education"].flatMap(sec=>p[sec].filter(e=>e.title.trim()).map(e=>({section:SECL[sec],title:e.title,detail:e.detail})));
@@ -3195,7 +3197,7 @@ function stDropped(t,base){const T=String(t).toLowerCase(),ws=x=>x.split(/[^a-z0
 async function aiStmtDraft(){const base=ruleStmt();if(!base)return {msg:"Fill in your level, school and at least one entry with what you did, then try again."};
   const p=P(),inp={kind_of_organisation:"any organisation (this is the student's main CV)",industry:(p.keen||"")||p.interests.slice(0,2).map(indL).join(", "),statement:base,interests:(p.keen||"").trim()?"":p.interests.map(i=>IND[i]).join(", ")};
   let t=null;if(ai()){const r=await aiRun("tailor_statement",STMT_PROMPT,inp);if(typeof r==="string"){t=noWant(r.trim().replace(/^["“']+|["”']+$/g,"").replace(/\s+/g," "),base);const src=JSON.stringify(inp)+" "+profileText();
-    if(newFacts(t,src).length||slopNew(t,base)||drawnNew(t,src)||stDropped(t,base)||/[—–!]|\s-\s/.test(t)||words(t)>words(base)+12||words(t)<6)t=null;}}
+    if(newFacts(t,src).length||slopNew(t,base)||drawnNew(t,src)||newWord(CTXW,t,base+" "+(P().keen||""))||stDropped(t,base)||/[—–!]|\s-\s/.test(t)||words(t)>words(base)+12||words(t)<6)t=null;}}
   S.stDraft={t:t||base,by:t?"ai":"rules"};save();return {};}
 /* A rule tip that would repeat under 3 or more entries is shown once above them instead. AI coach tips (S.coach) replace rule tips while the entry is unchanged. */
 const tipHTML=(id,h)=>h?`<b>Tip:</b> ${esc(h)}${/^Optional:/.test(h)?` <button class="link m" data-act="hush" data-id="${id}" style="margin-left:6px">Got it</button>`:""}`:"";
