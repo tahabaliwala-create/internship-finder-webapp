@@ -4,7 +4,7 @@ Momen's free plan has a one-off allowance of AI points, so the public site's AI 
 
 - **Code:** `worker/ai-worker.js`. It holds the same system prompt and ten tasks (`SYSTEM` is also the source of the task blocks in the Momen flow's **Pick task instructions** node) as the Momen agent (`docs/momen-setup.md`); rebuild it from that file when the prompts change.
 - **Models:** Groq first (free API key, fast open models), then Cloudflare Workers AI (free daily allowance, no key, built into the Worker).
-- **Privacy:** the Worker stores and logs nothing. It only answers the site's own address (`ORIGINS`). Students' text goes to Groq or Cloudflare only when they press an AI button (or open a CV page, for the objective and statement). We don't use Gemini's free tier, because Google uses free-tier inputs to improve its products.
+- **Privacy:** the Worker stores and logs nothing. It only answers the site's own address (`ORIGINS`). Students' text goes to Groq or Cloudflare only when they press an AI button (or open a CV page, for the statement). We don't use Gemini's free tier, because Google uses free-tier inputs to improve its products.
 
 ## What you need
 
