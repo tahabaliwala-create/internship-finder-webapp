@@ -6,7 +6,7 @@
 3. When it asks, log in to Momen in the browser window it opens. Never paste a token or password into the chat.
 4. When it finishes, paste the contents of the `MOMEN_REPORT.md` it writes back into the web session.
 
-Nothing on the website uses this task yet, so the site works the same before and after. The website part is built once the report shows the answers are good.
+**Done on 1 January 2027**: `pick_cv` is live in Momen and the CV page uses it ("Let AI choose"). This brief is only needed again for a fresh Momen project.
 
 ---
 
